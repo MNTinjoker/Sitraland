@@ -15,7 +15,7 @@
         <div class="col-12 mb-3">
           <div class="product-box row text-end">
             <div class="col-lg-5 col-12 ">
-              <img *ngIf="mainImage" class="w-100 pointer" [src]="server + mainImage" alt="" appImageFallback
+              <img *ngIf="mainImage" class="w-100 pointer" [src]="server + mainImage" [alt]="productDetail.productName" appImageFallback
                 (click)='open(mainImage)'>
               <div *ngIf="!mainImage" class="w-100 text-center border rounded p-5 text-gray">
                 تصویری برای این محصول ثبت نشده است
@@ -25,7 +25,7 @@
                 <owl-carousel-o [options]="productThumbCarouselOption">
                   <ng-container *ngFor="let image of galleryImages">
                     <ng-template carouselSlide [id]="image">
-                      <img [src]="server + image" class="thumb pointer" appImageFallback
+                      <img [src]="server + image" [alt]="'تصویر دیگر ' + productDetail.productName" class="thumb pointer" appImageFallback
                         [ngClass]="{'product-gallery__carousel-item--active': mainImage === image}"
                         (click)="changeimage(image)" />
                     </ng-template>
@@ -37,7 +37,7 @@
               <h5 class="title-vod product-title mb-3">{{productDetail.productName}}</h5>
               <h6 class="title-vod mb-1">ویژگی‌ها:</h6>
               <p class="product-info border-bottom pb-2 mb-3" [innerHTML]="productDetail.productDescription"></p>
-              <h6 *ngIf="productDetail.fldDescriptionSend" class="title-vod  mb-1">توضیحات :</h6>
+              <h6 *ngIf="productDetail.extraDetails" class="title-vod mb-1">توضیحات تکمیلی:</h6>
               <p *ngIf="productDetail.extraDetails" class="product-info mb-3 border-bottom pb-2"
                 [innerHTML]="productDetail.extraDetails"></p>
               <div class="d-flex pb-3 mt-3 justify-content-between">
@@ -50,6 +50,7 @@
               </div>
             </div>
             <div class="col-12 text-center pt-4 border-top">
+              <p *ngIf="productDetail.count < 1" class="text-danger mb-2" role="status">این محصول در حال حاضر ناموجود است.</p>
               <button (click)="addToCart()" class="btn btn-danger pointer" [disabled]="productDetail.count < 1">
                 افزودن به سبد خرید
               </button>
