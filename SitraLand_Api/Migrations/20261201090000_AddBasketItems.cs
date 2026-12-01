@@ -39,9 +39,10 @@ SELECT b.[BasketId],
        NULL
 FROM [Baskets] AS b
 CROSS APPLY OPENJSON(b.[ProductId]) AS productJson
-INNER JOIN OPENJSON(b.[Count]) AS countJson ON countJson.[key] = productJson.[key]
+CROSS APPLY OPENJSON(b.[Count]) AS countJson
 LEFT JOIN [Products] AS product ON product.[ProductId] = TRY_CONVERT(int, productJson.[value])
-WHERE TRY_CONVERT(int, productJson.[value]) IS NOT NULL
+WHERE countJson.[key] = productJson.[key]
+  AND TRY_CONVERT(int, productJson.[value]) IS NOT NULL
   AND TRY_CONVERT(int, countJson.[value]) > 0;
 ");
         }
