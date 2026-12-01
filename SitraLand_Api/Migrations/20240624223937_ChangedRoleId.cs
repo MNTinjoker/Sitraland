@@ -1,8 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
-
-#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
 namespace SitraLand_Api.Migrations
 {
@@ -12,47 +10,103 @@ namespace SitraLand_Api.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DeleteData(
-                table: "AspNetRoles",
-                keyColumn: "Id",
-                keyValue: "6154811a-5a41-48b5-b52d-13848d4d511d");
+            // Earlier migrations inserted the same logical roles with different
+            // IDs. Normalize them to the IDs in RoleConfiguration while keeping
+            // existing user-role assignments and role claims intact.
+            migrationBuilder.Sql("""
+                DECLARE @OldUserRoleId nvarchar(450);
+                SELECT TOP (1) @OldUserRoleId = Id
+                FROM dbo.AspNetRoles
+                WHERE NormalizedName = N'USER' AND Id <> N'1';
 
-            migrationBuilder.DeleteData(
-                table: "AspNetRoles",
-                keyColumn: "Id",
-                keyValue: "f8be96a2-fb9e-47c0-886c-bee783546adf");
+                IF @OldUserRoleId IS NOT NULL
+                BEGIN
+                    UPDATE dbo.AspNetRoles
+                    SET Name = N'__MIGRATING_USER__', NormalizedName = N'__MIGRATING_USER__'
+                    WHERE Id = @OldUserRoleId;
 
-            migrationBuilder.InsertData(
-                table: "AspNetRoles",
-                columns: new[] { "Id", "ConcurrencyStamp", "Name", "NormalizedName" },
-                values: new object[,]
-                {
-                    { "1", null, "User", "USER" },
-                    { "2", null, "Admin", "ADMIN" }
-                });
+                    IF NOT EXISTS (SELECT 1 FROM dbo.AspNetRoles WHERE Id = N'1')
+                        INSERT INTO dbo.AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp)
+                        VALUES (N'1', N'User', N'USER', CONVERT(nvarchar(36), NEWID()));
+
+                    UPDATE dbo.AspNetUserRoles SET RoleId = N'1' WHERE RoleId = @OldUserRoleId;
+                    UPDATE dbo.AspNetRoleClaims SET RoleId = N'1' WHERE RoleId = @OldUserRoleId;
+                    DELETE FROM dbo.AspNetRoles WHERE Id = @OldUserRoleId;
+                END
+                ELSE IF NOT EXISTS (SELECT 1 FROM dbo.AspNetRoles WHERE Id = N'1')
+                BEGIN
+                    INSERT INTO dbo.AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp)
+                    VALUES (N'1', N'User', N'USER', CONVERT(nvarchar(36), NEWID()));
+                END;
+
+                DECLARE @OldAdminRoleId nvarchar(450);
+                SELECT TOP (1) @OldAdminRoleId = Id
+                FROM dbo.AspNetRoles
+                WHERE NormalizedName = N'ADMIN' AND Id <> N'2';
+
+                IF @OldAdminRoleId IS NOT NULL
+                BEGIN
+                    UPDATE dbo.AspNetRoles
+                    SET Name = N'__MIGRATING_ADMIN__', NormalizedName = N'__MIGRATING_ADMIN__'
+                    WHERE Id = @OldAdminRoleId;
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.AspNetRoles WHERE Id = N'2')
+                        INSERT INTO dbo.AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp)
+                        VALUES (N'2', N'Admin', N'ADMIN', CONVERT(nvarchar(36), NEWID()));
+
+                    UPDATE dbo.AspNetUserRoles SET RoleId = N'2' WHERE RoleId = @OldAdminRoleId;
+                    UPDATE dbo.AspNetRoleClaims SET RoleId = N'2' WHERE RoleId = @OldAdminRoleId;
+                    DELETE FROM dbo.AspNetRoles WHERE Id = @OldAdminRoleId;
+                END
+                ELSE IF NOT EXISTS (SELECT 1 FROM dbo.AspNetRoles WHERE Id = N'2')
+                BEGIN
+                    INSERT INTO dbo.AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp)
+                    VALUES (N'2', N'Admin', N'ADMIN', CONVERT(nvarchar(36), NEWID()));
+                END;
+                """);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DeleteData(
-                table: "AspNetRoles",
-                keyColumn: "Id",
-                keyValue: "1");
+            // Restore the role IDs introduced by Added-CategoryIdToProducts.
+            migrationBuilder.Sql("""
+                DECLARE @OldUserRoleId nvarchar(450) = N'1';
+                IF EXISTS (SELECT 1 FROM dbo.AspNetRoles WHERE Id = @OldUserRoleId)
+                BEGIN
+                    IF NOT EXISTS (SELECT 1 FROM dbo.AspNetRoles WHERE Id = N'c861890b-abbe-4c31-b543-5ce5350312a6')
+                    BEGIN
+                        UPDATE dbo.AspNetRoles
+                        SET Name = N'__MIGRATING_USER__', NormalizedName = N'__MIGRATING_USER__'
+                        WHERE Id = @OldUserRoleId;
 
-            migrationBuilder.DeleteData(
-                table: "AspNetRoles",
-                keyColumn: "Id",
-                keyValue: "2");
+                        INSERT INTO dbo.AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp)
+                        VALUES (N'c861890b-abbe-4c31-b543-5ce5350312a6', N'User', N'USER', CONVERT(nvarchar(36), NEWID()));
 
-            migrationBuilder.InsertData(
-                table: "AspNetRoles",
-                columns: new[] { "Id", "ConcurrencyStamp", "Name", "NormalizedName" },
-                values: new object[,]
-                {
-                    { "6154811a-5a41-48b5-b52d-13848d4d511d", null, "Admin", "ADMIN" },
-                    { "f8be96a2-fb9e-47c0-886c-bee783546adf", null, "User", "USER" }
-                });
+                        UPDATE dbo.AspNetUserRoles SET RoleId = N'c861890b-abbe-4c31-b543-5ce5350312a6' WHERE RoleId = @OldUserRoleId;
+                        UPDATE dbo.AspNetRoleClaims SET RoleId = N'c861890b-abbe-4c31-b543-5ce5350312a6' WHERE RoleId = @OldUserRoleId;
+                        DELETE FROM dbo.AspNetRoles WHERE Id = @OldUserRoleId;
+                    END
+                END;
+
+                DECLARE @OldAdminRoleId nvarchar(450) = N'2';
+                IF EXISTS (SELECT 1 FROM dbo.AspNetRoles WHERE Id = @OldAdminRoleId)
+                BEGIN
+                    IF NOT EXISTS (SELECT 1 FROM dbo.AspNetRoles WHERE Id = N'c08531dd-bf00-43cc-825b-b67a5585b8f9')
+                    BEGIN
+                        UPDATE dbo.AspNetRoles
+                        SET Name = N'__MIGRATING_ADMIN__', NormalizedName = N'__MIGRATING_ADMIN__'
+                        WHERE Id = @OldAdminRoleId;
+
+                        INSERT INTO dbo.AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp)
+                        VALUES (N'c08531dd-bf00-43cc-825b-b67a5585b8f9', N'Admin', N'ADMIN', CONVERT(nvarchar(36), NEWID()));
+
+                        UPDATE dbo.AspNetUserRoles SET RoleId = N'c08531dd-bf00-43cc-825b-b67a5585b8f9' WHERE RoleId = @OldAdminRoleId;
+                        UPDATE dbo.AspNetRoleClaims SET RoleId = N'c08531dd-bf00-43cc-825b-b67a5585b8f9' WHERE RoleId = @OldAdminRoleId;
+                        DELETE FROM dbo.AspNetRoles WHERE Id = @OldAdminRoleId;
+                    END
+                END;
+                """);
         }
     }
 }
