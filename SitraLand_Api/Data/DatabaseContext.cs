@@ -12,6 +12,7 @@ namespace SitraLand_Api.Data
         public DbSet<Product> Products { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Basket> Baskets { get; set; }
+        public DbSet<BasketItem> BasketItems { get; set; }
         public DbSet<ProductGallery> ProductGallerys { get; set; }
         public DbSet<SiteSetting> SiteSettings { get; set; }
 
@@ -20,6 +21,14 @@ namespace SitraLand_Api.Data
             base.OnModelCreating(builder);
 
             builder.ApplyConfiguration(new RoleConfiguration());
+
+            builder.Entity<BasketItem>(entity =>
+            {
+                entity.HasKey(item => item.BasketItemId);
+                entity.HasIndex(item => new { item.BasketId, item.ProductId }).IsUnique();
+                entity.HasOne(item => item.Basket).WithMany(basket => basket.Items)
+                    .HasForeignKey(item => item.BasketId).OnDelete(DeleteBehavior.Cascade);
+            });
 
             builder.Entity<ProductGallery>(entity =>
             {
