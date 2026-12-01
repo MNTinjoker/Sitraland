@@ -82,6 +82,7 @@ jobs:
           echo "$result"
           echo "$result" | grep -F '1|987654|3|Product #987654|NULL'
           duplicate_count=$(docker run --rm --network host mcr.microsoft.com/mssql-tools             /opt/mssql-tools/bin/sqlcmd -S localhost,1433 -U sa -P 'Ci_only_Strong_Passw0rd!' -d SitralandMigrationTest -h -1 -W -b -Q "
+            SET NOCOUNT ON;
             SELECT COUNT(*) FROM dbo.BasketItems WHERE BasketId = 1 AND ProductId = 987654;
             ")
           test "$duplicate_count" -eq 1
