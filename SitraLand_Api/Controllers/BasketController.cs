@@ -72,6 +72,14 @@ namespace SitraLand_Api.Controllers
             return FromResult(result);
         }
 
+        [HttpPost("cancelBasket/{basketId}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> CancelBasket(int basketId)
+        {
+            var result = await _basketService.CancelBasket(basketId);
+            return FromResult(result);
+        }
+
         [HttpDelete("deleteBasket/{basketId}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteBasket(int basketId)
