@@ -101,7 +101,7 @@ namespace SitraLand_Api.Services.Implementations
             {
                 var quantity = model.Count[i];
                 var affected = await _dbContext.Products
-                    .Where(p => p.ProductId == productIds[i] && p.Count >= quantity)
+                    .Where(p => p.ProductId == productIds[i] && p.IsActive && p.Count >= quantity)
                     .ExecuteUpdateAsync(setters => setters
                         .SetProperty(x => x.Count, x => x.Count - quantity));
 
