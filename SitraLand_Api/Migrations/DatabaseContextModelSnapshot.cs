@@ -67,9 +67,8 @@ namespace SitraLand_Api.Migrations
 
             modelBuilder.Entity("SitraLand_Api.Data.BasketItem", b =>
                 {
-                    b.HasOne("SitraLand_Api.Data.Basket", "Basket").WithMany("Items")
+                    b.HasOne("SitraLand_Api.Data.Basket", null).WithMany("Items")
                         .HasForeignKey("BasketId").OnDelete(DeleteBehavior.Cascade).IsRequired();
-                    b.Navigation("Basket");
                 });
 
             modelBuilder.Entity("SitraLand_Api.Data.Basket", b => b.Navigation("Items"));
