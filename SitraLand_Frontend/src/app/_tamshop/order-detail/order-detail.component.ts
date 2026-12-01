@@ -51,7 +51,7 @@ export class OrderDetailComponent implements OnInit {
               productId: item.productId,
               fldCountProduct: item.quantity,
               unitPrice: item.unitPrice,
-              lineTotal: item.lineTotal,
+              lineTotal: item.unitPrice != null ? item.unitPrice * item.quantity : null,
               imageFolderPath: item.imageFolderPath
             }))
           : [];
