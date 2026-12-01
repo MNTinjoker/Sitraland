@@ -63,12 +63,14 @@
           <div class="col-lg-6 col-12">
             <label class="form-label" for="State">استان <span class="text-danger" aria-hidden="true">*</span></label>
             <input type="text" class="form-control" id="State" name="State" [(ngModel)]="userInfo.State"
-              placeholder="استان" PersianAlpha="true" />
+              placeholder="استان" required [attr.aria-invalid]="!!validationErrors.State" aria-describedby="stateError" PersianAlpha="true" />
+            <small *ngIf="validationErrors.State" id="stateError" class="text-danger d-block mt-1">{{validationErrors.State}}</small>
           </div>
           <div class="col-lg-6 col-12">
             <label class="form-label" for="address">آدرس محل سکونت <span class="text-danger" aria-hidden="true">*</span></label>
             <input type="text" class=" form-control" id="address" name="address" [(ngModel)]="userInfo.address"
-              placeholder="آدرس محل سکونت" PersianAlpha="true" />
+              placeholder="آدرس محل سکونت" required [attr.aria-invalid]="!!validationErrors.address" aria-describedby="addressError" PersianAlpha="true" />
+            <small *ngIf="validationErrors.address" id="addressError" class="text-danger d-block mt-1">{{validationErrors.address}}</small>
           </div>
           <div class=" col-lg-6 col-12">
             <label class="form-label" for="orderDescription">توضیحات سفارش (اختیاری)</label>
