@@ -46,6 +46,20 @@ export class UtilService {
     });
   }
 
+  // Backward-compatible serialization helpers. These deliberately do not encrypt:
+  // a key shipped to the browser cannot protect client-side data.
+  encryptData(data) {
+    return JSON.stringify(data);
+  }
+
+  decryptData(data) {
+    try {
+      return typeof data === 'string' ? JSON.parse(data) : data;
+    } catch {
+      return null;
+    }
+  }
+
   checkBasketNumber(orders) {
     // let orders = localStorage.getItem('info');
 
