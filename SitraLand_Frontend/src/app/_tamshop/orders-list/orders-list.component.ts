@@ -109,6 +109,24 @@ export class OrdersListComponent implements OnInit, OnDestroy {
     return this.sendingIds.has(id);
   }
 
+  async cancelOrder(id) {
+    if (this.isSending(id)) return;
+    const result = await this.utilService.sweetAlert({ title: 'از لغو این سفارش و بازگشت موجودی مطمئن هستید؟', message: '' });
+    if (!result || !result.value) return;
+    this.sendingIds.add(id);
+    this.changeDetectorRef.markForCheck();
+    try {
+      await this.mainService.cancelBasket(id).toPromise();
+      this.utilService.showNotify('سفارش لغو و موجودی کالاها بازگردانده شد', 'success');
+      await this.loadOrders(this.lastLazyEvent);
+    } catch (error: any) {
+      this.utilService.showNotify(error?.error?.message || 'خطا در لغو سفارش', 'error');
+    } finally {
+      this.sendingIds.delete(id);
+      this.changeDetectorRef.markForCheck();
+    }
+  }
+
   async sendOrderConfirm(id) {
     if (this.isSending(id)) {
       return;
