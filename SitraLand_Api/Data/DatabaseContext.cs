@@ -26,7 +26,7 @@ namespace SitraLand_Api.Data
             {
                 entity.HasKey(item => item.BasketItemId);
                 entity.HasIndex(item => new { item.BasketId, item.ProductId }).IsUnique();
-                entity.HasOne(item => item.Basket).WithMany(basket => basket.Items)
+                entity.HasOne<Basket>().WithMany(basket => basket.Items)
                     .HasForeignKey(item => item.BasketId).OnDelete(DeleteBehavior.Cascade);
             });
 
