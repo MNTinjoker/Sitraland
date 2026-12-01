@@ -41,21 +41,14 @@ export class OrderDetailComponent implements OnInit {
       const response = await this.mainService.getBasket(this.orderId).toPromise();
       if (response && response['data']) {
         this.ordersDetail = response['data'];
-        const data = await this.mainService.cart(this.ordersDetail.productId).toPromise();
-        this.ordersDetailList = [];
-        if (Array.isArray(data)) {
-          data.forEach((element: any) => {
-            if (element && element[0]) {
-              this.ordersDetailList.push(element[0]);
-            }
-          });
-        }
-      }
-
-      if (this.ordersDetail && Array.isArray(this.ordersDetail['count'])) {
-        this.ordersDetailList.forEach((element: any, index: number) => {
-          element.fldCountProduct = this.ordersDetail['count'][index];
-        });
+        this.ordersDetailList = Array.isArray(this.ordersDetail.items)
+          ? this.ordersDetail.items.map((item: any) => ({
+              productName: item.productName,
+              productId: item.productId,
+              fldCountProduct: item.quantity,
+              imageFolderPath: null
+            }))
+          : [];
       }
 
       this.totalPrice = this.ordersDetail?.totalPrice;
