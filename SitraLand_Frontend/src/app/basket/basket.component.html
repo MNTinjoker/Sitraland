@@ -3,7 +3,8 @@
         <div *ngIf="mode == 1">
             <div class="text-center" *ngIf="loader">
                 <div class="preloader mx-auto">
-                    <!-- <i class="fa fa-spin fa-spinner fa-2x"></i> -->
+                    <i class="fa fa-spin fa-spinner fa-2x" aria-hidden="true"></i>
+                    <p class="mt-2 mb-0">در حال بارگذاری سبد خرید...</p>
                 </div>
             </div>
             <div class="text-center py-4" *ngIf="!loader && loadError" role="alert">
@@ -53,7 +54,7 @@
                                         <!-- <div *ngIf="product.price" class="d-flex justify-content-center"> -->
                                         <div class="d-flex justify-content-center">
                                             <p class="mb-0 h6 ms-2 tamCoin-number">
-                                                {{(product.price | inputNumberSplit)}} ریال</p>
+                                                {{(product.price * product.count) | inputNumberSplit}} ریال</p>
                                         </div>
                                     </td>
                                     <td class="min-width">
