@@ -18,5 +18,6 @@
         public int[] LastCount { get; set; }
         public string BasketDate { get; set; }
         public long TotalPrice { get; set; }
+        public ICollection<BasketItem> Items { get; set; } = new List<BasketItem>();
     }
 }
