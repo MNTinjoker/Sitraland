@@ -8,6 +8,5 @@ namespace SitraLand_Api.Data
         public string ProductName { get; set; } = string.Empty;
         public int Quantity { get; set; }
         public int? UnitPrice { get; set; }
-        public Basket Basket { get; set; } = null!;
     }
 }
