@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { UtilService } from './util.service';
 
 export interface CartOrder {
   id: number;
@@ -16,7 +15,7 @@ export class CartService {
   private readonly countSubject = new BehaviorSubject<number>(0);
   readonly count$ = this.countSubject.asObservable();
 
-  constructor(private utilService: UtilService) {
+  constructor() {
     this.refreshCount();
   }
 
@@ -31,7 +30,7 @@ export class CartService {
         return [];
       }
 
-      const data = this.utilService.decryptData(raw);
+      const data = JSON.parse(raw);
       if (!data || !Array.isArray(data.orders)) {
         return [];
       }
@@ -49,7 +48,7 @@ export class CartService {
       return;
     }
 
-    localStorage.setItem(this.storageKey, this.utilService.encryptData({ orders }));
+    localStorage.setItem(this.storageKey, JSON.stringify({ orders }));
     this.countSubject.next(orders.length);
   }
 
