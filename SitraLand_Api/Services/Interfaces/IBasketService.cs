@@ -11,6 +11,7 @@ namespace SitraLand_Api.Services.Interfaces
         Task<List<object>> GetBasketProducts(int[] products);
         Task<ResponseGlobal> UpdateBasket(int basketId, UpdateBasketDTO model);
         Task<ResponseGlobal> DeleteBasket(int basketId);
+        Task<ResponseGlobal> CancelBasket(int basketId);
         Task<ResponseGlobal> SendOrderConfirm(string basketCode);
     }
 }
