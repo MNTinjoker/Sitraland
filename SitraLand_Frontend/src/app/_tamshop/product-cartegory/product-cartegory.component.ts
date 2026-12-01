@@ -105,8 +105,18 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
     this.firstRecord = first;
 
     const requestId = ++this.loadRequestId;
-    this.loadingProducts = true;
     this.productsError = false;
+
+    // PrimeNG may emit its initial lazy-load event while Angular is still
+    // checking the view. Defer the loading flag to avoid changing an *ngIf
+    // binding after it has already been checked in the same cycle.
+    queueMicrotask(() => {
+      if (requestId !== this.loadRequestId) {
+        return;
+      }
+      this.loadingProducts = true;
+      this.changeDetectorRef.markForCheck();
+    });
 
     this.mainService.getCategory(this.cartegoryId, page, rows, this.searchTerm).subscribe({
       next: (res) => {
