@@ -13,7 +13,7 @@
         <button class="btn btn-outline-danger btn-sm" (click)="retryLoadProducts()">تلاش مجدد</button>
       </div>
       <p-dataview #dv *ngIf="!productsError" [value]="productList" [paginator]="true" [lazy]="true" [totalRecords]="totalRecords" [rows]="16" [first]="firstRecord" [sortField]="sortField"
-        [sortOrder]="sortOrder" [layout]="layoutGird" (onLazyLoad)="loadProducts($event)" emptyMessage="فعلا محصولی موجود نیست">
+        [sortOrder]="sortOrder" [layout]="layoutGird" (onLazyLoad)="loadProducts($event)" emptyMessage="محصولی برای نمایش در این دسته‌بندی پیدا نشد.">
         <ng-template #header>
           <div class="d-lg-flex justify-content-between ">
             <!-- <span (click)="onSortChange()"  -->
@@ -31,7 +31,7 @@
               </li>
             </ul>
             <span class="search-box col-lg-4 col-12 px-0">
-              <input pInputText type="text" placeholder='دنبال چه محصولی میگردی؟'
+              <input pInputText type="text" placeholder='دنبال چه محصولی می‌گردی؟' aria-label='جستجوی محصولات'
                 [value]="searchTerm" (input)="onSearch($any($event.target).value)" class="input-search form-control">
               <img src="../../assets/images/search-normal.svg" width="30" class="searchImg" alt="">
             </span>
@@ -48,9 +48,7 @@
                   <ng-container *ngIf="item.count > 0">{{item.count}} موجود</ng-container>
                   <ng-container *ngIf="item.count == 0">ناموجود</ng-container>
                 </span>
-                <span class="product-card-flag" *ngIf="item.isActive" title="فروش ویژه">
-                  <i class="fa fa-percent"></i>
-                </span>
+                
               </div>
               <div class="product-card-body">
                 <h3 class="product-card-name">{{item.productName}}</h3>
