@@ -144,7 +144,7 @@
         </div>
         <div class="hero-content">
           <h1 class="hero-title">لوازم‌یدکی مینی‌بوس سیترا</h1>
-          <p class="hero-subtitle">اولین واردکننده لوازم‌یدکی سیترا ؛ بهترین کیفیت ، مناسب‌ترین قیمت</p>
+          <p class="hero-subtitle">قطعات و لوازم‌یدکی مینی‌بوس سیترا؛ مشاهده محصولات و ثبت سفارش آنلاین</p>
           <div class="hero-actions">
             <a class="btn btn-accent btn-hero" routerLink="/product-cartegory">مشاهده محصولات</a>
             <a class="btn btn-hero-ghost" href="tel:+989126340914">
@@ -155,7 +155,7 @@
         </div>
       </section>
 
-      <p class="title-text mt-3">دسته بندی ها</p>
+      <p class="title-text mt-3">دسته‌بندی‌ها</p>
 
       <div class="container-category shadow col-lg-12 mt-3" *ngIf="categoriesLoading">
         <div class="text-center w-100 py-4">
@@ -176,10 +176,10 @@
       </div>
 
       <div class="container-category shadow col-lg-12 mt-3" *ngIf="!categoriesLoading && !categoriesError && categories.length > 0">
-        <div class="option-category" *ngFor="let category of categories" (click)="goToProductCartegory(category.id)">
-          <img class="img-category p-1" [src]="category.src" alt="">
-          <p class="mt-2">{{category.title}}</p>
-        </div>
+        <button type="button" class="option-category" *ngFor="let category of categories" (click)="goToProductCartegory(category.id)" [attr.aria-label]="'مشاهده محصولات دسته ' + category.title">
+          <img class="img-category p-1" [src]="category.src" [alt]="'دسته‌بندی ' + category.title">
+          <span class="mt-2">{{category.title}}</span>
+        </button>
       </div>
 
       <app-product-carousel [categoryId]="categoryId"></app-product-carousel>
