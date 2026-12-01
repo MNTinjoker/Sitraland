@@ -38,23 +38,27 @@
         <div class="row">
           <div class="col-lg-6 col-12">
             <label class="form-label" for="name">نام <span class="text-danger" aria-hidden="true">*</span></label>
-            <input type="text" class="form-control" id="name" name="name" [(ngModel)]="userInfo.name" placeholder="نام"
+            <input type="text" class="form-control" id="name" name="name" [(ngModel)]="userInfo.name" placeholder="نام" required [attr.aria-invalid]="!!validationErrors.name" aria-describedby="nameError"
               PersianAlpha="true" />
+            <small *ngIf="validationErrors.name" id="nameError" class="text-danger d-block mt-1">{{validationErrors.name}}</small>
           </div>
           <div class="col-lg-6 col-12">
             <label class="form-label" for="lastName">نام خانوادگی <span class="text-danger" aria-hidden="true">*</span></label>
             <input type="text" class="form-control" id="lastName" name="lastName" [(ngModel)]="userInfo.lastName"
-              placeholder="نام خانوادگی" PersianAlpha="true" />
+              placeholder="نام خانوادگی" required [attr.aria-invalid]="!!validationErrors.lastName" aria-describedby="lastNameError" PersianAlpha="true" />
+            <small *ngIf="validationErrors.lastName" id="lastNameError" class="text-danger d-block mt-1">{{validationErrors.lastName}}</small>
           </div>
           <div class="col-lg-6 col-12">
             <label class="form-label" for="mobile">تلفن همراه <span class="text-danger" aria-hidden="true">*</span></label>
             <input type="text" class="form-control" id="mobile" name="mobile" [(ngModel)]="userInfo.mobile"
-              placeholder="تلفن همراه" OnlyNumber="true" maxlength="11" />
+              placeholder="تلفن همراه" required [attr.aria-invalid]="!!validationErrors.mobile" aria-describedby="mobileError" OnlyNumber="true" maxlength="11" inputmode="numeric" autocomplete="tel" />
+            <small *ngIf="validationErrors.mobile" id="mobileError" class="text-danger d-block mt-1">{{validationErrors.mobile}}</small>
           </div>
           <div class="col-lg-6 col-12">
             <label class="form-label" for="nationalCode">کد ملی <span class="text-danger" aria-hidden="true">*</span></label>
             <input type="text" class="form-control" id="nationalCode" name="nationalCode"
-              [(ngModel)]="userInfo.nationalCode" placeholder=" کد ملی" OnlyNumber="true" maxlength="10" />
+              [(ngModel)]="userInfo.nationalCode" placeholder="کد ملی" required [attr.aria-invalid]="!!validationErrors.nationalCode" aria-describedby="nationalCodeError" OnlyNumber="true" maxlength="10" inputmode="numeric" />
+            <small *ngIf="validationErrors.nationalCode" id="nationalCodeError" class="text-danger d-block mt-1">{{validationErrors.nationalCode}}</small>
           </div>
           <div class="col-lg-6 col-12">
             <label class="form-label" for="State">استان <span class="text-danger" aria-hidden="true">*</span></label>
