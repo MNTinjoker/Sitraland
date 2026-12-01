@@ -6,16 +6,20 @@ namespace SitraLand_Api.Data;
 
 /// <summary>
 /// Creates the EF Core context without bootstrapping the web application.
-/// This prevents Program.cs startup migration logic from running a second
-/// time while the EF CLI is applying a specific migration target.
 /// </summary>
 public sealed class DatabaseContextDesignTimeFactory : IDesignTimeDbContextFactory<DatabaseContext>
 {
     public DatabaseContext CreateDbContext(string[] args)
     {
-        var basePath = File.Exists(Path.Combine(Directory.GetCurrentDirectory(), "appsettings.json"))
-            ? Directory.GetCurrentDirectory()
-            : Path.Combine(Directory.GetCurrentDirectory(), "SitraLand_Api");
+        // EF CLI may execute with either the repository root or project folder
+        // as its working directory. Only select the nested path when the file
+        // actually exists; otherwise SetBasePath must remain a valid directory.
+        var basePath = Directory.GetCurrentDirectory();
+        var nestedSettings = Path.Combine(basePath, "SitraLand_Api", "appsettings.json");
+        if (!File.Exists(Path.Combine(basePath, "appsettings.json")) && File.Exists(nestedSettings))
+        {
+            basePath = Path.Combine(basePath, "SitraLand_Api");
+        }
 
         var configuration = new ConfigurationBuilder()
             .SetBasePath(basePath)
