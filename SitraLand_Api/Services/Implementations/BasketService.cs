@@ -163,7 +163,7 @@ namespace SitraLand_Api.Services.Implementations
             page = page < 1 ? 1 : page;
             pageSize = pageSize is < 1 or > 200 ? 10 : pageSize;
 
-            var query = _dbContext.Baskets.AsNoTracking();
+            var query = _dbContext.Baskets.AsNoTracking().Include(b => b.Items);
 
             if (status.HasValue)
             {
