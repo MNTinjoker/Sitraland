@@ -29,7 +29,7 @@ namespace SitraLand_Api.Services.Implementations
             var result = new ResponseGlobal();
 
             var product = await _databaseContext.Products.AsNoTracking()
-                .Where(x => x.ProductId == productId)
+                .Where(x => x.ProductId == productId && x.IsActive)
                 .Select(p => new
                 {
                     p.Count,
@@ -262,7 +262,7 @@ namespace SitraLand_Api.Services.Implementations
             page = page < 1 ? 1 : page;
             pageSize = pageSize is < 1 or > 100 ? 16 : pageSize;
 
-            var query = _databaseContext.Products.AsNoTracking();
+            var query = _databaseContext.Products.AsNoTracking().Where(p => p.IsActive);
             if (categoryId != -1)
             {
                 query = query.Where(p => p.CategoryId == categoryId);
