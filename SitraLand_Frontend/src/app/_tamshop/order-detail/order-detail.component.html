@@ -14,8 +14,7 @@
               class="small-title px-2">{{ordersDetail.basketCode}}</span></span>
           <span class="px-3 detail-title">تاریخ ثبت سفارش : <span
               class="small-title px-2">{{ordersDetail.basketDate}}</span></span>
-          <span class="px-3 detail-title"> وضعیت: <span class="small-title px-2">{{ordersDetail.status==1 ? "ارسال شده"
-              : "در حال بررسی"}}</span></span>
+          <span class="px-3 detail-title"> وضعیت: <span class="small-title px-2">{{ordersDetail.status==1 ? "ارسال شده" : (ordersDetail.status==2 ? "لغو شده" : "در حال بررسی")}}</span></span>
         </div>
         <hr>
         <div class="my-3">
@@ -54,7 +53,7 @@
 
             </div>
             <div class="col-lg-3 col-12 text-center d-flex flex-column justify-content-around align-items-center">
-              <img width="100px" [src]="server + item.imageFolderPath" alt="" appImageFallback>
+              <img *ngIf="item.imageFolderPath" width="100px" [src]="server + item.imageFolderPath" alt="" appImageFallback>
             </div>
             <div class="col-lg-6 col-12">
               <p class="detail-title">
