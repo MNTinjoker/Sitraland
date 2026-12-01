@@ -52,10 +52,15 @@
       <h6 class="title-style">اقلام سفارش</h6>
       <div *ngIf="ordersDetailList.length === 0" class="text-muted py-3">برای این سفارش قلمی ثبت نشده است.</div>
       <div *ngFor="let item of ordersDetailList" class="border rounded p-3 mb-2">
-        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-          <div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <img *ngIf="item.imageFolderPath" class="order-item-image" [src]="server + item.imageFolderPath" [alt]="'تصویر ' + item.productName" appImageFallback>
+            <span *ngIf="!item.imageFolderPath" class="order-item-image-placeholder" aria-hidden="true"><i class="fa fa-image"></i></span>
+            <div>
             <p class="detail-title mb-1">{{item.productName}}</p>
             <p class="small-title mb-0">تعداد: {{item.fldCountProduct}}</p>
+              <small *ngIf="!item.imageFolderPath" class="text-muted">تصویر این سفارش در زمان ثبت ذخیره نشده است.</small>
+            </div>
           </div>
           <div class="text-end" *ngIf="item.unitPrice != null || item.lineTotal != null">
             <p *ngIf="item.unitPrice != null" class="small-title mb-1">قیمت واحد: {{item.unitPrice | inputNumberSplit}} ریال</p>
