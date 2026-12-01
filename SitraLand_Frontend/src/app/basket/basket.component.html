@@ -14,8 +14,7 @@
                                 <!-- <img src="../../../assets/images/BuyShop.svg" width="24" height="24" alt=""> -->
                                 <h5 class="title-vod  fw-bold me-2"> سبد خرید</h5>
                             </div>
-                            <p (click)="removeAllProduct()" class="text-danger mb-0 pt-1 pointer">حذف همه از سبد
-                                خرید</p>
+                            <button type="button" (click)="removeAllProduct()" class="btn btn-link text-danger mb-0 pt-1 p-0" [disabled]="cartDetail.length === 0">خالی کردن سبد خرید</button>
                         </div>
                         <p-table #dt id="basketShop" [showGridlines]="true" [first]="0" [rows]="10"
                             [paginator]="true" [value]="cartDetail">
@@ -24,15 +23,15 @@
                                     <th class="min-width"></th>
                                     <th class="min-width">نام محصول</th>
                                     <th class="min-width"> قیمت محصول</th>
-                                    <th class="min-width"> تخفیف</th>
+                                    <!-- تخفیف تا زمان پشتیبانی واقعی از سمت قیمت‌گذاری نمایش داده نمی‌شود. -->
                                     <th class="min-width"> مبلغ پرداختی</th>
-                                    <th class="min-width w-150"> </th>
+                                    <th class="min-width w-150">تعداد و عملیات</th>
                                 </tr>
                             </ng-template>
                             <ng-template #body let-product>
                                 <tr>
                                     <td class="min-width">
-                                        <img width="50" [src]="server + product.imageFolderPath" alt="" appImageFallback>
+                                        <img width="50" [src]="server + product.imageFolderPath" [alt]="'تصویر ' + product.productName" appImageFallback>
                                     </td>
                                     <td class="min-width">
                                         {{product.productName}}
@@ -47,22 +46,6 @@
                                         </div>
                                     </td>
                                     <td class="min-width">
-                                        <!-- <div *ngIf="product.fldDiscountPercent != 0"
-                                            class="d-flex justify-content-center align-items-start">
-                                            <span> فروش ویژه :</span>
-                                            <span
-                                                class="discount-number me-2 px-2">{{product.fldDiscountPercent}}%</span>
-                                        </div>
-                                        <div *ngIf="product.fldDiscountPercent == 0">
-                                            <span class="text-danger"> -</span>
-                                        </div> -->
-                                    </td>
-                                    <!-- <td class="min-width">
-                                        <div class="d-flex justify-content-center">
-                                            <span class="discount-number me-2 px-2">10%</span>
-                                        </div>
-                                    </td> -->
-                                    <td class="min-width">
                                         <!-- <div *ngIf="product.price" class="d-flex justify-content-center"> -->
                                         <div class="d-flex justify-content-center">
                                             <p class="mb-0 h6 ms-2 tamCoin-number">
@@ -72,15 +55,14 @@
                                     <td class="min-width">
                                         <div class="add-remove-box">
                                             <div class="d-flex justify-content-around">
-                                                <img (click)="eventProduct(product.productId , 1)"
-                                                    [ngClass]="{'disabled-icone': product.count == product.fldPurchaseLimit}"
-                                                    src="../../assets/images/basket-plus-svgrepo-com.svg"
-                                                    class="pointer" width="24" alt="">
-                                                <h6 class="pt-1 mb-0">{{product.count}}</h6>
-                                                <img [ngClass]="{'disabled-icone': product.count == 1}"
-                                                    (click)="eventProduct(product.productId , 2)"
-                                                    src="../../assets/images/basket-remove-svgrepo-com.svg"
-                                                    class="pointer" width="24" alt="">
+                                                <button type="button" class="btn btn-light btn-sm p-1" (click)="eventProduct(product.productId, 1)" [disabled]="product.count >= product.fldPurchaseLimit" [attr.aria-label]="'افزایش تعداد ' + product.productName">
+                                                    <i class="fa fa-plus" aria-hidden="true"></i>
+                                                </button>
+                                                <h6 class="pt-1 mb-0" aria-live="polite">{{product.count}}</h6>
+                                                <button type="button" class="btn btn-light btn-sm p-1" (click)="eventProduct(product.productId, 2)" [disabled]="product.count <= 1" [attr.aria-label]="'کاهش تعداد ' + product.productName">
+                                                    <i class="fa fa-minus" aria-hidden="true"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-link btn-sm text-danger p-1" (click)="removeBasket(product.productId)" [attr.aria-label]="'حذف ' + product.productName + ' از سبد خرید'">حذف</button>
                                             </div>
                                         </div>
                                     </td>
@@ -102,8 +84,8 @@
                     </div>
 
                     <div class="border-bottom pb-3 mt-3 text-center">
-                        <p class="mb-0"> {{ totalPrice > 50000000 ? 'هزینه ارسال رایگان' : 'هزینه ارسال : پرداخت در محل'}} </p>
-                        <small>هزینه ارسال سفارشات زیر ۵ میلیون تومان به عهده خود مشتری می باشد</small>
+                        <p class="mb-0">{{ totalPrice > 50000000 ? 'هزینه ارسال رایگان' : 'هزینه ارسال: پرداخت در محل' }}</p>
+                        <small>برای سفارش‌های کمتر از ۵ میلیون تومان، هزینه ارسال بر عهده مشتری است.</small>
                     </div>
                     <button class="btn btn-danger w-100" (click)="saveOrder()"> ثبت سفارش</button>
                 </div>
