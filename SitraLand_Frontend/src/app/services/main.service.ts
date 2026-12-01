@@ -170,4 +170,9 @@ export class MainService {
     const uri = this.url + '/api/basket/sendOrderConfirm/' + id;
     return this.http.post(uri, {}, this.jsonHeaders);
   }
+
+  cancelBasket(id: number) {
+    const uri = this.url + '/api/basket/cancelBasket/' + id;
+    return this.http.post(uri, {}, this.jsonHeaders);
+  }
 }
