@@ -42,6 +42,8 @@ export class ProductCarouselComponent implements OnInit {
 
   allItemList: any = [];
   hasProduct = signal(false);
+  loading = false;
+  loadError = false;
 
   allItemListEngine: any = [];
   hasProductEngine: boolean = false;
@@ -58,14 +60,18 @@ export class ProductCarouselComponent implements OnInit {
     this.statuseText = this.categoryId;
   }
   async getCategoryProducts(id) {
+    this.loading = true;
+    this.loadError = false;
     try {
-      let data = await this.mainService.getCategory(id).toPromise();
-      this.allItemList = [];
-      this.allItemList = data["data"];
-      if (this.allItemList['length'] > 0) {
-        this.hasProduct.set(true);
-      }
+      const data: any = await this.mainService.getCategory(id).toPromise();
+      this.allItemList = Array.isArray(data?.data) ? data.data : [];
+      this.hasProduct.set(this.allItemList.length > 0);
     } catch (error) {
+      this.allItemList = [];
+      this.hasProduct.set(false);
+      this.loadError = true;
+    } finally {
+      this.loading = false;
     }
   }
   // async getCategoryEngine() {
