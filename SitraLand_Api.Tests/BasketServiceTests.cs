@@ -27,7 +27,7 @@ public class BasketServiceTests
         };
     }
 
-    private static Product CreateProduct(int id, string name, int price, int count)
+    private static Product CreateProduct(int id, string name, int price, int count, string? imageFolderPath = null)
     {
         return new Product
         {
@@ -36,7 +36,8 @@ public class BasketServiceTests
             ProductDescription = "desc",
             Price = price,
             Count = count,
-            IsActive = true
+            IsActive = true,
+            ImageFolderPath = imageFolderPath
         };
     }
 
@@ -45,7 +46,7 @@ public class BasketServiceTests
     {
         using var database = new TestDatabase();
         database.Context.Products.AddRange(
-            CreateProduct(1, "Product A", 1000, 10),
+            CreateProduct(1, "Product A", 1000, 10, "shop/product-a.jpg"),
             CreateProduct(2, "Product B", 2500, 5));
         await database.Context.SaveChangesAsync();
 
@@ -65,6 +66,7 @@ public class BasketServiceTests
         Assert.Equal(0, basket.Status);
         Assert.Equal(2, basket.Items.Count);
         Assert.Equal(1000, basket.Items.OrderBy(x => x.ProductId).First().UnitPrice);
+        Assert.Equal("shop/product-a.jpg", basket.Items.OrderBy(x => x.ProductId).First().ImageFolderPath);
 
         // ExecuteUpdateAsync bypasses the change tracker, so read the persisted values back.
         database.Context.ChangeTracker.Clear();
