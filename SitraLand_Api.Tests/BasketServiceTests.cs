@@ -63,6 +63,8 @@ public class BasketServiceTests
         Assert.Equal(new[] { 7, 3 }, basket.LastCount);
         Assert.Equal(new[] { 3, 2 }, basket.Count);
         Assert.Equal(0, basket.Status);
+        Assert.Equal(2, basket.Items.Count);
+        Assert.Equal(1000, basket.Items.OrderBy(x => x.ProductId).First().UnitPrice);
 
         // ExecuteUpdateAsync bypasses the change tracker, so read the persisted values back.
         database.Context.ChangeTracker.Clear();
@@ -201,4 +203,59 @@ public class BasketServiceTests
         var unshipped = await service.GetAllBasket(page: 1, pageSize: 10, status: 0, search: null);
         Assert.Equal(2, unshipped.TotalCount);
     }
+    [Fact]
+    public async Task SaveBasket_RejectsInactiveProducts()
+    {
+        using var database = new TestDatabase();
+        var hidden = CreateProduct(1, "Hidden", 1000, 5);
+        hidden.IsActive = false;
+        database.Context.Products.Add(hidden);
+        await database.Context.SaveChangesAsync();
+
+        var result = await new BasketService(database.Context).SaveBasket(CreateModel(new[] { 1 }, new[] { 1 }));
+
+        Assert.Equal(409, result.Code);
+        Assert.Empty(database.Context.Baskets);
+        Assert.Equal(5, await database.Context.Products.Select(p => p.Count).SingleAsync());
+    }
+
+    [Fact]
+    public async Task CancelBasket_RestoresStockExactlyOnce()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.Add(CreateProduct(1, "Product A", 1000, 5));
+        await database.Context.SaveChangesAsync();
+        var service = new BasketService(database.Context);
+        await service.SaveBasket(CreateModel(new[] { 1 }, new[] { 2 }));
+        var basketId = await database.Context.Baskets.Select(b => b.BasketId).SingleAsync();
+
+        var cancelled = await service.CancelBasket(basketId);
+        Assert.Equal(200, cancelled.Code);
+        Assert.Equal(5, await database.Context.Products.Select(p => p.Count).SingleAsync());
+
+        var repeated = await service.CancelBasket(basketId);
+        Assert.Equal(409, repeated.Code);
+        Assert.Equal(5, await database.Context.Products.Select(p => p.Count).SingleAsync());
+    }
+
+    [Fact]
+    public async Task DeleteBasket_RestoresOnlyPendingOrders()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.AddRange(CreateProduct(1, "Pending", 1000, 5), CreateProduct(2, "Shipped", 1000, 5));
+        await database.Context.SaveChangesAsync();
+        var service = new BasketService(database.Context);
+        await service.SaveBasket(CreateModel(new[] { 1 }, new[] { 2 }));
+        var pendingId = await database.Context.Baskets.OrderBy(b => b.BasketId).Select(b => b.BasketId).FirstAsync();
+        await service.SaveBasket(CreateModel(new[] { 2 }, new[] { 2 }));
+        var shippedCode = await database.Context.Baskets.OrderByDescending(b => b.BasketId).Select(b => b.BasketCode).FirstAsync();
+        await service.SendOrderConfirm(shippedCode!);
+        var shippedId = await database.Context.Baskets.OrderByDescending(b => b.BasketId).Select(b => b.BasketId).FirstAsync();
+
+        Assert.Equal(200, (await service.DeleteBasket(pendingId)).Code);
+        Assert.Equal(200, (await service.DeleteBasket(shippedId)).Code);
+        var stock = await database.Context.Products.AsNoTracking().OrderBy(p => p.ProductId).Select(p => p.Count).ToListAsync();
+        Assert.Equal(new[] { 5, 3 }, stock);
+    }
+
 }
