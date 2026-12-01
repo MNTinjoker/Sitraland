@@ -5,7 +5,6 @@ import { environment } from '../../environments/environment';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { MainService } from './main.service';
 import moment from 'jalali-moment';
-import * as CryptoJSModule from 'crypto-js';
 import { Location } from '@angular/common';
 
 declare const $: any;
@@ -17,10 +16,6 @@ declare const $: any;
 
 export class UtilService {
   url = environment.url;
-  CryptoJS = CryptoJSModule;
-
-
-  encryptSecretKey = "allmenmustdie"
   constructor(
     private http: HttpClient,
     private mainService: MainService,
@@ -51,21 +46,17 @@ export class UtilService {
     });
   }
 
+  // Backward-compatible serialization helpers. These deliberately do not encrypt:
+  // a key shipped to the browser cannot protect client-side data.
   encryptData(data) {
-    try {
-      return this.CryptoJS.AES.encrypt(JSON.stringify(data), this.encryptSecretKey).toString();
-    } catch (e) {
-    }
+    return JSON.stringify(data);
   }
 
   decryptData(data) {
     try {
-      const bytes = this.CryptoJS.AES.decrypt(data, this.encryptSecretKey);
-      if (bytes.toString()) {
-        return JSON.parse(bytes.toString(this.CryptoJS.enc.Utf8));
-      }
-      return data;
-    } catch (e) {
+      return typeof data === 'string' ? JSON.parse(data) : data;
+    } catch {
+      return null;
     }
   }
 
@@ -83,7 +74,11 @@ export class UtilService {
       orders: []
     }
     if (products) {
-      prods = this.decryptData(products);
+      try {
+        prods = JSON.parse(products);
+      } catch {
+        prods = { orders: [] };
+      }
     }
 
     if (orders) {

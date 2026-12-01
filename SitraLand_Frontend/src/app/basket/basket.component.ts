@@ -185,7 +185,7 @@ export class BasketComponent implements OnInit {
           products: productsJson,
           totalProduct: this.totalProduct
         }
-        localStorage.setItem('productFinalList', this.utilService.encryptData({ Product: product }));
+        localStorage.setItem('productFinalList', JSON.stringify({ Product: product }));
         let model = {
           discount: 0,
           products: productsJson

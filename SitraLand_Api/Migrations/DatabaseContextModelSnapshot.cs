@@ -65,6 +65,14 @@ namespace SitraLand_Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SitraLand_Api.Data.BasketItem", b =>
+                {
+                    b.HasOne("SitraLand_Api.Data.Basket", null).WithMany("Items")
+                        .HasForeignKey("BasketId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                });
+
+            modelBuilder.Entity("SitraLand_Api.Data.Basket", b => b.Navigation("Items"));
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.Property<int>("Id")
@@ -302,6 +310,20 @@ namespace SitraLand_Api.Migrations
                     b.HasKey("BasketId");
 
                     b.ToTable("Baskets");
+                });
+
+            modelBuilder.Entity("SitraLand_Api.Data.BasketItem", b =>
+                {
+                    b.Property<int>("BasketItemId").ValueGeneratedOnAdd().HasColumnType("int");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BasketItemId"));
+                    b.Property<int>("BasketId").HasColumnType("int");
+                    b.Property<int>("ProductId").HasColumnType("int");
+                    b.Property<string>("ProductName").IsRequired().HasColumnType("nvarchar(max)");
+                    b.Property<int>("Quantity").HasColumnType("int");
+                    b.Property<int?>("UnitPrice").HasColumnType("int");
+                    b.HasKey("BasketItemId");
+                    b.HasIndex("BasketId", "ProductId").IsUnique();
+                    b.ToTable("BasketItems");
                 });
 
             modelBuilder.Entity("SitraLand_Api.Data.Category", b =>
