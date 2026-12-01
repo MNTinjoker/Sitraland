@@ -121,4 +121,28 @@ public class ProductsServiceTests
         var reloaded = await database.Context.Categories.AsNoTracking().SingleAsync();
         Assert.Equal("Novels", reloaded.CategoryTitle);
     }
+    [Fact]
+    public async Task GetCategory_ExcludesInactiveProducts()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.AddRange(
+            CreateProduct(1, "Visible", 1000, 5),
+            new Product { ProductId = 2, ProductName = "Hidden", ProductDescription = "desc", Price = 1000, Count = 5, IsActive = false });
+        await database.Context.SaveChangesAsync();
+
+        var result = await CreateService(database).GetCategory(-1);
+        Assert.Equal(1, result.TotalCount);
+    }
+
+    [Fact]
+    public async Task GetProduct_DoesNotReturnInactiveProducts()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.Add(new Product { ProductId = 2, ProductName = "Hidden", ProductDescription = "desc", Price = 1000, Count = 5, IsActive = false });
+        await database.Context.SaveChangesAsync();
+
+        var result = await CreateService(database).GetProduct(2);
+        Assert.Empty(((System.Collections.IEnumerable)result.Data!).Cast<object>());
+    }
 }
+
