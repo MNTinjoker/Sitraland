@@ -332,7 +332,14 @@ namespace SitraLand_Api.Services.Implementations
 
             if (basket.Status == 0)
             {
-                await RestoreStockAsync(basket);
+                // Claim stock release atomically against a concurrent cancellation.
+                var claimed = await _dbContext.Baskets
+                    .Where(b => b.BasketId == basketId && b.Status == 0)
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(b => b.Status, 2));
+                if (claimed == 1)
+                {
+                    await RestoreStockAsync(basket);
+                }
             }
 
             _dbContext.Baskets.Remove(basket);
@@ -370,26 +377,25 @@ namespace SitraLand_Api.Services.Implementations
             if (basketId < 1) return InvalidBasketResult("Invalid Body Request");
 
             await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+
+            // Claim the pending -> cancelled transition atomically. Concurrent cancellation
+            // requests can only win once, so inventory is never restored twice.
+            var claimed = await _dbContext.Baskets
+                .Where(b => b.BasketId == basketId && b.Status == 0)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(b => b.Status, 2));
+
+            if (claimed == 0)
+            {
+                var exists = await _dbContext.Baskets.AnyAsync(b => b.BasketId == basketId);
+                result.Message = exists ? "Only pending orders can be cancelled" : "Submitted Data Is Invalid";
+                result.Code = exists ? (int)HttpStatusCode.Conflict : (int)HttpStatusCode.NotFound;
+                return result;
+            }
+
             var basket = await _dbContext.Baskets.Include(b => b.Items)
-                .FirstOrDefaultAsync(b => b.BasketId == basketId);
-
-            if (basket == null)
-            {
-                result.Message = "Submitted Data Is Invalid";
-                result.Code = (int)HttpStatusCode.NotFound;
-                return result;
-            }
-
-            if (basket.Status != 0)
-            {
-                result.Message = "Only pending orders can be cancelled";
-                result.Code = (int)HttpStatusCode.Conflict;
-                return result;
-            }
+                .FirstAsync(b => b.BasketId == basketId);
 
             await RestoreStockAsync(basket);
-            basket.Status = 2;
-            await _dbContext.SaveChangesAsync();
             await transaction.CommitAsync();
 
             result.Message = "Order cancelled and stock restored";
