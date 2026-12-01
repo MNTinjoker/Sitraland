@@ -14,6 +14,7 @@
           </div>
           <div class="text-center">
             <button class="btn btn-outline-warning w-100" (click)="filterOrders(1)">سفارشات ارسال شده</button>
+            <button class="btn btn-outline-secondary w-100" (click)="filterOrders(2)">سفارشات لغو شده</button>
           </div>
         </div>
       </div>
@@ -61,6 +62,7 @@
                   (click)='sendOrderConfirm(order.basketCode)' [disabled]="isSending(order.basketCode)">
                   {{ isSending(order.basketCode) ? 'در حال ثبت...' : 'ارسال شده' }}
                 </button>
+                <button *ngIf="order.status == 0" class="btn btn-outline-warning mx-1" (click)="cancelOrder(order.basketId)" [disabled]="isSending(order.basketId)">لغو سفارش</button>
                 <button class="btn btn-outline-danger mx-2" (click)='gotoOrderDetail(order.basketCode)'>
                   جزئیات سفارش
                 </button>
