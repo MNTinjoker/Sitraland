@@ -54,7 +54,8 @@ namespace SitraLand_Api.Services.Implementations
                     p.ProductName,
                     p.Price,
                     p.Count,
-                    p.IsActive
+                    p.IsActive,
+                    p.ImageFolderPath
                 })
                 .ToListAsync();
 
@@ -141,7 +142,8 @@ namespace SitraLand_Api.Services.Implementations
                     ProductId = product.ProductId,
                     ProductName = product.ProductName,
                     Quantity = model.Count[Array.IndexOf(productIds, product.ProductId)],
-                    UnitPrice = product.Price
+                    UnitPrice = product.Price,
+                    ImageFolderPath = product.ImageFolderPath
                 }).ToList()
             };
 

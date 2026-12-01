@@ -29,6 +29,8 @@ export class OrderDetailComponent implements OnInit {
   totalPrice;
   notShow = true;
   productsIdList: any[] = [];
+  loading = false;
+  loadError = false;
 
   async ngOnInit() {
     this.orderId = this.activeRoute.snapshot.paramMap.get('id');
@@ -36,6 +38,8 @@ export class OrderDetailComponent implements OnInit {
   }
 
   async getOrderDetails() {
+    this.loading = true;
+    this.loadError = false;
     try {
       this.ordersDetail = [];
       const response = await this.mainService.getBasket(this.orderId).toPromise();
@@ -46,14 +50,22 @@ export class OrderDetailComponent implements OnInit {
               productName: item.productName,
               productId: item.productId,
               fldCountProduct: item.quantity,
-              imageFolderPath: null
+              unitPrice: item.unitPrice,
+              lineTotal: item.unitPrice != null ? item.unitPrice * item.quantity : null,
+              imageFolderPath: item.imageFolderPath
             }))
           : [];
       }
 
       this.totalPrice = this.ordersDetail?.totalPrice;
+      if (!response || !response['data']) {
+        this.loadError = true;
+      }
     } catch (error: any) {
+      this.loadError = true;
       this.utilService.showNotify(error?.error?.message || 'خطا در دریافت اطلاعات سفارش', 'error');
+    } finally {
+      this.loading = false;
     }
   }
 

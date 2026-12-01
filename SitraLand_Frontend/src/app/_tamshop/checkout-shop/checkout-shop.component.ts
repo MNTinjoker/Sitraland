@@ -44,6 +44,7 @@ export class CheckoutShopComponent implements OnInit {
   step: string = '1';
   finalText: string = 'ذخیره';
   userInfo: any = [];
+  validationErrors: { [key: string]: string } = {};
 
   async ngOnInit() {
     await this.getCartDetail();
@@ -136,24 +137,29 @@ export class CheckoutShopComponent implements OnInit {
 
 
   confirmAddressModal() {
-    if (!this.userInfo.name || !this.userInfo.lastName || !this.userInfo.mobile || !this.userInfo.nationalCode || !this.userInfo.State
-      || !this.userInfo.address
-    ) {
-      this.utilService.showNotify('لطفا تمامی موارد را وارد کنید', "error");
-      return;
-    }
-
     const mobile = String(this.userInfo.mobile || '').trim();
     const nationalCode = String(this.userInfo.nationalCode || '').trim();
-    if (!/^09\d{9}$/.test(mobile)) {
-      this.utilService.showNotify('شماره موبایل معتبر نیست', "error");
-      return;
-    }
-    if (!/^\d{10}$/.test(nationalCode)) {
-      this.utilService.showNotify('کد ملی معتبر نیست', "error");
+    const errors: { [key: string]: string } = {};
+
+    if (!String(this.userInfo.name || '').trim()) errors.name = 'نام را وارد کنید.';
+    if (!String(this.userInfo.lastName || '').trim()) errors.lastName = 'نام خانوادگی را وارد کنید.';
+    if (!mobile) errors.mobile = 'شماره همراه را وارد کنید.';
+    else if (!/^09\d{9}$/.test(mobile)) errors.mobile = 'شماره همراه باید با ۰۹ شروع شود و ۱۱ رقم باشد.';
+    if (!nationalCode) errors.nationalCode = 'کد ملی را وارد کنید.';
+    else if (!/^\d{10}$/.test(nationalCode)) errors.nationalCode = 'کد ملی باید ۱۰ رقم باشد.';
+    if (!String(this.userInfo.State || '').trim()) errors.State = 'استان را وارد کنید.';
+    if (!String(this.userInfo.address || '').trim()) errors.address = 'نشانی تحویل را وارد کنید.';
+
+    this.validationErrors = errors;
+    if (Object.keys(errors).length > 0) {
+      this.utilService.showNotify(Object.values(errors)[0], 'error');
       return;
     }
 
+    this.userInfo.name = String(this.userInfo.name).trim();
+    this.userInfo.lastName = String(this.userInfo.lastName).trim();
+    this.userInfo.State = String(this.userInfo.State).trim();
+    this.userInfo.address = String(this.userInfo.address).trim();
     this.userInfo.mobile = mobile;
     this.userInfo.nationalCode = nationalCode;
     this.receiverName = this.userInfo.name + ' ' + this.userInfo.lastName;

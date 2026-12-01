@@ -1,85 +1,80 @@
 <div class="appUserContainer main">
   <div class="container">
-    <div class="row">
-      <div class="col-12">
-        <h5 class="title-style">
-          جزئیات سفارش
-        </h5>
-      </div>
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <h5 class="title-style mb-0">جزئیات سفارش</h5>
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="gotoOrderList()">بازگشت به فهرست سفارش‌ها</button>
     </div>
-    <div class="row d-flex justify-content-center">
-      <div class="col-12 main-box p-3">
-        <div class="d-flex justify-content-start">
-          <span class="px-3 detail-title">کد پیگیری سفارش : <span
-              class="small-title px-2">{{ordersDetail.basketCode}}</span></span>
-          <span class="px-3 detail-title">تاریخ ثبت سفارش : <span
-              class="small-title px-2">{{ordersDetail.basketDate}}</span></span>
-          <span class="px-3 detail-title"> وضعیت: <span class="small-title px-2">{{ordersDetail.status==1 ? "ارسال شده" : (ordersDetail.status==2 ? "لغو شده" : "در حال بررسی")}}</span></span>
+
+    <div *ngIf="loading" class="text-center py-5" role="status">
+      <i class="fa fa-spinner fa-spin fa-2x" aria-hidden="true"></i>
+      <p class="mt-2 mb-0">در حال دریافت اطلاعات سفارش...</p>
+    </div>
+
+    <div *ngIf="!loading && loadError" class="text-center bg-white rounded shadow-sm p-4" role="alert">
+      <p class="mb-3">اطلاعات سفارش دریافت نشد.</p>
+      <button type="button" class="btn btn-outline-danger" (click)="getOrderDetails()">تلاش مجدد</button>
+    </div>
+
+    <div *ngIf="!loading && !loadError && ordersDetail?.basketCode" class="main-box p-3">
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <span class="detail-title">کد پیگیری سفارش: </span>
+          <span class="small-title">{{ordersDetail.basketCode}}</span>
         </div>
-        <hr>
-        <div class="my-3">
-          <div class="d-flex justify-content-between">
-            <span class="d-flex justify-content-start">
-              <span class="px-3 detail-title"> سفارش دهنده : <span class="small-title px-2">{{ordersDetail.name}}
-                  {{ordersDetail.lastName}}</span></span>
-              <span class="px-3 detail-title">شماره موبایل : <span
-                  class="small-title px-2">{{ordersDetail.mobile}}</span></span>
-            </span>
+        <div class="col-12 col-md-4">
+          <span class="detail-title">تاریخ ثبت سفارش: </span>
+          <span class="small-title">{{ordersDetail.basketDate}}</span>
+        </div>
+        <div class="col-12 col-md-4">
+          <span class="detail-title">وضعیت: </span>
+          <span class="small-title">{{ordersDetail.status == 1 ? 'ارسال شده' : (ordersDetail.status == 2 ? 'لغو شده' : 'در حال بررسی')}}</span>
+        </div>
+      </div>
+
+      <hr>
+      <h6 class="title-style">اطلاعات تحویل‌گیرنده</h6>
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <span class="detail-title">نام و نام خانوادگی: </span>
+          <span class="small-title">{{ordersDetail.name}} {{ordersDetail.lastName}}</span>
+        </div>
+        <div class="col-12 col-md-6">
+          <span class="detail-title">شماره همراه: </span>
+          <span class="small-title">{{ordersDetail.mobile}}</span>
+        </div>
+        <div class="col-12">
+          <span class="detail-title">آدرس: </span>
+          <span class="small-title">{{ordersDetail.address}}</span>
+        </div>
+      </div>
+
+      <hr>
+      <h6 class="title-style">اقلام سفارش</h6>
+      <div *ngIf="ordersDetailList.length === 0" class="text-muted py-3">برای این سفارش قلمی ثبت نشده است.</div>
+      <div *ngFor="let item of ordersDetailList" class="border rounded p-3 mb-2">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <img *ngIf="item.imageFolderPath" class="order-item-image" [src]="server + item.imageFolderPath" [alt]="'تصویر ' + item.productName" appImageFallback>
+            <span *ngIf="!item.imageFolderPath" class="order-item-image-placeholder" aria-hidden="true"><i class="fa fa-image"></i></span>
             <div>
+            <p class="detail-title mb-1">{{item.productName}}</p>
+            <p class="small-title mb-0">تعداد: {{item.fldCountProduct}}</p>
+              <small *ngIf="!item.imageFolderPath" class="text-muted">تصویر این سفارش در زمان ثبت ذخیره نشده است.</small>
             </div>
           </div>
-          <p class="my-3 px-3 detail-title">
-            آدرس:<span class="small-title px-2">
-              <ng-container>{{ordersDetail.address}}</ng-container>
-            </span>
-          </p>
-        </div>
-        <hr>
-        <div class="my-3 px-3 d-flex justify-content-between">
-          <span class="detail-title">مبلغ کل سفارش : <span class="small-title">
-              {{ordersDetail.totalPrice | inputNumberSplit}}
-              ریال</span>
-          </span>
-          <p class="mb-0"> {{ totalPrice > 50000000 ? 'هزینه ارسال رایگان' : 'هزینه ارسال : پرداخت در محل'}} </p>
-        </div>
-        <div class="m-1 order-box p-3">
-          <div class="row border-bottom py-2" *ngFor="let item of ordersDetailList">
-            <div class="col-12">
-              <div class="d-lg-flex justify-content-between text-mobile-center">
-                <div class="d-flex flex-column">
-                  <h5 class="title-style px-1">مشخصات مرسوله</h5>
-                </div>
-              </div>
-
-            </div>
-            <div class="col-lg-3 col-12 text-center d-flex flex-column justify-content-around align-items-center">
-              <img *ngIf="item.imageFolderPath" width="100px" [src]="server + item.imageFolderPath" alt="" appImageFallback>
-            </div>
-            <div class="col-lg-6 col-12">
-              <p class="detail-title">
-                {{item.productName}}
-                ({{item.fldCountProduct}})
-              </p>
-              <!-- <table class="table table-bordered" *ngIf="item.propertyList.length > 0">
-                <thead>
-                  <tr>
-                    <th scope="col">ویژگی</th>
-                    <th scope="col">مقدار</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let property of item.propertyList">
-                    <td>{{property.fldTitleProperty}}</td>
-                    <td>{{property.fldPropertyValueTitle}}</td>
-                  </tr>
-                </tbody>
-              </table> -->
-              <!-- <p *ngIf="item.fldNumberOfDayToSend" class="detail-title"> مدت زمان ارسال کالا : <span
-                  class="small-title px-1 ">{{item.fldNumberOfDayToSend}} روز کاری</span></p> -->
-            </div>
+          <div class="text-end" *ngIf="item.unitPrice != null || item.lineTotal != null">
+            <p *ngIf="item.unitPrice != null" class="small-title mb-1">قیمت واحد: {{item.unitPrice | inputNumberSplit}} ریال</p>
+            <p *ngIf="item.lineTotal != null" class="detail-title mb-0">جمع این قلم: {{item.lineTotal | inputNumberSplit}} ریال</p>
           </div>
         </div>
       </div>
+
+      <hr>
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="detail-title">مبلغ کل سفارش</span>
+        <strong class="small-title">{{ordersDetail.totalPrice | inputNumberSplit}} ریال</strong>
+      </div>
+      <p class="text-muted mt-2 mb-0">{{totalPrice > 50000000 ? 'هزینه ارسال رایگان' : 'هزینه ارسال: پرداخت در محل'}}</p>
     </div>
   </div>
 </div>

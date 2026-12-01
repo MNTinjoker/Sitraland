@@ -24,7 +24,7 @@
           <div class="progress mt-1">
             <div class="progress-bar progress-bar-striped bg-danger"
               [ngClass]="{'1' : 'first-step', '2' : 'second-step', '3' : 'third-step'}[step]" role="progressbar"
-              aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"></div>
+              [attr.aria-valuenow]="step === '1' ? 33 : (step === '2' ? 66 : 100)" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuetext]="step === '1' ? 'ثبت آدرس' : (step === '2' ? 'بررسی سفارش' : 'تکمیل سفارش')"></div>
           </div>
         </div>
       </div>
@@ -37,38 +37,45 @@
         <hr>
         <div class="row">
           <div class="col-lg-6 col-12">
-            <label class="mb-0"><span class="text-danger mb-0">*</span></label>
-            <input type="text" class="form-control" id="name" name="name" [(ngModel)]="userInfo.name" placeholder="نام"
+            <label class="form-label" for="name">نام <span class="text-danger" aria-hidden="true">*</span></label>
+            <input type="text" class="form-control" id="name" name="name" [(ngModel)]="userInfo.name" placeholder="نام" required [attr.aria-invalid]="!!validationErrors.name" aria-describedby="nameError"
               PersianAlpha="true" />
+            <small *ngIf="validationErrors.name" id="nameError" class="text-danger d-block mt-1">{{validationErrors.name}}</small>
           </div>
           <div class="col-lg-6 col-12">
-            <label class="mb-0"><span class="text-danger mb-0">*</span></label>
+            <label class="form-label" for="lastName">نام خانوادگی <span class="text-danger" aria-hidden="true">*</span></label>
             <input type="text" class="form-control" id="lastName" name="lastName" [(ngModel)]="userInfo.lastName"
-              placeholder="نام خانوادگی" PersianAlpha="true" />
+              placeholder="نام خانوادگی" required [attr.aria-invalid]="!!validationErrors.lastName" aria-describedby="lastNameError" PersianAlpha="true" />
+            <small *ngIf="validationErrors.lastName" id="lastNameError" class="text-danger d-block mt-1">{{validationErrors.lastName}}</small>
           </div>
           <div class="col-lg-6 col-12">
-            <label class="mb-0"><span class="text-danger mb-0">*</span></label>
+            <label class="form-label" for="mobile">تلفن همراه <span class="text-danger" aria-hidden="true">*</span></label>
             <input type="text" class="form-control" id="mobile" name="mobile" [(ngModel)]="userInfo.mobile"
-              placeholder="تلفن همراه" OnlyNumber="true" maxlength="11" />
+              placeholder="تلفن همراه" required [attr.aria-invalid]="!!validationErrors.mobile" aria-describedby="mobileError" OnlyNumber="true" maxlength="11" inputmode="numeric" autocomplete="tel" />
+            <small *ngIf="validationErrors.mobile" id="mobileError" class="text-danger d-block mt-1">{{validationErrors.mobile}}</small>
           </div>
           <div class="col-lg-6 col-12">
-            <label class="mb-0"><span class="text-danger mb-0">*</span></label>
+            <label class="form-label" for="nationalCode">کد ملی <span class="text-danger" aria-hidden="true">*</span></label>
             <input type="text" class="form-control" id="nationalCode" name="nationalCode"
-              [(ngModel)]="userInfo.nationalCode" placeholder=" کد ملی" OnlyNumber="true" maxlength="10" />
+              [(ngModel)]="userInfo.nationalCode" placeholder="کد ملی" required [attr.aria-invalid]="!!validationErrors.nationalCode" aria-describedby="nationalCodeError" OnlyNumber="true" maxlength="10" inputmode="numeric" />
+            <small *ngIf="validationErrors.nationalCode" id="nationalCodeError" class="text-danger d-block mt-1">{{validationErrors.nationalCode}}</small>
           </div>
           <div class="col-lg-6 col-12">
-            <label class="mb-0"><span class="text-danger mb-0">*</span></label>
+            <label class="form-label" for="State">استان <span class="text-danger" aria-hidden="true">*</span></label>
             <input type="text" class="form-control" id="State" name="State" [(ngModel)]="userInfo.State"
-              placeholder="استان" PersianAlpha="true" />
+              placeholder="استان" required [attr.aria-invalid]="!!validationErrors.State" aria-describedby="stateError" PersianAlpha="true" />
+            <small *ngIf="validationErrors.State" id="stateError" class="text-danger d-block mt-1">{{validationErrors.State}}</small>
           </div>
           <div class="col-lg-6 col-12">
-            <label class="mb-0"><span class="text-danger mb-0">*</span></label>
+            <label class="form-label" for="address">آدرس محل سکونت <span class="text-danger" aria-hidden="true">*</span></label>
             <input type="text" class=" form-control" id="address" name="address" [(ngModel)]="userInfo.address"
-              placeholder="آدرس محل سکونت" PersianAlpha="true" />
+              placeholder="آدرس محل سکونت" required [attr.aria-invalid]="!!validationErrors.address" aria-describedby="addressError" PersianAlpha="true" />
+            <small *ngIf="validationErrors.address" id="addressError" class="text-danger d-block mt-1">{{validationErrors.address}}</small>
           </div>
           <div class=" col-lg-6 col-12">
-            <textarea class="h-100 my-2 form-control" [(ngModel)]="userInfo.orderDescription"
-              placeholder=" توضیحات"></textarea>
+            <label class="form-label" for="orderDescription">توضیحات سفارش (اختیاری)</label>
+            <textarea id="orderDescription" name="orderDescription" class="h-100 my-2 form-control" [(ngModel)]="userInfo.orderDescription"
+              placeholder="توضیحات تکمیلی درباره سفارش"></textarea>
           </div>
         </div>
       </div>
@@ -77,7 +84,7 @@
           خلاصه سفارش
         </h6>
         <p class="text-gray">
-          کالای شما به آدرس زیر ارسال میگردد . لطفا در زمان ثبت دقت نمایید
+          کالاهای شما به آدرس زیر ارسال می‌شوند. لطفاً اطلاعات را پیش از ثبت نهایی بررسی کنید.
         </p>
         <hr>
         <div class="row">
@@ -172,8 +179,7 @@
     <div class="swal2-icon swal2-warning swal2-animate-warning-icon" style="display: flex;"></div>
     <div class="col-12 text-center">
       <div>
-        <p class="bold font-16 mb-4">سفارش به آدرس زیر ارسال می‌شه؛ برای جلوگیری از اشتباه لطفا از درست بودن آدرس مطمئن
-          بشید و بعد سفارش رو نهایی کنید.
+        <p class="bold font-16 mb-4">سفارش به آدرس زیر ارسال می‌شود. برای جلوگیری از اشتباه، لطفاً آدرس و نام تحویل‌گیرنده را بررسی کنید.
         </p>
         <p>
           {{userInfo.address}}

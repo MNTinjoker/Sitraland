@@ -321,6 +321,7 @@ namespace SitraLand_Api.Migrations
                     b.Property<string>("ProductName").IsRequired().HasColumnType("nvarchar(max)");
                     b.Property<int>("Quantity").HasColumnType("int");
                     b.Property<int?>("UnitPrice").HasColumnType("int");
+                    b.Property<string>("ImageFolderPath").HasColumnType("nvarchar(max)");
                     b.HasKey("BasketItemId");
                     b.HasIndex("BasketId", "ProductId").IsUnique();
                     b.ToTable("BasketItems");

@@ -24,6 +24,7 @@ export class BasketComponent implements OnInit {
 
   mode: number;
   loader: boolean = false;
+  loadError: boolean = false;
   cartDetail: any = [];
   server: string = environment.url + '/images/';
   totalPrice: number = 0;
@@ -38,6 +39,9 @@ export class BasketComponent implements OnInit {
   }
 
   async getCartDetail() {
+    this.loader = true;
+    this.loadError = false;
+    this.changeDetectorRef.markForCheck();
     const orders = this.cartService.getOrders();
 
     if (!orders.length) {
@@ -45,11 +49,12 @@ export class BasketComponent implements OnInit {
       this.mode = 2;
       this.cartDetail = [];
       this.calculatePrice();
+      this.loader = false;
+      this.changeDetectorRef.markForCheck();
       return;
     }
 
-    await this.getProductsId(orders);
-    this.changeDetectorRef.markForCheck();
+    this.getProductsId(orders);
 
     try {
       let data = await this.mainService.cart(this.productsId).toPromise();
@@ -79,7 +84,11 @@ export class BasketComponent implements OnInit {
 
       this.calculatePrice();
     } catch (error) {
+      this.loadError = true;
       this.utilService.showNotify('خطا در دریافت اطلاعات سبد خرید', 'error');
+    } finally {
+      this.loader = false;
+      this.changeDetectorRef.markForCheck();
     }
   }
 
@@ -141,11 +150,25 @@ export class BasketComponent implements OnInit {
   }
 
   removeAllProduct() {
-    this.cartService.clear();
-    this.cartDetail = [];
-    this.totalPrice = 0;
-    this.totalProduct = 0;
-    this.mode = 2;
+    if (!this.cartDetail.length) {
+      return;
+    }
+
+    this.utilService.sweetAlert({
+      title: 'سبد خرید خالی شود؟',
+      message: 'تمام محصولات از سبد خرید حذف خواهند شد.'
+    }).then(result => {
+      if (!result.value) {
+        return;
+      }
+
+      this.cartService.clear();
+      this.cartDetail = [];
+      this.totalPrice = 0;
+      this.totalProduct = 0;
+      this.mode = 2;
+      this.changeDetectorRef.markForCheck();
+    });
   }
 
   async finalSaveOrder(model) {
