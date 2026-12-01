@@ -6,7 +6,11 @@
                     <!-- <i class="fa fa-spin fa-spinner fa-2x"></i> -->
                 </div>
             </div>
-            <div class="row mt-3 mb-5">
+            <div class="text-center py-4" *ngIf="!loader && loadError" role="alert">
+                <p class="mb-2">دریافت اطلاعات سبد خرید ناموفق بود.</p>
+                <button type="button" class="btn btn-outline-danger btn-sm" (click)="getCartDetail()">تلاش مجدد</button>
+            </div>
+            <div class="row mt-3 mb-5" *ngIf="!loadError">
                 <div class="col-12 col-lg-9 mb-3" *ngIf="!loader">
                     <div class="basket-box">
                         <div class="d-lg-flex justify-content-between">
