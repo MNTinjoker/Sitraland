@@ -75,13 +75,16 @@ export class OrdersListComponent implements OnInit, OnDestroy {
 
       this.ordersList.forEach((element: any) => {
         element.fullName = (element.name || '') + ' ' + (element.lastName || '');
-        element.titles = element.titles ? element.titles.split(',') : [];
-        element.product = "";
-        if (element.productId && element.count) {
-          for (let i = 0; i < element.productId.length; i++) {
-            element.product = element.product + (element.titles[i] || '') + ' ' + '(' + element.count[i] + ') ';
-          }
-        }
+        const orderItems = Array.isArray(element.items) && element.items.length
+          ? element.items
+          : (element.productId || []).map((productId: number, index: number) => ({
+              productName: (element.titles || '').split(',')[index] || 'محصول',
+              productId,
+              quantity: element.count?.[index] || 0
+            }));
+        element.product = orderItems
+          .map((item: any) => (item.productName || 'محصول') + ' (' + item.quantity + ')')
+          .join('، ');
       });
     } catch (error: any) {
       if (requestId === this.loadRequestId) {
