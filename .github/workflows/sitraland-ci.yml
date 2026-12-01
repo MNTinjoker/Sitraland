@@ -65,7 +65,6 @@ jobs:
 
       - name: Run Angular tests
         working-directory: SitraLand_Frontend
-        continue-on-error: true
         run: npm test -- --watch=false
 
       # Prepare deployment package

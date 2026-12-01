@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   backend:
-    name: Backend build and tests
+    name: Backend build and unit tests
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -26,8 +26,69 @@ jobs:
       - run: dotnet build SitraLand_Api/SitraLand_Api.sln --configuration Release --no-restore
       - run: dotnet test SitraLand_Api/SitraLand_Api.sln --configuration Release --no-build --logger "console;verbosity=normal"
 
+  sqlserver-migrations:
+    name: SQL Server migration and legacy-data backfill
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: "Ci_only_Strong_Passw0rd!"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Ci_only_Strong_Passw0rd!' -C -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      MIGRATION_CONNECTION: "Server=localhost,1433;Database=SitralandMigrationTest;User Id=sa;Password=Ci_only_Strong_Passw0rd!;TrustServerCertificate=True;Encrypt=False"
+      SQLCMD_CONNECTION: "Server=localhost,1433;Database=SitralandMigrationTest;User Id=sa;Password=Ci_only_Strong_Passw0rd!;TrustServerCertificate=True;Encrypt=False"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install EF Core CLI
+        run: dotnet tool install --global dotnet-ef --version 10.0.15
+      - name: Restore backend
+        run: dotnet restore SitraLand_Api/SitraLand_Api.csproj
+      - name: Apply schema up to the migration before BasketItems
+        run: dotnet ef database update 20261114171301_AddSiteBrandingSettings --project SitraLand_Api/SitraLand_Api.csproj --startup-project SitraLand_Api/SitraLand_Api.csproj --connection "$MIGRATION_CONNECTION"
+      - name: Insert representative legacy basket row
+        run: |
+          docker run --rm --network host mcr.microsoft.com/mssql-tools             /opt/mssql-tools/bin/sqlcmd -S localhost,1433 -U sa -P 'Ci_only_Strong_Passw0rd!' -d SitralandMigrationTest -b -Q "
+            INSERT INTO dbo.Baskets
+              (Address, BasketCode, BasketDate, [Count], LastCount, LastName, Mobile, [Name],
+               NationalCode, Ostan, ProductId, Status, Titles, TotalPrice, Tozihat)
+            VALUES
+              (N'Test address', N'123456', N'2026-12-01', N'[\"3\"]', N'[\"3\"]',
+               N'Test', N'09120000000', N'CI migration test', 1234567890, N'Test',
+               N'[\"987654\"]', 0, N'Legacy product', 300, NULL);
+            "
+      - name: Apply BasketItems migration
+        run: dotnet ef database update --project SitraLand_Api/SitraLand_Api.csproj --startup-project SitraLand_Api/SitraLand_Api.csproj --connection "$MIGRATION_CONNECTION"
+      - name: Assert legacy rows were backfilled correctly
+        run: |
+          result=$(docker run --rm --network host mcr.microsoft.com/mssql-tools             /opt/mssql-tools/bin/sqlcmd -S localhost,1433 -U sa -P 'Ci_only_Strong_Passw0rd!' -d SitralandMigrationTest -h -1 -W -s '|' -b -Q "
+            SELECT COUNT(*), MIN(ProductId), MIN(Quantity), MIN(ProductName),
+                   CASE WHEN MIN(UnitPrice) IS NULL THEN 'NULL' ELSE 'NOT_NULL' END
+            FROM dbo.BasketItems
+            WHERE ProductId = 987654;
+            ")
+          echo "$result"
+          echo "$result" | grep -F '1|987654|3|Product #987654|NULL'
+          duplicate_count=$(docker run --rm --network host mcr.microsoft.com/mssql-tools             /opt/mssql-tools/bin/sqlcmd -S localhost,1433 -U sa -P 'Ci_only_Strong_Passw0rd!' -d SitralandMigrationTest -h -1 -W -b -Q "
+            SET NOCOUNT ON;
+            SELECT COUNT(*) FROM dbo.BasketItems WHERE BasketId = 1 AND ProductId = 987654;
+            ")
+          test "$duplicate_count" -eq 1
+
   frontend:
-    name: Angular production build
+    name: Angular production build and tests
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -40,3 +101,5 @@ jobs:
         run: npm ci --fetch-retries=5 --fetch-timeout=300000
       - working-directory: SitraLand_Frontend
         run: npm run build -- --configuration production
+      - working-directory: SitraLand_Frontend
+        run: npm test -- --watch=false

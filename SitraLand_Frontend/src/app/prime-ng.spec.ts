@@ -36,6 +36,9 @@ describe('PrimeNG components', () => {
     const fixture = TestBed.createComponent(ProductCartegoryComponent);
     fixture.detectChanges();
     await fixture.whenStable();
+    // Run a second check after the initial lazy-load microtask has settled.
+    // This catches ExpressionChangedAfterItHasBeenCheckedError regressions.
+    fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('p-dataview')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('.p-dataview')).toBeTruthy();

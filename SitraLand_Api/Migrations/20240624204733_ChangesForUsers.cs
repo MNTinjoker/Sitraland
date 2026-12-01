@@ -2,8 +2,6 @@
 
 #nullable disable
 
-#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
-
 namespace SitraLand_Api.Migrations
 {
     /// <inheritdoc />
@@ -12,28 +10,16 @@ namespace SitraLand_Api.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.InsertData(
-                table: "AspNetRoles",
-                columns: new[] { "Id", "ConcurrencyStamp", "Name", "NormalizedName" },
-                values: new object[,]
-                {
-                    { "6154811a-5a41-48b5-b52d-13848d4d511d", null, "Admin", "ADMIN" },
-                    { "f8be96a2-fb9e-47c0-886c-bee783546adf", null, "User", "USER" }
-                });
+            // The preceding Added-CategoryIdToProducts migration already seeds
+            // the User and Admin roles. Inserting a second pair here violates
+            // the unique RoleNameIndex on a clean database.
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DeleteData(
-                table: "AspNetRoles",
-                keyColumn: "Id",
-                keyValue: "6154811a-5a41-48b5-b52d-13848d4d511d");
-
-            migrationBuilder.DeleteData(
-                table: "AspNetRoles",
-                keyColumn: "Id",
-                keyValue: "f8be96a2-fb9e-47c0-886c-bee783546adf");
+            // This migration no longer owns role seed rows; the preceding
+            // migration remains responsible for creating them.
         }
     }
 }
