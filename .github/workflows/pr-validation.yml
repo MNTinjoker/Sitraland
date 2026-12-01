@@ -1,0 +1,42 @@
+name: Sitraland PR Validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'SitraLand_Api/**'
+      - 'SitraLand_Api.Tests/**'
+      - 'SitraLand_Frontend/**'
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend build and tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore SitraLand_Api/SitraLand_Api.sln
+      - run: dotnet build SitraLand_Api/SitraLand_Api.sln --configuration Release --no-restore
+      - run: dotnet test SitraLand_Api/SitraLand_Api.sln --configuration Release --no-build --logger "console;verbosity=normal"
+
+  frontend:
+    name: Angular production build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+          cache: npm
+          cache-dependency-path: SitraLand_Frontend/package-lock.json
+      - working-directory: SitraLand_Frontend
+        run: npm ci --fetch-retries=5 --fetch-timeout=300000
+      - working-directory: SitraLand_Frontend
+        run: npm run build -- --configuration production
