@@ -53,13 +53,21 @@ namespace SitraLand_Api.Services.Implementations
                     p.ProductId,
                     p.ProductName,
                     p.Price,
-                    p.Count
+                    p.Count,
+                    p.IsActive
                 })
                 .ToListAsync();
 
             if (products.Count != productIds.Length)
             {
                 return InvalidBasketResult("One or more products no longer exist");
+            }
+
+            if (products.Any(product => !product.IsActive))
+            {
+                result.Message = "One or more products are no longer available";
+                result.Code = (int)HttpStatusCode.Conflict;
+                return result;
             }
 
             var productsById = products.ToDictionary(p => p.ProductId);
@@ -127,7 +135,14 @@ namespace SitraLand_Api.Services.Implementations
                 BasketDate = string.IsNullOrWhiteSpace(model.BasketDate)
                     ? DateTime.Now.ToString("yyyy/MM/dd")
                     : model.BasketDate,
-                TotalPrice = totalPrice
+                TotalPrice = totalPrice,
+                Items = products.Select(product => new BasketItem
+                {
+                    ProductId = product.ProductId,
+                    ProductName = product.ProductName,
+                    Quantity = model.Count[Array.IndexOf(productIds, product.ProductId)],
+                    UnitPrice = product.Price
+                }).ToList()
             };
 
             await _dbContext.Baskets.AddAsync(basket);
@@ -196,7 +211,7 @@ namespace SitraLand_Api.Services.Implementations
 
             // Single query for all requested products instead of one query per product.
             var rows = await _dbContext.Products.AsNoTracking()
-                .Where(x => ids.Contains(x.ProductId))
+                .Where(x => ids.Contains(x.ProductId) && x.IsActive)
                 .Select(p => new
                 {
                     p.Count,
@@ -241,6 +256,7 @@ namespace SitraLand_Api.Services.Implementations
             }
 
             var basket = await _dbContext.Baskets.AsNoTracking()
+                .Include(b => b.Items)
                 .FirstOrDefaultAsync(q => q.BasketCode == basketCode);
 
             if (basket == null)
@@ -267,17 +283,26 @@ namespace SitraLand_Api.Services.Implementations
                 return result;
             }
 
-            var basket = await _dbContext.Baskets.FirstOrDefaultAsync(q => q.BasketId == basketId);
-            if (basket == null)
+            if (model.Status == 2)
             {
-                result.Message = "Submitted Data Is Invalid";
-                result.Code = (int)HttpStatusCode.NotFound;
-                return result;
+                return await CancelBasket(basketId);
             }
 
-            basket.Status = model.Status;
+            if (model.Status != 1)
+            {
+                return InvalidBasketResult("Unsupported order status transition");
+            }
 
-            await _dbContext.SaveChangesAsync();
+            var affected = await _dbContext.Baskets
+                .Where(b => b.BasketId == basketId && b.Status == 0)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(b => b.Status, 1));
+
+            if (affected == 0)
+            {
+                result.Message = "Order not found or cannot be shipped from its current status";
+                result.Code = (int)HttpStatusCode.Conflict;
+                return result;
+            }
 
             result.Message = "Success";
             result.Code = (int)HttpStatusCode.OK;
@@ -295,16 +320,24 @@ namespace SitraLand_Api.Services.Implementations
                 return result;
             }
 
-            var affected = await _dbContext.Baskets
-                .Where(b => b.BasketId == basketId)
-                .ExecuteDeleteAsync();
-
-            if (affected == 0)
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            var basket = await _dbContext.Baskets.Include(b => b.Items)
+                .FirstOrDefaultAsync(b => b.BasketId == basketId);
+            if (basket == null)
             {
                 result.Message = "Submitted Data Is Invalid";
                 result.Code = (int)HttpStatusCode.NotFound;
                 return result;
             }
+
+            if (basket.Status == 0)
+            {
+                await RestoreStockAsync(basket);
+            }
+
+            _dbContext.Baskets.Remove(basket);
+            await _dbContext.SaveChangesAsync();
+            await transaction.CommitAsync();
 
             result.Message = "Success";
             result.Code = (int)HttpStatusCode.OK;
@@ -316,7 +349,7 @@ namespace SitraLand_Api.Services.Implementations
             var result = new ResponseGlobal();
 
             var affected = await _dbContext.Baskets
-                .Where(b => b.BasketCode == basketCode)
+                .Where(b => b.BasketCode == basketCode && b.Status == 0)
                 .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.Status, 1));
 
             if (affected == 0)
@@ -329,6 +362,61 @@ namespace SitraLand_Api.Services.Implementations
             result.Message = "Confirmed Send This Order";
             result.Code = (int)HttpStatusCode.OK;
             return result;
+        }
+
+        public async Task<ResponseGlobal> CancelBasket(int basketId)
+        {
+            var result = new ResponseGlobal();
+            if (basketId < 1) return InvalidBasketResult("Invalid Body Request");
+
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            var basket = await _dbContext.Baskets.Include(b => b.Items)
+                .FirstOrDefaultAsync(b => b.BasketId == basketId);
+
+            if (basket == null)
+            {
+                result.Message = "Submitted Data Is Invalid";
+                result.Code = (int)HttpStatusCode.NotFound;
+                return result;
+            }
+
+            if (basket.Status != 0)
+            {
+                result.Message = "Only pending orders can be cancelled";
+                result.Code = (int)HttpStatusCode.Conflict;
+                return result;
+            }
+
+            await RestoreStockAsync(basket);
+            basket.Status = 2;
+            await _dbContext.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            result.Message = "Order cancelled and stock restored";
+            result.Code = (int)HttpStatusCode.OK;
+            return result;
+        }
+
+        private async Task RestoreStockAsync(Basket basket)
+        {
+            if (basket.Items.Count > 0)
+            {
+                foreach (var item in basket.Items)
+                {
+                    await _dbContext.Products.Where(p => p.ProductId == item.ProductId)
+                        .ExecuteUpdateAsync(setters => setters.SetProperty(p => p.Count, p => p.Count + item.Quantity));
+                }
+                return;
+            }
+
+            // Compatibility fallback for pre-migration orders.
+            for (var index = 0; index < basket.ProductId.Length && index < basket.Count.Length; index++)
+            {
+                var productId = basket.ProductId[index];
+                var quantity = basket.Count[index];
+                await _dbContext.Products.Where(p => p.ProductId == productId)
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(p => p.Count, p => p.Count + quantity));
+            }
         }
 
         private static ResponseGlobal InvalidBasketResult(string message)
