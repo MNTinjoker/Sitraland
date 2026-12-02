@@ -1,4 +1,5 @@
 name: Sitraland PR Validation
+# Trigger PR validation from GitHub UI
 
 on:
   pull_request:
