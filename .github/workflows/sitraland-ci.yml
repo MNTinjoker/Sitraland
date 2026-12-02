@@ -9,7 +9,6 @@ on:
       - 'SitraLand_Api/**'
       - 'SitraLand_Api.Tests/**'
       - 'SitraLand_Frontend/**'
-      - '.github/workflows/**'
 
   workflow_dispatch:
 
