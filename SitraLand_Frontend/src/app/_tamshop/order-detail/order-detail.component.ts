@@ -58,7 +58,7 @@ export class OrderDetailComponent implements OnInit {
 
     const productIds = Array.isArray(order?.productId) ? order.productId : [];
     const counts = Array.isArray(order?.count) ? order.count : [];
-    const titles = typeof order?.titles === 'string' ? order.titles.split(',') : [];
+    const titles = typeof order?.titles === 'string' ? order.titles.split(/[,،]/) : [];
 
     return productIds.map((productId: any, index: number) => {
       const rawCount = counts[index];
