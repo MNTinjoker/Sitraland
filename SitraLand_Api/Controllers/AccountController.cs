@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using SitraLand_Api.Models.UserModels;
 using SitraLand_Api.Services.Interfaces;
 
@@ -17,6 +18,7 @@ namespace SitraLand_Api.Controllers
         }
 
         [HttpPost("signUp")]
+        [EnableRateLimiting("auth-signup")]
         public async Task<IActionResult> SignUp(UserDTO model)
         {
             var result = await _accountService.SignUp(model);
@@ -25,6 +27,7 @@ namespace SitraLand_Api.Controllers
         }
 
         [HttpPost("login")]
+        [EnableRateLimiting("auth-login")]
         public async Task<IActionResult> Login(LoginUserDTO model)
         {
             var result = await _accountService.Login(model);
