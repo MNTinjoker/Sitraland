@@ -57,9 +57,10 @@
             <img *ngIf="item.imageFolderPath" class="order-item-image" [src]="server + item.imageFolderPath" [alt]="'تصویر ' + item.productName" appImageFallback>
             <span *ngIf="!item.imageFolderPath" class="order-item-image-placeholder" aria-hidden="true"><i class="fa fa-image"></i></span>
             <div>
-            <p class="detail-title mb-1">{{item.productName}}</p>
-            <p class="small-title mb-0">تعداد: {{item.fldCountProduct}}</p>
+              <p class="detail-title mb-1">{{item.productName}}</p>
+              <p class="small-title mb-0">تعداد: {{item.fldCountProduct}}</p>
               <small *ngIf="!item.imageFolderPath" class="text-muted">تصویر این سفارش در زمان ثبت ذخیره نشده است.</small>
+              <small *ngIf="item.isLegacy" class="text-muted d-block">قیمت تاریخی این قلم در اطلاعات قدیمی سفارش ذخیره نشده است.</small>
             </div>
           </div>
           <div class="text-end" *ngIf="item.unitPrice != null || item.lineTotal != null">
