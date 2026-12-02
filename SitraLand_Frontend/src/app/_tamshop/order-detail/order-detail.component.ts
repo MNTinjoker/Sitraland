@@ -37,6 +37,47 @@ export class OrderDetailComponent implements OnInit {
     await this.getOrderDetails();
   }
 
+  /**
+   * Maps both current BasketItems snapshots and legacy Basket arrays to the
+   * view model. Legacy orders intentionally have no historical price/image.
+   */
+  mapOrderItems(order: any): any[] {
+    if (Array.isArray(order?.items) && order.items.length > 0) {
+      return order.items.map((item: any) => ({
+        productName: item.productName || 'محصول',
+        productId: item.productId,
+        fldCountProduct: item.quantity,
+        unitPrice: item.unitPrice ?? null,
+        lineTotal: item.unitPrice != null && item.quantity != null
+          ? item.unitPrice * item.quantity
+          : null,
+        imageFolderPath: item.imageFolderPath || null,
+        isLegacy: false
+      }));
+    }
+
+    const productIds = Array.isArray(order?.productId) ? order.productId : [];
+    const counts = Array.isArray(order?.count) ? order.count : [];
+    const titles = typeof order?.titles === 'string' ? order.titles.split(',') : [];
+
+    return productIds.map((productId: any, index: number) => {
+      const rawCount = counts[index];
+      const parsedCount = rawCount === null || rawCount === undefined || rawCount === ''
+        ? 0
+        : Number(rawCount);
+
+      return {
+        productName: (titles[index] || '').trim() || 'محصول',
+        productId,
+        fldCountProduct: Number.isFinite(parsedCount) ? parsedCount : 0,
+        unitPrice: null,
+        lineTotal: null,
+        imageFolderPath: null,
+        isLegacy: true
+      };
+    });
+  }
+
   async getOrderDetails() {
     this.loading = true;
     this.loadError = false;
@@ -45,16 +86,9 @@ export class OrderDetailComponent implements OnInit {
       const response = await this.mainService.getBasket(this.orderId).toPromise();
       if (response && response['data']) {
         this.ordersDetail = response['data'];
-        this.ordersDetailList = Array.isArray(this.ordersDetail.items)
-          ? this.ordersDetail.items.map((item: any) => ({
-              productName: item.productName,
-              productId: item.productId,
-              fldCountProduct: item.quantity,
-              unitPrice: item.unitPrice,
-              lineTotal: item.unitPrice != null ? item.unitPrice * item.quantity : null,
-              imageFolderPath: item.imageFolderPath
-            }))
-          : [];
+        this.ordersDetailList = this.mapOrderItems(this.ordersDetail);
+      } else {
+        this.ordersDetailList = [];
       }
 
       this.totalPrice = this.ordersDetail?.totalPrice;
