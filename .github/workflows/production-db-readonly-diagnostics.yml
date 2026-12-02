@@ -1,0 +1,135 @@
+name: Production database read-only diagnostics
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-production-database:
+    name: Inspect Production SQL Server (read-only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Create temporary read-only inspection utility
+        env:
+          PROD_SQL_CONNECTION: ${{ secrets.PROD_SQL_CONNECTION }}
+        run: |
+          set -euo pipefail
+          if [ -z "$PROD_SQL_CONNECTION" ]; then
+            echo "::error::GitHub Secret PROD_SQL_CONNECTION is missing or unavailable to this workflow."
+            exit 1
+          fi
+
+          mkdir -p "$RUNNER_TEMP/sitraland-db-inspector"
+          cd "$RUNNER_TEMP/sitraland-db-inspector"
+          dotnet new console --framework net10.0 --no-restore
+          dotnet add package Microsoft.Data.SqlClient
+
+          cat > Program.cs <<'CS'
+          using Microsoft.Data.SqlClient;
+          using System.Data;
+
+          var rawConnectionString = Environment.GetEnvironmentVariable("PROD_SQL_CONNECTION");
+          if (string.IsNullOrWhiteSpace(rawConnectionString))
+          {
+              Console.Error.WriteLine("Connection secret is unavailable.");
+              return 2;
+          }
+
+          try
+          {
+              var builder = new SqlConnectionStringBuilder(rawConnectionString)
+              {
+                  ApplicationIntent = ApplicationIntent.ReadOnly,
+                  ConnectTimeout = 20,
+                  Pooling = false
+              };
+
+              await using var connection = new SqlConnection(builder.ConnectionString);
+              await connection.OpenAsync();
+
+              Console.WriteLine("CONNECTION: SUCCESS");
+              await using (var command = connection.CreateCommand())
+              {
+                  command.CommandTimeout = 20;
+                  command.CommandText = @"
+          SELECT
+              DB_NAME() AS CurrentDatabase,
+              CONVERT(nvarchar(128), SERVERPROPERTY('ProductVersion')) AS SqlServerVersion,
+              CASE WHEN OBJECT_ID(N'dbo.__EFMigrationsHistory', N'U') IS NULL THEN 0 ELSE 1 END AS HasMigrationHistory,
+              CASE WHEN OBJECT_ID(N'dbo.Baskets', N'U') IS NULL THEN 0 ELSE 1 END AS HasBaskets,
+              CASE WHEN OBJECT_ID(N'dbo.BasketItems', N'U') IS NULL THEN 0 ELSE 1 END AS HasBasketItems;";
+                  await using var reader = await command.ExecuteReaderAsync();
+                  if (await reader.ReadAsync())
+                  {
+                      Console.WriteLine($"DATABASE: {reader["CurrentDatabase"]}");
+                      Console.WriteLine($"SQL_SERVER_VERSION: {reader["SqlServerVersion"]}");
+                      Console.WriteLine($"HAS_EF_MIGRATION_HISTORY: {reader["HasMigrationHistory"]}");
+                      Console.WriteLine($"HAS_BASKETS_TABLE: {reader["HasBaskets"]}");
+                      Console.WriteLine($"HAS_BASKET_ITEMS_TABLE: {reader["HasBasketItems"]}");
+                  }
+              }
+
+              await using (var command = connection.CreateCommand())
+              {
+                  command.CommandTimeout = 20;
+                  command.CommandText = @"
+          IF OBJECT_ID(N'dbo.__EFMigrationsHistory', N'U') IS NOT NULL
+              SELECT MigrationId, ProductVersion
+              FROM dbo.__EFMigrationsHistory
+              ORDER BY MigrationId;";
+                  await using var reader = await command.ExecuteReaderAsync();
+                  Console.WriteLine("APPLIED_EF_MIGRATIONS_BEGIN");
+                  while (await reader.ReadAsync())
+                      Console.WriteLine($"{reader.GetString(0)} | {reader.GetString(1)}");
+                  Console.WriteLine("APPLIED_EF_MIGRATIONS_END");
+              }
+
+              await using (var command = connection.CreateCommand())
+              {
+                  command.CommandTimeout = 20;
+                  command.CommandText = @"
+          SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE, IS_NULLABLE
+          FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_SCHEMA = N'dbo'
+            AND TABLE_NAME IN (N'Baskets', N'BasketItems')
+          ORDER BY TABLE_NAME, ORDINAL_POSITION;";
+                  await using var reader = await command.ExecuteReaderAsync();
+                  Console.WriteLine("RELEVANT_COLUMNS_BEGIN");
+                  while (await reader.ReadAsync())
+                      Console.WriteLine($"{reader.GetString(0)} | {reader.GetString(1)} | {reader.GetString(2)} | {reader.GetString(3)}");
+                  Console.WriteLine("RELEVANT_COLUMNS_END");
+              }
+
+              await using (var command = connection.CreateCommand())
+              {
+                  command.CommandTimeout = 20;
+                  command.CommandText = @"
+          IF OBJECT_ID(N'dbo.BasketItems', N'U') IS NOT NULL
+              SELECT COUNT_BIG(*) FROM dbo.BasketItems;";
+                  var result = await command.ExecuteScalarAsync();
+                  Console.WriteLine(result is null ? "BASKET_ITEMS_COUNT: NOT_AVAILABLE" : $"BASKET_ITEMS_COUNT: {result}");
+              }
+
+              Console.WriteLine("RESULT: READ_ONLY_DIAGNOSTICS_COMPLETED");
+              return 0;
+          }
+          catch (Exception ex)
+          {
+              // Print exception type and message only; never print connection-string values.
+              Console.Error.WriteLine($"DIAGNOSTIC_FAILED: {ex.GetType().Name}: {ex.Message}");
+              return 1;
+          }
+          CS
+
+          dotnet run --configuration Release
