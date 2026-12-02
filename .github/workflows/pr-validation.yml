@@ -1,5 +1,5 @@
 name: Sitraland PR Validation
-# Harmless branch update to retrigger pull-request validation.
+# Trigger PR validation from GitHub UI
 
 on:
   pull_request:
