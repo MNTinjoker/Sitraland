@@ -136,13 +136,13 @@ jobs:
                   command.CommandText = @"
           DECLARE @sql nvarchar(max) = N'';
           SELECT @sql = @sql +
-              N'SELECT N''' + REPLACE(s.name, '''', '''''') + N'.BasketItems'' AS TableName, COUNT_BIG(*) AS RowCount FROM '
+              N'SELECT N''' + REPLACE(s.name, '''', '''''') + N'.BasketItems'' AS TableName, COUNT_BIG(*) AS [RowCount] FROM '
               + QUOTENAME(s.name) + N'.' + QUOTENAME(t.name) + N';'
           FROM sys.tables AS t
           INNER JOIN sys.schemas AS s ON s.schema_id = t.schema_id
           WHERE t.name = N'BasketItems';
           IF @sql = N''
-              SELECT CAST(NULL AS nvarchar(300)) AS TableName, CAST(NULL AS bigint) AS RowCount WHERE 1 = 0;
+              SELECT CAST(NULL AS nvarchar(300)) AS TableName, CAST(NULL AS bigint) AS [RowCount] WHERE 1 = 0;
           ELSE
               EXEC sys.sp_executesql @sql;";
                   await using var reader = await command.ExecuteReaderAsync();
