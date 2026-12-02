@@ -37,7 +37,6 @@ jobs:
 
           cat > Program.cs <<'CS'
           using Microsoft.Data.SqlClient;
-          using System.Data;
 
           var rawConnectionString = Environment.GetEnvironmentVariable("PROD_SQL_CONNECTION");
           if (string.IsNullOrWhiteSpace(rawConnectionString))
@@ -57,8 +56,8 @@ jobs:
 
               await using var connection = new SqlConnection(builder.ConnectionString);
               await connection.OpenAsync();
-
               Console.WriteLine("CONNECTION: SUCCESS");
+
               await using (var command = connection.CreateCommand())
               {
                   command.CommandTimeout = 20;
@@ -66,17 +65,19 @@ jobs:
           SELECT
               DB_NAME() AS CurrentDatabase,
               CONVERT(nvarchar(128), SERVERPROPERTY('ProductVersion')) AS SqlServerVersion,
-              CASE WHEN OBJECT_ID(N'dbo.__EFMigrationsHistory', N'U') IS NULL THEN 0 ELSE 1 END AS HasMigrationHistory,
-              CASE WHEN OBJECT_ID(N'dbo.Baskets', N'U') IS NULL THEN 0 ELSE 1 END AS HasBaskets,
-              CASE WHEN OBJECT_ID(N'dbo.BasketItems', N'U') IS NULL THEN 0 ELSE 1 END AS HasBasketItems;";
+              SUSER_SNAME() AS LoginName,
+              USER_NAME() AS DatabaseUser,
+              SCHEMA_NAME() AS DefaultSchema,
+              HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'VIEW DEFINITION') AS CanViewDefinition;";
                   await using var reader = await command.ExecuteReaderAsync();
                   if (await reader.ReadAsync())
                   {
                       Console.WriteLine($"DATABASE: {reader["CurrentDatabase"]}");
                       Console.WriteLine($"SQL_SERVER_VERSION: {reader["SqlServerVersion"]}");
-                      Console.WriteLine($"HAS_EF_MIGRATION_HISTORY: {reader["HasMigrationHistory"]}");
-                      Console.WriteLine($"HAS_BASKETS_TABLE: {reader["HasBaskets"]}");
-                      Console.WriteLine($"HAS_BASKET_ITEMS_TABLE: {reader["HasBasketItems"]}");
+                      Console.WriteLine($"LOGIN_NAME: {reader["LoginName"]}");
+                      Console.WriteLine($"DATABASE_USER: {reader["DatabaseUser"]}");
+                      Console.WriteLine($"DEFAULT_SCHEMA: {reader["DefaultSchema"]}");
+                      Console.WriteLine($"CAN_VIEW_DEFINITION: {reader["CanViewDefinition"]}");
                   }
               }
 
@@ -84,30 +85,48 @@ jobs:
               {
                   command.CommandTimeout = 20;
                   command.CommandText = @"
-          IF OBJECT_ID(N'dbo.__EFMigrationsHistory', N'U') IS NOT NULL
-              SELECT MigrationId, ProductVersion
-              FROM dbo.__EFMigrationsHistory
-              ORDER BY MigrationId;";
+          SELECT s.name, t.name
+          FROM sys.tables AS t
+          INNER JOIN sys.schemas AS s ON s.schema_id = t.schema_id
+          ORDER BY s.name, t.name;";
                   await using var reader = await command.ExecuteReaderAsync();
-                  Console.WriteLine("APPLIED_EF_MIGRATIONS_BEGIN");
+                  Console.WriteLine("ALL_VISIBLE_TABLES_BEGIN");
                   while (await reader.ReadAsync())
-                      Console.WriteLine($"{reader.GetString(0)} | {reader.GetString(1)}");
-                  Console.WriteLine("APPLIED_EF_MIGRATIONS_END");
+                      Console.WriteLine($"{reader.GetString(0)}.{reader.GetString(1)}");
+                  Console.WriteLine("ALL_VISIBLE_TABLES_END");
               }
 
               await using (var command = connection.CreateCommand())
               {
                   command.CommandTimeout = 20;
                   command.CommandText = @"
-          SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE, IS_NULLABLE
-          FROM INFORMATION_SCHEMA.COLUMNS
-          WHERE TABLE_SCHEMA = N'dbo'
-            AND TABLE_NAME IN (N'Baskets', N'BasketItems')
-          ORDER BY TABLE_NAME, ORDINAL_POSITION;";
+          SELECT s.name, t.name
+          FROM sys.tables AS t
+          INNER JOIN sys.schemas AS s ON s.schema_id = t.schema_id
+          WHERE t.name IN (N'__EFMigrationsHistory', N'Baskets', N'BasketItems')
+          ORDER BY t.name, s.name;";
+                  await using var reader = await command.ExecuteReaderAsync();
+                  Console.WriteLine("RELEVANT_TABLES_BEGIN");
+                  while (await reader.ReadAsync())
+                      Console.WriteLine($"{reader.GetString(0)}.{reader.GetString(1)}");
+                  Console.WriteLine("RELEVANT_TABLES_END");
+              }
+
+              await using (var command = connection.CreateCommand())
+              {
+                  command.CommandTimeout = 20;
+                  command.CommandText = @"
+          SELECT s.name, t.name, c.name, ty.name, c.is_nullable
+          FROM sys.tables AS t
+          INNER JOIN sys.schemas AS s ON s.schema_id = t.schema_id
+          INNER JOIN sys.columns AS c ON c.object_id = t.object_id
+          INNER JOIN sys.types AS ty ON ty.user_type_id = c.user_type_id
+          WHERE t.name IN (N'Baskets', N'BasketItems')
+          ORDER BY s.name, t.name, c.column_id;";
                   await using var reader = await command.ExecuteReaderAsync();
                   Console.WriteLine("RELEVANT_COLUMNS_BEGIN");
                   while (await reader.ReadAsync())
-                      Console.WriteLine($"{reader.GetString(0)} | {reader.GetString(1)} | {reader.GetString(2)} | {reader.GetString(3)}");
+                      Console.WriteLine($"{reader.GetString(0)}.{reader.GetString(1)} | {reader.GetString(2)} | {reader.GetString(3)} | nullable={reader.GetBoolean(4)}");
                   Console.WriteLine("RELEVANT_COLUMNS_END");
               }
 
@@ -115,10 +134,56 @@ jobs:
               {
                   command.CommandTimeout = 20;
                   command.CommandText = @"
-          IF OBJECT_ID(N'dbo.BasketItems', N'U') IS NOT NULL
-              SELECT COUNT_BIG(*) FROM dbo.BasketItems;";
-                  var result = await command.ExecuteScalarAsync();
-                  Console.WriteLine(result is null ? "BASKET_ITEMS_COUNT: NOT_AVAILABLE" : $"BASKET_ITEMS_COUNT: {result}");
+          DECLARE @sql nvarchar(max) = N'';
+          SELECT @sql = @sql +
+              N'SELECT N''' + REPLACE(s.name, '''', '''''') + N'.BasketItems'' AS TableName, COUNT_BIG(*) AS RowCount FROM '
+              + QUOTENAME(s.name) + N'.' + QUOTENAME(t.name) + N';'
+          FROM sys.tables AS t
+          INNER JOIN sys.schemas AS s ON s.schema_id = t.schema_id
+          WHERE t.name = N'BasketItems';
+          IF @sql = N''
+              SELECT CAST(NULL AS nvarchar(300)) AS TableName, CAST(NULL AS bigint) AS RowCount WHERE 1 = 0;
+          ELSE
+              EXEC sys.sp_executesql @sql;";
+                  await using var reader = await command.ExecuteReaderAsync();
+                  Console.WriteLine("BASKET_ITEMS_COUNTS_BEGIN");
+                  while (await reader.ReadAsync())
+                      Console.WriteLine($"{reader.GetString(0)}: {reader.GetInt64(1)}");
+                  Console.WriteLine("BASKET_ITEMS_COUNTS_END");
+              }
+
+              await using (var command = connection.CreateCommand())
+              {
+                  command.CommandTimeout = 20;
+                  command.CommandText = @"
+          SELECT s.name, t.name, c.name
+          FROM sys.tables AS t
+          INNER JOIN sys.schemas AS s ON s.schema_id = t.schema_id
+          INNER JOIN sys.columns AS c ON c.object_id = t.object_id
+          WHERE t.name = N'__EFMigrationsHistory'
+            AND c.name IN (N'MigrationId', N'ProductVersion')
+          ORDER BY s.name, c.column_id;";
+                  await using var reader = await command.ExecuteReaderAsync();
+                  var historyTables = new List<(string Schema, string Table)>();
+                  while (await reader.ReadAsync())
+                  {
+                      var item = (reader.GetString(0), reader.GetString(1));
+                      if (!historyTables.Contains(item))
+                          historyTables.Add(item);
+                  }
+                  await reader.CloseAsync();
+
+                  Console.WriteLine("APPLIED_EF_MIGRATIONS_BEGIN");
+                  foreach (var item in historyTables)
+                  {
+                      await using var historyCommand = connection.CreateCommand();
+                      historyCommand.CommandTimeout = 20;
+                      historyCommand.CommandText = $"SELECT MigrationId, ProductVersion FROM [{item.Schema.Replace("]", "]]")}].[{item.Table.Replace("]", "]]")}] ORDER BY MigrationId;";
+                      await using var historyReader = await historyCommand.ExecuteReaderAsync();
+                      while (await historyReader.ReadAsync())
+                          Console.WriteLine($"{item.Schema}.{item.Table} | {historyReader.GetString(0)} | {historyReader.GetString(1)}");
+                  }
+                  Console.WriteLine("APPLIED_EF_MIGRATIONS_END");
               }
 
               Console.WriteLine("RESULT: READ_ONLY_DIAGNOSTICS_COMPLETED");
