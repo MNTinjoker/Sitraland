@@ -189,8 +189,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseRouting();
 
-app.UseRateLimiter();
 app.UseCors("Frontend");
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();
