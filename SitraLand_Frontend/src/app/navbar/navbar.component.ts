@@ -20,13 +20,14 @@ import { UtilService } from '../services/util.service';
 export interface imenu {
   text: string;
   link: string;
+  icon: string;
 }
 
 export const AdminMenu: imenu[] = [
-  { text: ' محصولات', link: '/admin/product-list' },
-  { text: 'سفارشات', link: '/admin/orders-report' },
-  { text: 'مدیریت کاربران', link: '/admin/user-managment' },
-  { text: 'تنظیمات سایت', link: '/admin/site-settings' },
+  { text: 'محصولات', link: '/admin/product-list', icon: 'fa-cubes' },
+  { text: 'سفارشات', link: '/admin/orders-report', icon: 'fa-shopping-cart' },
+  { text: 'مدیریت کاربران', link: '/admin/user-managment', icon: 'fa-users' },
+  { text: 'تنظیمات سایت', link: '/admin/site-settings', icon: 'fa-cog' },
 ];
 
 
@@ -91,6 +92,7 @@ export class NavbarComponent implements OnInit, OnDestroy, AfterViewInit {
   @HostListener("window:resize", ["$event.target"])
   onResize(event: any) {
     let wid = event.window.innerWidth;
+    this.innerWidth = wid;
     let sidebar = document.getElementById("sidebar");
     let sidebarAdmin = document.getElementById("sidebar-admin");
     let sidebarOperator = document.getElementById("sidebar-operator");

@@ -62,11 +62,17 @@
     </a>
   </nav>
 
-  <!-- The toolbar of the admin panel -->
-  <div class="admin-toolbar" *ngIf="showAdminSiderBar && isAdmin">
-    <span class="text-muted small ms-2">بخش مدیریت:</span>
-    <button class="btn btn-sm btn-outline-danger" routerLink="/home">صفحه اصلی سایت</button>
-    <button *ngFor="let menu of sidebarList" class="btn btn-sm btn-secondary" (click)="closeAfterClick()"
-      [routerLink]="menu.link" routerLinkActive="btn-primary">{{menu.text}}</button>
-  </div>
+  <!-- Admin navigation -->
+  <nav class="admin-toolbar" *ngIf="showAdminSiderBar && isAdmin" aria-label="ناوبری پنل مدیریت">
+    <span class="admin-toolbar-label">پنل مدیریت</span>
+    <a class="admin-toolbar-home" routerLink="/home" (click)="closeAfterClick()">
+      <i class="fa fa-home" aria-hidden="true"></i>
+      <span>فروشگاه</span>
+    </a>
+    <a *ngFor="let menu of sidebarList" class="admin-toolbar-link" (click)="closeAfterClick()"
+      [routerLink]="menu.link" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+      <i class="fa" [ngClass]="menu.icon" aria-hidden="true"></i>
+      <span>{{menu.text}}</span>
+    </a>
+  </nav>
 </div>
