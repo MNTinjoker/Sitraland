@@ -6,6 +6,7 @@ using SitraLand_Api;
 using SitraLand_Api.Data;
 using SitraLand_Api.Services.Implementations;
 using SitraLand_Api.Services.Interfaces;
+using SitraLand_Api.Middleware;
 using static System.Net.WebRequestMethods;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -130,6 +131,9 @@ builder.Services.ConfigureJWT(builder.Configuration);
 builder.Services.ConfigureSwagger();
 
 var app = builder.Build();
+
+// Keep internal exception details in server logs; API clients receive a safe response.
+app.UseMiddleware<ApiExceptionHandlerMiddleware>();
 
 // Apply pending migrations on startup so deployed schema stays in sync.
 using (var scope = app.Services.CreateScope())
