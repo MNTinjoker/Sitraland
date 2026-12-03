@@ -45,6 +45,8 @@ export class CheckoutShopComponent implements OnInit {
   finalText: string = 'ذخیره';
   userInfo: any = [];
   validationErrors: { [key: string]: string } = {};
+  private currentOrderRequestId: string | null = null;
+  private currentOrderFingerprint: string | null = null;
 
   async ngOnInit() {
     await this.getCartDetail();
@@ -238,6 +240,8 @@ export class CheckoutShopComponent implements OnInit {
 
       this.orderTrackingId = res['message'];
       sessionStorage.removeItem('sitraland.checkout.request');
+      this.currentOrderRequestId = null;
+      this.currentOrderFingerprint = null;
       this.cartService.clear();
       localStorage.removeItem("productFinalList");
       this.step = '3';
@@ -269,6 +273,10 @@ export class CheckoutShopComponent implements OnInit {
       .map(value => value.toString(16).padStart(2, '0')).join('');
     const storageKey = 'sitraland.checkout.request';
 
+    if (this.currentOrderFingerprint === fingerprint && this.currentOrderRequestId) {
+      return this.currentOrderRequestId;
+    }
+
     try {
       const saved = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
       if (saved?.fingerprint === fingerprint && typeof saved.requestId === 'string') {
@@ -278,7 +286,14 @@ export class CheckoutShopComponent implements OnInit {
       // A malformed session entry is replaced with a fresh request ID.
     }
 
-    const requestId = crypto.randomUUID();
+    const requestId = typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, character => {
+        const random = crypto.getRandomValues(new Uint8Array(1))[0] & 15;
+        return (character === 'x' ? random : (random & 3) | 8).toString(16);
+      });
+    this.currentOrderRequestId = requestId;
+    this.currentOrderFingerprint = fingerprint;
     try {
       sessionStorage.setItem(storageKey, JSON.stringify({ fingerprint, requestId }));
     } catch {
