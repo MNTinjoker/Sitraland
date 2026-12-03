@@ -90,31 +90,66 @@ namespace SitraLand_Api.Services.Implementations
         {
             var result = new ResponseGlobal();
 
+            if (model == null || string.IsNullOrWhiteSpace(model.UserName) || string.IsNullOrWhiteSpace(model.Role))
+            {
+                result.Message = "نام کاربر و نقش الزامی هستند.";
+                result.Code = (int)HttpStatusCode.BadRequest;
+                return result;
+            }
+
+            var requestedRole = model.Role.Trim();
+            var normalizedRole = requestedRole.ToUpperInvariant();
+
+            // Validate the target role before removing any existing role from the user.
+            // This also prevents arbitrary role names from being introduced through this endpoint.
+            var role = await _databaseContext.Roles
+                .AsNoTracking()
+                .FirstOrDefaultAsync(r => r.NormalizedName == normalizedRole);
+
+            if (role == null || string.IsNullOrWhiteSpace(role.Name))
+            {
+                result.Message = "نقش انتخاب‌شده معتبر نیست.";
+                result.Code = (int)HttpStatusCode.BadRequest;
+                return result;
+            }
+
             _user = await FindUserByLoginAsync(model.UserName);
             if (_user == null)
             {
-                result.Message = "User Not Exists Or Mobile Wrong";
+                result.Message = "کاربر موردنظر پیدا نشد.";
                 result.Code = (int)HttpStatusCode.NotFound;
                 return result;
             }
 
-            var roles = await _userManager.GetRolesAsync(_user);
-            if (roles.Count > 0)
+            // Keep role removal and assignment atomic. If Identity rejects the new role,
+            // the transaction rolls back and the user's previous role remains intact.
+            await using var transaction = await _databaseContext.Database.BeginTransactionAsync();
+
+            var currentRoles = await _userManager.GetRolesAsync(_user);
+            if (currentRoles.Count > 0)
             {
-                var removeResult = await _userManager.RemoveFromRolesAsync(_user, roles);
+                var removeResult = await _userManager.RemoveFromRolesAsync(_user, currentRoles);
                 if (!removeResult.Succeeded)
                 {
-                    result.Message = "Could not update user roles";
+                    await transaction.RollbackAsync();
+                    result.Message = "امکان به‌روزرسانی نقش کاربر وجود ندارد.";
+                    result.Code = (int)HttpStatusCode.Conflict;
+                    result.Data = removeResult.Errors;
                     return result;
                 }
             }
 
-            var addResult = await _userManager.AddToRoleAsync(_user, model.Role);
+            var addResult = await _userManager.AddToRoleAsync(_user, role.Name);
             if (!addResult.Succeeded)
             {
-                result.Message = "Could not update user roles";
+                await transaction.RollbackAsync();
+                result.Message = "امکان به‌روزرسانی نقش کاربر وجود ندارد.";
+                result.Code = (int)HttpStatusCode.Conflict;
+                result.Data = addResult.Errors;
                 return result;
             }
+
+            await transaction.CommitAsync();
 
             result.Message = "Success";
             result.Code = (int)HttpStatusCode.OK;
