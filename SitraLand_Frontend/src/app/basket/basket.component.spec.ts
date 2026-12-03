@@ -19,7 +19,6 @@ describe('BasketComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(BasketComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('keeps unavailable products visible and blocks checkout', async () => {
