@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using SitraLand_Api.Models.BasketModels;
 using SitraLand_Api.Models.Response;
 using SitraLand_Api.Services.Interfaces;
@@ -30,7 +31,9 @@ namespace SitraLand_Api.Controllers
         }
 
         [HttpPost("saveBasket")]
-        public async Task<IActionResult> SaveBasket(SaveBasketDTO model)
+        [EnableRateLimiting("basket-save")]
+        [RequestSizeLimit(64 * 1024)]
+        public async Task<IActionResult> SaveBasket([FromBody] SaveBasketDTO model)
         {
             var result = await _basketService.SaveBasket(model);
 
