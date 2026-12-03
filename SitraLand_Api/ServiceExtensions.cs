@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -11,7 +11,15 @@ namespace SitraLand_Api
     {
         public static void ConfigureIdentity(this IServiceCollection services)
         {
-            var builder = services.AddIdentityCore<ApiUser>();
+            var builder = services.AddIdentityCore<ApiUser>(options =>
+            {
+                options.Password.RequiredLength = 6;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = false;
+                options.User.RequireUniqueEmail = false;
+            });
 
             builder = new IdentityBuilder(builder.UserType, typeof(IdentityRole), services);
             builder.AddEntityFrameworkStores<DatabaseContext>().AddDefaultTokenProviders();
@@ -21,25 +29,17 @@ namespace SitraLand_Api
         {
             var jwtSettings = configuration.GetSection("Jwt");
             var key = jwtSettings.GetSection("Key").Value;
-
             services.AddAuthentication(o =>
             {
                 o.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 o.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            })
-                .AddJwtBearer(o =>
-                {
-                    o.TokenValidationParameters = CreateTokenValidationParameters(key);
-
-                });
+            }).AddJwtBearer(o => { o.TokenValidationParameters = CreateTokenValidationParameters(key); });
         }
 
         internal static TokenValidationParameters CreateTokenValidationParameters(string key)
         {
             return new TokenValidationParameters
             {
-                // Phase 1 keeps accepting existing tokens that do not contain issuer/audience.
-                // Strict validation is a separate phase after the legacy-token lifetime window.
                 ValidateIssuer = false,
                 ValidateAudience = false,
                 ValidateLifetime = true,
@@ -54,32 +54,19 @@ namespace SitraLand_Api
             {
                 c.SwaggerDoc("v1", new OpenApiInfo
                 {
-                    Title = "Sitraland Api Project.",
-                    Version = "v1",
-                    Description = "Sitraland Api.",
-                    Contact = new OpenApiContact
-                    {
-                        Name = "Nima"
-                    },
+                    Title = "Sitraland Api Project.", Version = "v1", Description = "Sitraland Api.",
+                    Contact = new OpenApiContact { Name = "Nima" },
                 });
                 c.ResolveConflictingActions(apiDescriptions => apiDescriptions.First());
-
                 c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
-                    Name = "Authorization",
-                    Type = SecuritySchemeType.ApiKey,
-                    Scheme = "Bearer",
-                    BearerFormat = "JWT",
-                    In = ParameterLocation.Header,
+                    Name = "Authorization", Type = SecuritySchemeType.ApiKey, Scheme = "Bearer",
+                    BearerFormat = "JWT", In = ParameterLocation.Header,
                     Description = "Enter the JWT token, prefixed with 'Bearer '."
                 });
-
                 c.AddSecurityRequirement(document => new OpenApiSecurityRequirement
                 {
-                    {
-                        new OpenApiSecuritySchemeReference("Bearer", document),
-                        Array.Empty<string>().ToList()
-                    }
+                    { new OpenApiSecuritySchemeReference("Bearer", document), Array.Empty<string>().ToList() }
                 });
             });
         }

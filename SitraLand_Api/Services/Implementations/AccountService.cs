@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SitraLand_Api.Data;
 using SitraLand_Api.Models.Response;
@@ -12,7 +12,6 @@ namespace SitraLand_Api.Services.Implementations
     {
         private readonly UserManager<ApiUser> _userManager;
         private readonly IAuthService _authService;
-        private ApiUser _user;
         private readonly DatabaseContext _databaseContext;
 
         public AccountService(UserManager<ApiUser> userManager, IAuthService authService, DatabaseContext databaseContext)
@@ -24,176 +23,179 @@ namespace SitraLand_Api.Services.Implementations
 
         public async Task<ResponseGlobal> SignUp(UserDTO model)
         {
-            var response = new ResponseGlobal();
+            if (model == null)
+                return CreateResponse("اطلاعات ثبت‌نام معتبر نیست.", HttpStatusCode.BadRequest);
 
-            if (model == null || string.IsNullOrWhiteSpace(model.Mobile) || string.IsNullOrWhiteSpace(model.Password))
-            {
-                response.Message = "Model User Is Not Valid";
-                response.Code = (int)HttpStatusCode.BadRequest;
-                return response;
-            }
-
-            var mobile = model.Mobile.Trim();
+            var mobile = IranianMobileNumber.Normalize(model.Mobile);
+            var fullName = model.FullName?.Trim();
+            if (mobile == null || string.IsNullOrWhiteSpace(fullName) ||
+                fullName.Length > 100 || string.IsNullOrEmpty(model.Password))
+                return CreateResponse("اطلاعات ثبت‌نام معتبر نیست.", HttpStatusCode.BadRequest);
 
             if (await _userManager.FindByNameAsync(mobile) != null ||
                 await _userManager.Users.AnyAsync(u => u.PhoneNumber == mobile))
+                return CreateResponse("This mobile number is already registered", HttpStatusCode.Conflict);
+
+            // Create the account and assign its default role in one transaction. A partially
+            // registered account must never be committed without the expected User role.
+            await using var transaction = await _databaseContext.Database.BeginTransactionAsync();
+            var user = new ApiUser { UserName = mobile, PhoneNumber = mobile };
+            var createResult = await _userManager.CreateAsync(user, model.Password);
+            if (!createResult.Succeeded)
             {
-                response.Message = "This mobile number is already registered";
-                response.Code = (int)HttpStatusCode.Conflict;
-                return response;
+                await transaction.RollbackAsync();
+                return new ResponseGlobal
+                {
+                    Message = "Could not create user",
+                    Code = (int)HttpStatusCode.BadRequest,
+                    Data = createResult.Errors
+                };
             }
 
-            var user = new ApiUser();
-            // The mobile number is the login identifier; the full name is only a display value.
-            user.UserName = mobile;
-            user.PhoneNumber = mobile;
-
-            var result = await _userManager.CreateAsync(user, model.Password);
-
-            if (!result.Succeeded)
+            var roleResult = await _userManager.AddToRoleAsync(user, "User");
+            if (!roleResult.Succeeded)
             {
-                response.Message = "Could not create user";
-                response.Data = result.Errors;
-                return response;
+                await transaction.RollbackAsync();
+                return new ResponseGlobal
+                {
+                    Message = "Could not assign default user role",
+                    Code = (int)HttpStatusCode.Conflict,
+                    Data = roleResult.Errors
+                };
             }
 
-            _user = await _userManager.FindByNameAsync(user.UserName);
-            await _userManager.AddToRoleAsync(_user, "User");
-
-            response.Message = "User Created Successfully";
-            response.Code = (int)HttpStatusCode.OK;
-            return response;
+            await transaction.CommitAsync();
+            return CreateResponse("User Created Successfully", HttpStatusCode.OK);
         }
 
         public async Task<ResponseGlobal> Login(LoginUserDTO model)
         {
-            var result = new ResponseGlobal();
+            if (model == null || string.IsNullOrWhiteSpace(model.Password))
+                return CreateResponse("نام کاربری یا رمز عبور نادرست است.", HttpStatusCode.Unauthorized);
 
-            _user = await _authService.ValidateUser(model);
-            if (_user == null)
+            var normalizedMobile = IranianMobileNumber.Normalize(model.UserName);
+            if (normalizedMobile == null)
+                return CreateResponse("نام کاربری یا رمز عبور نادرست است.", HttpStatusCode.Unauthorized);
+
+            var user = await _authService.ValidateUser(new LoginUserDTO
             {
-                result.Message = "Dont Have Access";
-                result.Code = (int)HttpStatusCode.Unauthorized;
-                return result;
-            }
+                UserName = normalizedMobile,
+                Password = model.Password,
+                RememberMe = model.RememberMe
+            });
 
-            var roles = await _userManager.GetRolesAsync(_user);
-            var role = roles.FirstOrDefault() ?? "User";
+            if (user == null)
+                return CreateResponse("نام کاربری یا رمز عبور نادرست است.", HttpStatusCode.Unauthorized);
 
-            result.Data = await _authService.CreateToken();
-            result.Message = role;
-            result.Code = (int)HttpStatusCode.OK;
-            return result;
+            var roles = await _userManager.GetRolesAsync(user);
+            if (roles.Count == 0 || !roles.Any(r =>
+                    string.Equals(r, "User", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(r, "Admin", StringComparison.OrdinalIgnoreCase)))
+                return CreateResponse("حساب کاربری نقش معتبر ندارد. با پشتیبانی تماس بگیرید.", HttpStatusCode.Forbidden);
+
+            var role = roles.Contains("Admin", StringComparer.OrdinalIgnoreCase) ? "Admin" : "User";
+            return new ResponseGlobal
+            {
+                Data = await _authService.CreateToken(),
+                Message = role,
+                Code = (int)HttpStatusCode.OK
+            };
         }
 
         public async Task<ResponseGlobal> AddRoleToUser(AddRoleToUserModel model)
         {
-            var result = new ResponseGlobal();
-
             if (model == null || string.IsNullOrWhiteSpace(model.UserName) || string.IsNullOrWhiteSpace(model.Role))
-            {
-                result.Message = "نام کاربر و نقش الزامی هستند.";
-                result.Code = (int)HttpStatusCode.BadRequest;
-                return result;
-            }
+                return CreateResponse("نام کاربر و نقش الزامی هستند.", HttpStatusCode.BadRequest);
 
-            var requestedRole = model.Role.Trim();
-            var normalizedRole = requestedRole.ToUpperInvariant();
-
-            // Validate the target role before removing any existing role from the user.
-            // This also prevents arbitrary role names from being introduced through this endpoint.
-            var role = await _databaseContext.Roles
-                .AsNoTracking()
+            var normalizedRole = model.Role.Trim().ToUpperInvariant();
+            var role = await _databaseContext.Roles.AsNoTracking()
                 .FirstOrDefaultAsync(r => r.NormalizedName == normalizedRole);
 
             if (role == null || string.IsNullOrWhiteSpace(role.Name))
-            {
-                result.Message = "نقش انتخاب‌شده معتبر نیست.";
-                result.Code = (int)HttpStatusCode.BadRequest;
-                return result;
-            }
+                return CreateResponse("نقش انتخاب‌شده معتبر نیست.", HttpStatusCode.BadRequest);
 
-            _user = await FindUserByLoginAsync(model.UserName);
-            if (_user == null)
-            {
-                result.Message = "کاربر موردنظر پیدا نشد.";
-                result.Code = (int)HttpStatusCode.NotFound;
-                return result;
-            }
+            var user = await FindUserByLoginAsync(model.UserName);
+            if (user == null)
+                return CreateResponse("کاربر موردنظر پیدا نشد.", HttpStatusCode.NotFound);
 
-            // Keep role removal and assignment atomic. If Identity rejects the new role,
-            // the transaction rolls back and the user's previous role remains intact.
             await using var transaction = await _databaseContext.Database.BeginTransactionAsync();
-
-            var currentRoles = await _userManager.GetRolesAsync(_user);
+            var currentRoles = await _userManager.GetRolesAsync(user);
             if (currentRoles.Count > 0)
             {
-                var removeResult = await _userManager.RemoveFromRolesAsync(_user, currentRoles);
+                var removeResult = await _userManager.RemoveFromRolesAsync(user, currentRoles);
                 if (!removeResult.Succeeded)
                 {
                     await transaction.RollbackAsync();
-                    result.Message = "امکان به‌روزرسانی نقش کاربر وجود ندارد.";
-                    result.Code = (int)HttpStatusCode.Conflict;
-                    result.Data = removeResult.Errors;
-                    return result;
+                    return new ResponseGlobal { Message = "امکان به‌روزرسانی نقش کاربر وجود ندارد.", Code = (int)HttpStatusCode.Conflict, Data = removeResult.Errors };
                 }
             }
 
-            var addResult = await _userManager.AddToRoleAsync(_user, role.Name);
+            var addResult = await _userManager.AddToRoleAsync(user, role.Name);
             if (!addResult.Succeeded)
             {
                 await transaction.RollbackAsync();
-                result.Message = "امکان به‌روزرسانی نقش کاربر وجود ندارد.";
-                result.Code = (int)HttpStatusCode.Conflict;
-                result.Data = addResult.Errors;
-                return result;
+                return new ResponseGlobal { Message = "امکان به‌روزرسانی نقش کاربر وجود ندارد.", Code = (int)HttpStatusCode.Conflict, Data = addResult.Errors };
             }
 
             await transaction.CommitAsync();
+            return CreateResponse("Success", HttpStatusCode.OK);
+        }
 
-            result.Message = "Success";
-            result.Code = (int)HttpStatusCode.OK;
-            return result;
+        public async Task<ResponseGlobal> AdminResetPassword(AdminResetPasswordDTO model)
+        {
+            if (model == null || string.IsNullOrWhiteSpace(model.UserName) || string.IsNullOrEmpty(model.NewPassword))
+                return CreateResponse("اطلاعات تغییر رمز عبور معتبر نیست.", HttpStatusCode.BadRequest);
+
+            var user = await FindUserByLoginAsync(model.UserName);
+            if (user == null)
+                return CreateResponse("کاربر موردنظر پیدا نشد.", HttpStatusCode.NotFound);
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var resetResult = await _userManager.ResetPasswordAsync(user, token, model.NewPassword);
+            if (!resetResult.Succeeded)
+            {
+                return new ResponseGlobal
+                {
+                    Message = "رمز عبور با سیاست امنیتی سایت مطابقت ندارد.",
+                    Code = (int)HttpStatusCode.BadRequest,
+                    Data = resetResult.Errors.Select(e => e.Description).ToArray()
+                };
+            }
+
+            return CreateResponse("رمز عبور کاربر با موفقیت تغییر کرد.", HttpStatusCode.OK);
         }
 
         public async Task<ResponseGlobal> GetRoleBasedUsers(string role)
         {
             var result = new ResponseGlobal();
-
             var users = await _userManager.GetUsersInRoleAsync(role);
-            var userWithRole = users.Select(u => new
-            {
-                u.UserName,
-                u.PhoneNumber
-            }).ToList();
-
             result.Message = "success";
             result.Code = (int)HttpStatusCode.OK;
-            result.Data = userWithRole;
+            result.Data = users.Select(u => new { u.UserName, u.PhoneNumber }).ToList();
             return result;
         }
 
         public async Task<ResponseGlobal> GetRoles()
         {
-            var result = new ResponseGlobal();
-
-            var roles = await _databaseContext.Roles.AsNoTracking().ToListAsync();
-            result.Message = "success";
-            result.Code = (int)HttpStatusCode.OK;
-            result.Data = roles;
+            var result = new ResponseGlobal
+            {
+                Message = "success",
+                Code = (int)HttpStatusCode.OK,
+                Data = await _databaseContext.Roles.AsNoTracking().ToListAsync()
+            };
             return result;
         }
 
         private async Task<ApiUser?> FindUserByLoginAsync(string userNameOrMobile)
         {
             var login = userNameOrMobile?.Trim();
-            if (string.IsNullOrEmpty(login))
-            {
-                return null;
-            }
-
-            return await _userManager.FindByNameAsync(login) ??
-                   await _userManager.Users.FirstOrDefaultAsync(u => u.PhoneNumber == login);
+            if (string.IsNullOrEmpty(login)) return null;
+            var normalized = IranianMobileNumber.Normalize(login) ?? login;
+            return await _userManager.FindByNameAsync(normalized) ??
+                   await _userManager.Users.FirstOrDefaultAsync(u => u.PhoneNumber == normalized);
         }
+
+        private static ResponseGlobal CreateResponse(string message, HttpStatusCode code) =>
+            new() { Message = message, Code = (int)code };
     }
 }

@@ -1,9 +1,17 @@
-﻿namespace SitraLand_Api.Models.UserModels
+using System.ComponentModel.DataAnnotations;
+
+namespace SitraLand_Api.Models.UserModels
 {
     public class LoginUserDTO
     {
-        public string UserName { get; set; }
-        public string Password { get; set; }
+        [Required]
+        [StringLength(30, MinimumLength = 10)]
+        public string UserName { get; set; } = string.Empty;
+
+        [Required]
+        [StringLength(100, MinimumLength = 1)]
+        public string Password { get; set; } = string.Empty;
+
         public bool RememberMe { get; set; }
     }
 }
