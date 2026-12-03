@@ -30,10 +30,10 @@
             </select>
           </div>
           <div class="col-12 mb-3">
-            <button class="btn btn-danger" (click)="saveUser()" [disabled]="submit || !model.Role || (model.Role | lowercase) === (model.originalRole | lowercase)">
+            <button type="button" class="btn btn-danger" (click)="saveUser()" [disabled]="submit || !model.Role || (model.Role | lowercase) === (model.originalRole | lowercase)">
               {{submit ? 'در حال ذخیره...' : 'ذخیره نقش'}}
             </button>
-            <button class="btn btn-outline-secondary me-2" (click)="clear()">لغو</button>
+            <button type="button" class="btn btn-outline-secondary me-2" (click)="clear()">لغو</button>
           </div>
           <div class="col-12"><hr></div>
           <div class="col-12">
@@ -51,7 +51,7 @@
               name="confirmUserPassword" autocomplete="new-password" minlength="6" maxlength="100">
           </div>
           <div class="col-12 mb-3">
-            <button class="btn btn-warning" (click)="resetUserPassword()" [disabled]="resettingPassword">
+            <button type="button" class="btn btn-warning" (click)="resetUserPassword()" [disabled]="resettingPassword">
               {{resettingPassword ? 'در حال تغییر...' : 'تعیین رمز جدید'}}
             </button>
           </div>
@@ -60,24 +60,33 @@
 
       <div class="container-fluid mt-2">
         <div class="row mt-3 bg-white p-3">
-          <div class="col-12 d-flex flex-wrap mb-3">
-            <button class="btn btn-danger" (click)="getUsers('admin')">لیست ادمین‌ها</button>
-            <button class="btn btn-warning mx-2" (click)="getUsers('user')">لیست کاربران</button>
+          <div class="col-12 d-flex flex-wrap align-items-center gap-2 mb-3 user-list-tabs" role="group" aria-label="انتخاب فهرست کاربران">
+            <button type="button" class="btn btn-danger" [class.active]="currentRole === 'admin'"
+              [attr.aria-pressed]="currentRole === 'admin'" (click)="getUsers('admin')">لیست ادمین‌ها</button>
+            <button type="button" class="btn btn-warning" [class.active]="currentRole === 'user'"
+              [attr.aria-pressed]="currentRole === 'user'" (click)="getUsers('user')">لیست کاربران</button>
+            <span class="text-muted small me-auto" *ngIf="!showPreLoader && currentRole">
+              {{currentRole === 'admin' ? 'فهرست مدیران' : 'فهرست کاربران عادی'}} · {{users.length}} مورد
+            </span>
           </div>
-          <div class="col-md-12 col-12 col-lg-12">
-            <div class="col-lg-4 col-md-6 col-sm-12 mx-auto" *ngIf="showPreLoader">
+          <div class="col-12">
+            <div class="user-list-loading mx-auto" *ngIf="showPreLoader" role="status" aria-live="polite">
               <svg class="svgClassTest"></svg>
+              <span class="text-muted">در حال دریافت فهرست...</span>
             </div>
             <p-table #dt id="myTable" [showGridlines]="true" [value]="users"
               [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
               currentPageReportTemplate="نمایش {first} تا {last}" [rowsPerPageOptions]="[10,25,50]"
-              *ngIf="users && !showPreLoader">
+              [responsiveLayout]="'scroll'" *ngIf="!showPreLoader && currentRole">
               <ng-template #header>
                 <tr><th>نام و نام خانوادگی</th><th>نام کاربری</th><th>شماره همراه</th><th>عملیات</th></tr>
-                <tr>
-                  <th><input pInputText type="text" (input)="dt.filter($event.target.value, 'fullName', 'contains')" class="form-control"></th>
-                  <th><input pInputText type="text" (input)="dt.filter($event.target.value, 'userName', 'contains')" class="form-control"></th>
-                  <th><input pInputText type="text" (input)="dt.filter($event.target.value, 'phoneNumber', 'contains')" class="form-control"></th>
+                <tr class="user-filter-row">
+                  <th><input pInputText type="text" (input)="dt.filter($event.target.value, 'fullName', 'contains')"
+                    class="form-control" placeholder="جست‌وجوی نام" aria-label="جست‌وجو بر اساس نام"></th>
+                  <th><input pInputText type="text" (input)="dt.filter($event.target.value, 'userName', 'contains')"
+                    class="form-control" placeholder="جست‌وجوی نام کاربری" aria-label="جست‌وجو بر اساس نام کاربری"></th>
+                  <th><input pInputText type="text" (input)="dt.filter($event.target.value, 'phoneNumber', 'contains')"
+                    class="form-control" placeholder="جست‌وجوی موبایل" aria-label="جست‌وجو بر اساس شماره همراه"></th>
                   <th></th>
                 </tr>
               </ng-template>
@@ -85,8 +94,17 @@
                 <tr>
                   <td class="px-2"><div class="py-2 widthClassPrime"><span>{{user.fullName || user.userName}}</span></div></td>
                   <td class="px-2"><div class="py-2 widthClassPrime"><span>{{user.userName}}</span></div></td>
-                  <td class="px-2"><div class="py-2 widthClassPrime"><span>{{user.phoneNumber}}</span></div></td>
-                  <td class="px-2"><div class="py-2 widthClassPrime"><button class="btn btn-danger" (click)="selectedUser(user)">انتخاب کاربر</button></div></td>
+                  <td class="px-2"><div class="py-2 widthClassPrime"><span>{{user.phoneNumber || '—'}}</span></div></td>
+                  <td class="px-2"><div class="py-2 widthClassPrime"><button type="button" class="btn btn-danger" (click)="selectedUser(user)">انتخاب کاربر</button></div></td>
+                </tr>
+              </ng-template>
+              <ng-template #emptymessage>
+                <tr>
+                  <td colspan="4" class="user-list-empty text-center py-4">
+                    <i class="fa fa-users mb-2" aria-hidden="true"></i>
+                    <div class="fw-bold">موردی در این فهرست وجود ندارد</div>
+                    <small class="text-muted">در حال حاضر کاربری با این نقش ثبت نشده است.</small>
+                  </td>
                 </tr>
               </ng-template>
             </p-table>
