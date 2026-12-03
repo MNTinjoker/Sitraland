@@ -70,6 +70,20 @@ export class SiteSettingsComponent implements OnInit {
   async onFileChange(event: any, key: string) {
     const file = event?.target?.files?.[0];
     if (!file) return;
+
+    const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'ico'];
+    const extension = file.name.split('.').pop()?.toLowerCase() || '';
+    if (!allowedExtensions.includes(extension)) {
+      event.target.value = '';
+      this.utilService.showNotify('فرمت تصویر باید JPG، PNG، WEBP یا ICO باشد.', 'error');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      event.target.value = '';
+      this.utilService.showNotify('حجم تصویر نباید بیشتر از ۱۰ مگابایت باشد.', 'error');
+      return;
+    }
+
     try {
       const base64: any = await this.utilService.getBase64(file);
       const parts = String(base64).split(',');

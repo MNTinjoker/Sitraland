@@ -31,6 +31,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
   searchTerm: string = '';
   lastLazyEvent: any = { first: 0, rows: 10 };
   private search$ = new Subject<string>();
+  private loadRequestId = 0;
 
   ngOnInit() {
     this.search$
@@ -46,6 +47,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.loadRequestId++;
     this.search$.complete();
   }
 
@@ -55,6 +57,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
 
   async loadProducts(event: any) {
     this.lastLazyEvent = event || this.lastLazyEvent;
+    const requestId = ++this.loadRequestId;
 
     const first = this.lastLazyEvent.first || 0;
     const rows = this.lastLazyEvent.rows || 10;
@@ -70,15 +73,22 @@ export class ProductListComponent implements OnInit, OnDestroy {
         this.lastLazyEvent.sortOrder !== undefined ? this.lastLazyEvent.sortOrder.toString() : undefined
       ).toPromise();
 
+      if (requestId !== this.loadRequestId) return;
+
       this.productList = data['data'] || [];
       this.totalRecords = data['totalCount'] || 0;
       this.productList.forEach((element: { fldIsActiveTitle: string; isActive: any; }) => {
         element.fldIsActiveTitle = element.isActive ? "فعال" : "غیر فعال";
       });
     } catch (error) {
-      this.utilService.showNotify('خطا در دریافت اطلاعات', 'error');
+      if (requestId === this.loadRequestId) {
+        this.utilService.showNotify('خطا در دریافت اطلاعات', 'error');
+      }
     } finally {
-      this.loading = false;
+      if (requestId === this.loadRequestId) {
+        this.loading = false;
+        this.changeDetectorRef.markForCheck();
+      }
     }
   }
 
