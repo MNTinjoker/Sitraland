@@ -5,6 +5,9 @@ using SitraLand_Api.Models.Response;
 using SitraLand_Api.Models.UserModels;
 using SitraLand_Api.Services.Interfaces;
 using System.Net;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace SitraLand_Api.Services.Implementations
 {
@@ -13,12 +16,21 @@ namespace SitraLand_Api.Services.Implementations
         private readonly UserManager<ApiUser> _userManager;
         private readonly IAuthService _authService;
         private readonly DatabaseContext _databaseContext;
+        private readonly ILogger<AccountService> _logger;
+        private readonly IHttpContextAccessor? _httpContextAccessor;
 
-        public AccountService(UserManager<ApiUser> userManager, IAuthService authService, DatabaseContext databaseContext)
+        public AccountService(
+            UserManager<ApiUser> userManager,
+            IAuthService authService,
+            DatabaseContext databaseContext,
+            ILogger<AccountService>? logger = null,
+            IHttpContextAccessor? httpContextAccessor = null)
         {
             _userManager = userManager;
             _authService = authService;
             _databaseContext = databaseContext;
+            _logger = logger ?? NullLogger<AccountService>.Instance;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<ResponseGlobal> SignUp(UserDTO model)
@@ -138,6 +150,7 @@ namespace SitraLand_Api.Services.Implementations
             }
 
             await transaction.CommitAsync();
+            LogSecurityAudit("UserRoleChanged", user);
             return CreateResponse("Success", HttpStatusCode.OK);
         }
 
@@ -162,6 +175,7 @@ namespace SitraLand_Api.Services.Implementations
                 };
             }
 
+            LogSecurityAudit("AdminPasswordReset", user);
             return CreateResponse("رمز عبور کاربر با موفقیت تغییر کرد.", HttpStatusCode.OK);
         }
 
@@ -198,6 +212,20 @@ namespace SitraLand_Api.Services.Implementations
             var normalized = IranianMobileNumber.Normalize(login) ?? login;
             return await _userManager.FindByNameAsync(normalized) ??
                    await _userManager.Users.FirstOrDefaultAsync(u => u.PhoneNumber == normalized);
+        }
+
+        private void LogSecurityAudit(string action, ApiUser targetUser)
+        {
+            var principal = _httpContextAccessor?.HttpContext?.User;
+            var actorUserId = principal?.FindFirstValue(ClaimTypes.NameIdentifier) ?? "legacy-token-without-user-id";
+            var traceId = _httpContextAccessor?.HttpContext?.TraceIdentifier ?? "unavailable";
+
+            _logger.LogWarning(
+                "Security audit event {Action}. ActorUserId={ActorUserId}, TargetUserId={TargetUserId}, TraceId={TraceId}",
+                action,
+                actorUserId,
+                targetUser.Id,
+                traceId);
         }
 
         private static ResponseGlobal CreateResponse(string message, HttpStatusCode code) =>
