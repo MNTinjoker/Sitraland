@@ -4,5 +4,6 @@ namespace SitraLand_Api.Data
 {
     public class ApiUser : IdentityUser
     {
+        public string? FullName { get; set; }
     }
 }
