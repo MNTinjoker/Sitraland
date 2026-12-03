@@ -44,6 +44,8 @@
                                     </td>
                                     <td class="min-width">
                                         {{product.productName}}
+                                        <small *ngIf="product.stockInsufficient" class="text-danger d-block">موجودی فعلی: {{product.fldPurchaseLimit}} عدد</small>
+                                        <small *ngIf="product.unavailable" class="text-danger d-block">این کالا قابل سفارش نیست.</small>
                                     </td>
                                     <td class="min-width">
                                         <div class="d-flex justify-content-center">
