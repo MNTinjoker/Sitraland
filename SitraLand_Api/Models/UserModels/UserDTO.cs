@@ -12,8 +12,9 @@ namespace SitraLand_Api.Models.UserModels
         [StringLength(100, MinimumLength = 6)]
         public string Password { get; set; } = string.Empty;
 
+        // Canonical validation is performed after Persian/Arabic digit normalization.
         [Required]
-        [RegularExpression(@"^(09\d{9}|9\d{9}|989\d{9}|00989\d{9})$", ErrorMessage = "شماره موبایل معتبر نیست.")]
+        [StringLength(20, MinimumLength = 10)]
         public string Mobile { get; set; } = string.Empty;
     }
 }
