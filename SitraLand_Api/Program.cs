@@ -21,7 +21,7 @@ builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<IBasketService, BasketService>();
 builder.Services.AddScoped<ISiteSettingsService, SiteSettingsService>();
 
-// Apply endpoint-specific rate limits to public authentication endpoints.
+// Apply endpoint-specific rate limits to public authentication and order-creation endpoints.
 // RemoteIpAddress must represent the real client IP in production. If the app is
 // behind a reverse proxy, configure trusted ForwardedHeaders before enabling
 // these policies in production; never trust arbitrary X-Forwarded-For headers.
@@ -48,11 +48,24 @@ builder.Services.AddRateLimiter(options =>
             }));
 
     options.AddPolicy("auth-signup", httpContext =>
-        System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+        RateLimitPartition.GetFixedWindowLimiter(
             partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            factory: _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+            factory: _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 3,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    // Prevent automated clients from reserving inventory through repeated fake orders.
+    // The limit is deliberately higher than login/signup to avoid disrupting normal shoppers.
+    options.AddPolicy("basket-save", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
                 Window = TimeSpan.FromMinutes(10),
                 QueueLimit = 0,
                 AutoReplenishment = true
