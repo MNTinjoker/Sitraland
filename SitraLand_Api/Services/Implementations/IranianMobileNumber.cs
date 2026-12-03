@@ -11,9 +11,9 @@ namespace SitraLand_Api.Services.Implementations
             {
                 var digit = ch switch
                 {
-                    >= '۰' and <= '۹' => ch - '۰',
-                    >= '٠' and <= '٩' => ch - '٠',
-                    _ => ch
+                    >= '۰' and <= '۹' => '0' + ch - '۰',
+                    >= '٠' and <= '٩' => '0' + ch - '٠',
+                    _ => (int)ch
                 };
                 return (char)digit;
             }).ToArray();
