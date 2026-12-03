@@ -29,12 +29,19 @@ namespace SitraLand_Api.Controllers
         [RequestSizeLimit(MaxUploadRequestBytes)]
         public async Task<IActionResult> SaveSetting([FromBody] SaveSiteSettingDTO model)
         {
-            var result = await _siteSettingsService.SaveSetting(model);
-            if (result.Code >= 400 && result.Code <= 599)
+            try
             {
-                return StatusCode(result.Code, result);
+                var result = await _siteSettingsService.SaveSetting(model);
+                if (result.Code >= 400 && result.Code <= 599)
+                {
+                    return StatusCode(result.Code, result);
+                }
+                return Ok(result);
             }
-            return Ok(result);
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
     }
 }

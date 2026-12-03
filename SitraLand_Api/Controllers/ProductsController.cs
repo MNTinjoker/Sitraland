@@ -42,9 +42,15 @@ namespace SitraLand_Api.Controllers
         [RequestSizeLimit(MaxUploadRequestBytes)]
         public async Task<IActionResult> SaveProduct(SaveProductsDTO model)
         {
-            var result = await _productsService.SaveProduct(model);
-
-            return Ok(result);
+            try
+            {
+                var result = await _productsService.SaveProduct(model);
+                return Ok(result);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
 
         [HttpDelete("deleteProduct/{productId}")]
@@ -74,11 +80,18 @@ namespace SitraLand_Api.Controllers
 
         [HttpPost("saveCategory")]
         [Authorize(Roles = "Admin")]
+        [RequestSizeLimit(MaxUploadRequestBytes)]
         public async Task<IActionResult> SaveCategory(SaveCategoryDTO model)
         {
-            var result = await _productsService.SaveCategory(model);
-
-            return Ok(result);
+            try
+            {
+                var result = await _productsService.SaveCategory(model);
+                return Ok(result);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
 
         [HttpDelete("deleteCategory/{categoryId}")]
@@ -95,9 +108,15 @@ namespace SitraLand_Api.Controllers
         [RequestSizeLimit(MaxUploadRequestBytes)]
         public async Task<IActionResult> SaveProductGallery(SaveProductGalleryDTO model)
         {
-            var result = await _productsService.SaveProductGallery(model);
-
-            return Ok(result);
+            try
+            {
+                var result = await _productsService.SaveProductGallery(model);
+                return Ok(result);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
 
         [HttpGet("getProductGallery/{productId}")]
