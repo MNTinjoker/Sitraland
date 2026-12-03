@@ -15,7 +15,8 @@ import {
 } from 'ckeditor5';
 
 
-export const ValidFormat = ['jpg', 'jpeg', 'png'];
+export const ValidFormat = ['jpg', 'jpeg', 'png', 'webp', 'ico'];
+const MaxImageFileBytes = 10 * 1024 * 1024;
 
 @Component({
   standalone: false,
@@ -56,6 +57,8 @@ export class ProductConfigComponent implements OnInit {
   productGallery: any = [];
   mainImagePath: string = '';
   savingGallery = false;
+  processingMainImage = false;
+  pendingGalleryConversions = 0;
   OptionNgSelected: any;
   OptionNgSelected2: any;
   title: string = "";
@@ -138,29 +141,44 @@ export class ProductConfigComponent implements OnInit {
     this.notShow = true;
   }
 
-  handleFileInput() {
+  async handleFileInput() {
     const inputElement = document.getElementById('files') as HTMLInputElement;
-    let files: any = inputElement?.files;
-    if (!files || !files[0]) {
+    const file = inputElement?.files?.[0];
+    if (!file) return;
+
+    const extension = file.name.split('.').pop()?.toLowerCase() || '';
+    if (!ValidFormat.includes(extension)) {
+      this.utilService.showNotify('فرمت تصویر باید JPG، PNG، WEBP یا ICO باشد.', 'error');
+      inputElement.value = '';
       return;
     }
-    let type = files[0]['name'].split('.').pop();
-    if (!ValidFormat.includes(type.toLowerCase())) {
-      this.utilService.showNotify("فرمت وارد شده معتبر نمی باشد.", "error");
+    if (file.size > MaxImageFileBytes) {
+      this.utilService.showNotify('حجم تصویر نباید بیشتر از ۱۰ مگابایت باشد.', 'error');
+      inputElement.value = '';
       return;
     }
-    this.fileToUpload = files.item(0);
-    this.utilService.getBase64(files.item(0)).then((data: any) => {
-      let base: any = data;
-      let createdBase = base.split(",");
-      this.fileToUpload["base64"] = createdBase[1];
-      this.fileToUpload["Name"] = createdBase[1];
-      this.product.Filename = this.fileToUpload['name'];
-      this.product.Base64 = this.fileToUpload["base64"];
-      this.fileType = this.fileToUpload["type"];
+
+    this.processingMainImage = true;
+    this.fileToUpload = file;
+    try {
+      const data: any = await this.utilService.getBase64(file);
+      const encoded = String(data).split(',')[1];
+      if (!encoded) throw new Error('Invalid image data');
+
+      this.fileToUpload.base64 = encoded;
+      this.fileToUpload.Name = encoded;
+      this.product.Filename = file.name;
+      this.product.Base64 = encoded;
+      this.fileType = file.type;
       this.notShow = true;
+    } catch {
+      this.fileToUpload = null;
+      this.product.Base64 = '';
+      this.utilService.showNotify('خواندن تصویر ناموفق بود. لطفاً دوباره انتخاب کنید.', 'error');
+    } finally {
+      this.processingMainImage = false;
       this.changeDetectorRef.markForCheck();
-    });
+    }
   }
 
   async getCategoriess() {
@@ -191,6 +209,7 @@ export class ProductConfigComponent implements OnInit {
   // }
 
   async saveProduct() {
+    if (this.submit || this.processingMainImage) return;
     this.submit = true;
     if (!this.product.title || !this.product.description || this.product.categorySelected == null) {
       this.utilService.showNotify('لطفا همه فیلد هارو پر کنید ', "error");
@@ -295,6 +314,11 @@ export class ProductConfigComponent implements OnInit {
   }
 
   async saveProductImage() {
+    if (this.savingGallery) return;
+    if (this.pendingGalleryConversions > 0) {
+      this.utilService.showNotify('لطفاً تا پایان آماده‌سازی تصاویر صبر کنید.', 'warning');
+      return;
+    }
     if (this.customGalleryModel.length == 0) {
       this.utilService.showNotify('لطفا عکس مورد نظر را انتخاب کنید', 'error');
       return
@@ -327,22 +351,39 @@ export class ProductConfigComponent implements OnInit {
     }
   }
 
-  onSelect(event: { addedFiles: any[]; }) {
-    event.addedFiles.forEach((element: { name: any; type: string; }) => {
-      let photoModel: any = {};
-      photoModel["name"] = element.name;
-      photoModel["isServer"] = false;
+  onSelect(event: { addedFiles: File[]; }) {
+    event.addedFiles.forEach(async (file: File) => {
+      const extension = file.name.split('.').pop()?.toLowerCase() || '';
+      if (!ValidFormat.includes(extension)) {
+        this.utilService.showNotify('فرمت تصویر باید JPG، PNG، WEBP یا ICO باشد.', 'error');
+        return;
+      }
+      if (file.size > MaxImageFileBytes) {
+        this.utilService.showNotify('حجم هر تصویر نباید بیشتر از ۱۰ مگابایت باشد.', 'error');
+        return;
+      }
 
-      this.utilService.getBase64(element).then((data: any) => {
-        let base: any = data;
-        let createdBase = base.split(",");
-        photoModel["base64"] = createdBase[1];
-        photoModel["src"] = base;
-        photoModel["isVideo"] = element.type.split('/')[0] == 'video' ? true : false;
-        this.changeDetectorRef.markForCheck();
-      });
+      const photoModel: any = { name: file.name, isServer: false };
       this.productGallery.push(photoModel);
       this.customGalleryModel.push(photoModel);
+      this.pendingGalleryConversions++;
+      this.changeDetectorRef.markForCheck();
+
+      try {
+        const data: any = await this.utilService.getBase64(file);
+        const encoded = String(data).split(',')[1];
+        if (!encoded) throw new Error('Invalid image data');
+        photoModel.base64 = encoded;
+        photoModel.src = data;
+        photoModel.isVideo = false;
+      } catch {
+        this.productGallery = this.productGallery.filter((item: any) => item !== photoModel);
+        this.customGalleryModel = this.customGalleryModel.filter((item: any) => item !== photoModel);
+        this.utilService.showNotify('خواندن یکی از تصاویر ناموفق بود.', 'error');
+      } finally {
+        this.pendingGalleryConversions--;
+        this.changeDetectorRef.markForCheck();
+      }
     });
   }
 
