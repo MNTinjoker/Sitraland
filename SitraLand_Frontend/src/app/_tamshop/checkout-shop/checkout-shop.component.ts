@@ -89,14 +89,16 @@ export class CheckoutShopComponent implements OnInit {
 
     try {
       const data = await this.mainService.cart(ids).toPromise();
-      this.cartDetail = [];
-      if (Array.isArray(data)) {
-        data.forEach((element: any) => {
-          if (element && element[0]) {
-            this.cartDetail.push(element[0]);
-          }
-        });
+      const hasUnavailableItems = !Array.isArray(data)
+        || data.length !== orders.length
+        || data.some((entry: any, index: number) =>
+          !entry?.[0] || Number(entry[0].productId) !== Number(orders[index].id));
+
+      if (hasUnavailableItems) {
+        throw new Error('cart_contains_unavailable_items');
       }
+
+      this.cartDetail = data.map((entry: any) => entry[0]);
 
       const orderedIds: any[] = [];
       const numbers: any[] = [];
@@ -129,8 +131,11 @@ export class CheckoutShopComponent implements OnInit {
       this.totalItems = items;
       this.finalPrice = total;
       this.defaultFinalPrice = total;
-    } catch (error) {
-      this.utilService.showNotify('خطا در دریافت اطلاعات سبد خرید', 'error');
+    } catch (error: any) {
+      const message = error?.message === 'cart_contains_unavailable_items'
+        ? 'برخی کالاهای سبد خرید دیگر در دسترس نیستند؛ لطفاً آن‌ها را در سبد خرید بررسی و حذف کنید.'
+        : 'خطا در دریافت اطلاعات سبد خرید';
+      this.utilService.showNotify(message, 'error');
       this.router.navigate(['/basket']);
     }
   }
