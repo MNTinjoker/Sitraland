@@ -21,8 +21,9 @@
                             </div>
                             <button type="button" (click)="removeAllProduct()" class="btn btn-link text-danger mb-0 pt-1 p-0" [disabled]="cartDetail.length === 0">خالی کردن سبد خرید</button>
                         </div>
-                        <div *ngIf="unavailableItemsCount > 0" class="alert alert-warning mt-3" role="alert">
-                            {{unavailableItemsCount}} کالا دیگر در دسترس نیست. برای ادامه خرید، آن‌ها را از سبد حذف کنید.
+                        <div *ngIf="hasCheckoutIssues" class="alert alert-warning mt-3" role="alert">
+                            <span *ngIf="unavailableItemsCount > 0">{{unavailableItemsCount}} کالا دیگر در دسترس نیست؛ آن‌ها را از سبد حذف کنید.</span>
+                            <span *ngIf="stockIssueCount > 0">{{stockIssueCount}} کالا موجودی کافی برای تعداد انتخاب‌شده ندارند؛ تعداد را کاهش دهید یا کالا را حذف کنید.</span>
                         </div>
                         <p-table #dt id="basketShop" [showGridlines]="true" [first]="0" [rows]="10"
                             [paginator]="true" [value]="cartDetail">
@@ -96,8 +97,8 @@
                         <p class="mb-0">{{ totalPrice > 50000000 ? 'هزینه ارسال رایگان' : 'هزینه ارسال: پرداخت در محل' }}</p>
                         <small>برای سفارش‌های کمتر از ۵ میلیون تومان، هزینه ارسال بر عهده مشتری است.</small>
                     </div>
-                    <button class="btn btn-danger w-100" (click)="saveOrder()" [disabled]="unavailableItemsCount > 0"> ثبت سفارش</button>
-                    <small *ngIf="unavailableItemsCount > 0" class="text-danger d-block mt-2">پس از حذف کالاهای ناموجود، امکان ادامه ثبت سفارش فعال می‌شود.</small>
+                    <button class="btn btn-danger w-100" (click)="saveOrder()" [disabled]="hasCheckoutIssues"> ثبت سفارش</button>
+                    <small *ngIf="hasCheckoutIssues" class="text-danger d-block mt-2">پس از اصلاح تعداد یا حذف کالاهای ناموجود، امکان ادامه ثبت سفارش فعال می‌شود.</small>
                 </div>
             </div>
 
