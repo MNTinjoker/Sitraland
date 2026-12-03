@@ -102,8 +102,8 @@
 
                   </div>
                 </div>
-                <output id="list"></output><input id="files" type="file"
-                  (change)="handleFileInput()">
+                <output id="list"></output><input id="files" type="file" accept=".jpg,.jpeg,.png,.webp,.ico,image/jpeg,image/png,image/webp,image/x-icon"
+                  [disabled]="processingMainImage" (change)="handleFileInput()">
               </div>
             </div>
             <ng-template #fileList>
@@ -143,9 +143,9 @@
       </div>
 
       <div class="col-12 mt-3 mb-5 mx-2  border-top">
-        <button (click)="saveProduct()" class="btn btn-danger mt-4" [disabled]='submit'>
-          ذخیره
-          <i *ngIf='submit' class="fa fa-spin fa-spinner"></i>
+        <button (click)="saveProduct()" class="btn btn-danger mt-4" [disabled]="submit || processingMainImage">
+          {{ processingMainImage ? 'در حال آماده‌سازی تصویر...' : (submit ? 'در حال ذخیره...' : 'ذخیره') }}
+          <i *ngIf="submit || processingMainImage" class="fa fa-spin fa-spinner"></i>
         </button>
       </div>
     </div>
@@ -195,7 +195,7 @@
     </table>
     <div class="col-12 mb-3 mb-5">
       <div class="custom-dropzone fileUploader selectedProduct" ngx-dropzone
-        [accept]="'image/*'" (change)="onSelect($event)" id="targetProduct"
+        [accept]="'.jpg,.jpeg,.png,.webp,.ico,image/jpeg,image/png,image/webp,image/x-icon'" (change)="onSelect($event)" id="targetProduct"
         [multiple]="true">
         <ngx-dropzone-label>
           <div>
@@ -204,8 +204,9 @@
         </ngx-dropzone-label>
       </div>
       <div class="text-start">
-        <button class="mt-4 btn btn-primary" (click)="saveProductImage()" [disabled]="savingGallery || customGalleryModel.length == 0">
-          {{ savingGallery ? 'در حال ذخیره...' : 'ذخیره گالری' }}
+        <p *ngIf="pendingGalleryConversions > 0" class="text-muted small mt-2">در حال آماده‌سازی {{pendingGalleryConversions}} تصویر...</p>
+        <button class="mt-4 btn btn-primary" (click)="saveProductImage()" [disabled]="savingGallery || pendingGalleryConversions > 0 || customGalleryModel.length == 0">
+          {{ savingGallery ? 'در حال ذخیره...' : (pendingGalleryConversions > 0 ? 'در حال آماده‌سازی تصاویر...' : 'ذخیره گالری') }}
         </button>
       </div>
     </div>
