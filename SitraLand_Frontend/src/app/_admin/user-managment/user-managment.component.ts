@@ -38,6 +38,9 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
     } catch {
       this.utilService.showNotify('خطا در دریافت اطلاعات', 'error');
     }
+
+    // Load a useful default view instead of showing an unexplained empty table.
+    await this.getUsers('admin');
   }
 
   ngOnDestroy() {
