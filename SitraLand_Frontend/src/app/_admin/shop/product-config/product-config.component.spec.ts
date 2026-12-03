@@ -26,7 +26,7 @@ describe('ProductConfigComponent', () => {
 
   it('waits for the main image to finish encoding', async () => {
     const utilService = TestBed.inject(UtilService);
-    let resolveEncoding: (value: string) => void;
+    let resolveEncoding: (value: string) => void = () => { };
     spyOn(utilService, 'getBase64').and.returnValue(new Promise(resolve => {
       resolveEncoding = resolve;
     }));
