@@ -82,6 +82,7 @@ export class NavbarComponent implements OnInit, OnDestroy, AfterViewInit {
   // };
   userName = 'مهمان'
   cartCount = 0
+  private routerSub?: Subscription;
   private cartSub?: Subscription;
   private brandingSub?: Subscription;
   private navResizeObserver?: ResizeObserver;
@@ -117,7 +118,7 @@ export class NavbarComponent implements OnInit, OnDestroy, AfterViewInit {
     private cartService: CartService,
     private brandingService: SiteBrandingService
   ) {
-    this.router.events.subscribe((e) => {
+    this.routerSub = this.router.events.subscribe((e) => {
       // Keep the user/admin menu state in sync with the current page.
       this.chcekUser();
       this.seeUserMenu();
@@ -153,6 +154,7 @@ export class NavbarComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnDestroy(): void {
+    this.routerSub?.unsubscribe();
     this.cartSub?.unsubscribe();
     this.brandingSub?.unsubscribe();
     this.navResizeObserver?.disconnect();
