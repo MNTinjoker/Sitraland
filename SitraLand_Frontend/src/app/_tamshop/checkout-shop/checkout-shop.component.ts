@@ -152,6 +152,19 @@ export class CheckoutShopComponent implements OnInit {
   }
 
 
+  isValidIranianNationalCode(code: string): boolean {
+    if (!/^[0-9]{10}$/.test(code) || /^([0-9])\1{9}$/.test(code)) {
+      return false;
+    }
+
+    const digits = code.split('').map(Number);
+    const sum = digits.slice(0, 9)
+      .reduce((total, digit, index) => total + digit * (10 - index), 0);
+    const remainder = sum % 11;
+    const expected = remainder < 2 ? remainder : 11 - remainder;
+    return digits[9] === expected;
+  }
+
   confirmAddressModal() {
     const mobile = String(this.userInfo.mobile || '').trim();
     const nationalCode = String(this.userInfo.nationalCode || '').trim();
@@ -162,7 +175,7 @@ export class CheckoutShopComponent implements OnInit {
     if (!mobile) errors.mobile = 'شماره همراه را وارد کنید.';
     else if (!/^09\d{9}$/.test(mobile)) errors.mobile = 'شماره همراه باید با ۰۹ شروع شود و ۱۱ رقم باشد.';
     if (!nationalCode) errors.nationalCode = 'کد ملی را وارد کنید.';
-    else if (!/^\d{10}$/.test(nationalCode)) errors.nationalCode = 'کد ملی باید ۱۰ رقم باشد.';
+    else if (!this.isValidIranianNationalCode(nationalCode)) errors.nationalCode = 'کد ملی معتبر نیست؛ لطفاً کد ملی ۱۰ رقمی صحیح وارد کنید.';
     if (!String(this.userInfo.State || '').trim()) errors.State = 'استان را وارد کنید.';
     if (!String(this.userInfo.address || '').trim()) errors.address = 'نشانی تحویل را وارد کنید.';
 

@@ -83,6 +83,8 @@ public class SaveBasketDtoValidationTests
     [InlineData("12345678901")]
     [InlineData("abcdefghij")]
     [InlineData("۱۲۳۴۵۶۷۸۹۰")]
+    [InlineData("1234567890")]
+    [InlineData("1111111111")]
     public void InvalidNationalCode_FailsValidation(string nationalCode)
     {
         var model = ValidModel();
