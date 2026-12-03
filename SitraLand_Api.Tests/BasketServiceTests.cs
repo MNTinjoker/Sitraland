@@ -78,6 +78,33 @@ public class BasketServiceTests
     }
 
     [Fact]
+    public async Task SaveBasket_RejectsTotalPriceOverflowBeforeChangingInventory()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.AddRange(
+            CreateProduct(1, "Product A", int.MaxValue, int.MaxValue),
+            CreateProduct(2, "Product B", int.MaxValue, int.MaxValue),
+            CreateProduct(3, "Product C", int.MaxValue, int.MaxValue));
+        await database.Context.SaveChangesAsync();
+
+        var model = CreateModel(
+            new[] { 1, 2, 3 },
+            new[] { int.MaxValue, int.MaxValue, int.MaxValue });
+
+        var result = await new BasketService(database.Context).SaveBasket(model);
+
+        Assert.Equal(400, result.Code);
+        Assert.Contains("supported amount", result.Message);
+        Assert.Empty(await database.Context.Baskets.ToListAsync());
+
+        var stock = await database.Context.Products.AsNoTracking()
+            .OrderBy(p => p.ProductId)
+            .Select(p => p.Count)
+            .ToListAsync();
+        Assert.Equal(new[] { int.MaxValue, int.MaxValue, int.MaxValue }, stock);
+    }
+
+    [Fact]
     public async Task SaveBasket_RetryWithSameRequestIdReturnsOriginalOrderWithoutReducingStockAgain()
     {
         using var database = new TestDatabase();
