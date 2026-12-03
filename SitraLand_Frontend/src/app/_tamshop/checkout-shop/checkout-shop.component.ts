@@ -228,13 +228,16 @@ export class CheckoutShopComponent implements OnInit {
     };
 
     try {
-      const res: any = await this.mainService.saveOrder(model).toPromise();
+      const requestId = await this.getOrderRequestId(model);
+      const orderModel = { ...model, requestId };
+      const res: any = await this.mainService.saveOrder(orderModel).toPromise();
       if (!res || res['code'] != 200) {
         this.utilService.showNotify(res?.['message'] || 'خطا در ثبت سفارش', 'error');
         return;
       }
 
       this.orderTrackingId = res['message'];
+      sessionStorage.removeItem('sitraland.checkout.request');
       this.cartService.clear();
       localStorage.removeItem("productFinalList");
       this.step = '3';
@@ -247,6 +250,42 @@ export class CheckoutShopComponent implements OnInit {
     }
   }
 
+
+  private async getOrderRequestId(model: any): Promise<string> {
+    const fingerprintPayload = {
+      name: model.name,
+      lastName: model.lastName,
+      address: model.address,
+      nationalCode: model.nationalCode,
+      count: model.count,
+      productId: model.productId,
+      mobile: model.mobile,
+      tozihat: model.tozihat,
+      ostan: model.ostan
+    };
+    const encoded = new TextEncoder().encode(JSON.stringify(fingerprintPayload));
+    const digest = await crypto.subtle.digest('SHA-256', encoded);
+    const fingerprint = Array.from(new Uint8Array(digest))
+      .map(value => value.toString(16).padStart(2, '0')).join('');
+    const storageKey = 'sitraland.checkout.request';
+
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+      if (saved?.fingerprint === fingerprint && typeof saved.requestId === 'string') {
+        return saved.requestId;
+      }
+    } catch {
+      // A malformed session entry is replaced with a fresh request ID.
+    }
+
+    const requestId = crypto.randomUUID();
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({ fingerprint, requestId }));
+    } catch {
+      // The in-memory request still protects repeated clicks during this page session.
+    }
+    return requestId;
+  }
 
   gotoBasket() {
     this.router.navigate(['/basket']);
