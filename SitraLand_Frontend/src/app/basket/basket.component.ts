@@ -71,11 +71,14 @@ export class BasketComponent implements OnInit {
           };
         }
 
+        const availableCount = Math.max(0, Number(product.count) || 0);
+        const requestedCount = Math.max(1, Number(order.Number) || 1);
         return {
           ...product,
-          fldPurchaseLimit: Number(product.count) || 0,
-          count: Math.max(1, Number(order.Number) || 1),
-          unavailable: false
+          fldPurchaseLimit: availableCount,
+          count: requestedCount,
+          unavailable: availableCount < 1,
+          stockInsufficient: availableCount > 0 && requestedCount > availableCount
         };
       });
 
@@ -120,6 +123,7 @@ export class BasketComponent implements OnInit {
     }
 
     const product = this.cartDetail[index];
+    if (product.unavailable) return;
     const limit = Number(product.fldPurchaseLimit) || Number(product.count) || 1;
     const current = Number(product.count) || 1;
 
@@ -191,8 +195,8 @@ export class BasketComponent implements OnInit {
   }
 
   async saveOrder() {
-    if (this.unavailableItemsCount > 0) {
-      this.utilService.showNotify('ابتدا کالاهای ناموجود را از سبد خرید حذف کنید', 'error');
+    if (this.hasCheckoutIssues) {
+      this.utilService.showNotify('ابتدا کالاهای ناموجود یا دارای کمبود موجودی را اصلاح کنید', 'error');
       return;
     }
 
@@ -224,6 +228,16 @@ export class BasketComponent implements OnInit {
 
   get unavailableItemsCount(): number {
     return this.cartDetail.filter((item: any) => item.unavailable).length;
+  }
+
+  get stockIssueCount(): number {
+    return this.cartDetail.filter((item: any) =>
+      !item.unavailable && Number(item.count) > Number(item.fldPurchaseLimit)
+    ).length;
+  }
+
+  get hasCheckoutIssues(): boolean {
+    return this.unavailableItemsCount > 0 || this.stockIssueCount > 0;
   }
 
   calculatePrice() {
