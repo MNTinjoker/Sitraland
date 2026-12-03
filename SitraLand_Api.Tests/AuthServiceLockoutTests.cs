@@ -42,6 +42,36 @@ public class AuthServiceLockoutTests
     }
 
     [Fact]
+    public async Task ValidateUser_EnablesLockoutForLegacyAccounts()
+    {
+        using var database = new TestDatabase();
+        var (provider, userManager, authService) = CreateServices(database.Context);
+        using (provider)
+        {
+            var user = new ApiUser { UserName = "09123456787", PhoneNumber = "09123456787" };
+            var createResult = await userManager.CreateAsync(user, "CorrectPass123");
+            Assert.True(createResult.Succeeded);
+
+            var disableLockoutResult = await userManager.SetLockoutEnabledAsync(user, false);
+            Assert.True(disableLockoutResult.Succeeded);
+            Assert.False(await userManager.GetLockoutEnabledAsync(user));
+
+            for (var attempt = 0; attempt < 5; attempt++)
+            {
+                var result = await authService.ValidateUser(new LoginUserDTO
+                {
+                    UserName = user.UserName!,
+                    Password = "WrongPass123"
+                });
+                Assert.Null(result);
+            }
+
+            Assert.True(await userManager.GetLockoutEnabledAsync(user));
+            Assert.True(await userManager.IsLockedOutAsync(user));
+        }
+    }
+
+    [Fact]
     public async Task ValidateUser_ResetsFailedCountAfterSuccessfulLogin()
     {
         using var database = new TestDatabase();
