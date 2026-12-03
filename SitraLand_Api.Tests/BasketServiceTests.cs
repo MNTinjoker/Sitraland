@@ -15,6 +15,7 @@ public class BasketServiceTests
             LastName = "Rezaei",
             Address = "Tehran",
             NationalCode = nationalCode,
+            RequestId = Guid.NewGuid(),
             Count = counts,
             ProductId = productIds,
             Mobile = "09120000000",
@@ -74,6 +75,69 @@ public class BasketServiceTests
         var products = await database.Context.Products.AsNoTracking().OrderBy(p => p.ProductId).ToListAsync();
         Assert.Equal(7, products[0].Count);
         Assert.Equal(3, products[1].Count);
+    }
+
+    [Fact]
+    public async Task SaveBasket_RetryWithSameRequestIdReturnsOriginalOrderWithoutReducingStockAgain()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.Add(CreateProduct(1, "Product A", 1000, 5));
+        await database.Context.SaveChangesAsync();
+
+        var requestId = Guid.NewGuid();
+        var firstRequest = CreateModel(new[] { 1 }, new[] { 2 });
+        firstRequest.RequestId = requestId;
+        var retryRequest = CreateModel(new[] { 1 }, new[] { 2 });
+        retryRequest.RequestId = requestId;
+        var service = new BasketService(database.Context);
+
+        var first = await service.SaveBasket(firstRequest);
+        var retry = await service.SaveBasket(retryRequest);
+
+        Assert.Equal(200, first.Code);
+        Assert.Equal(200, retry.Code);
+        Assert.Equal(first.Message, retry.Message);
+        Assert.Equal(first.Data, retry.Data);
+        Assert.Single(await database.Context.Baskets.ToListAsync());
+        Assert.Equal(3, await database.Context.Products.Select(p => p.Count).SingleAsync());
+    }
+
+    [Fact]
+    public async Task SaveBasket_RejectsReusingRequestIdForDifferentOrder()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.AddRange(
+            CreateProduct(1, "Product A", 1000, 5),
+            CreateProduct(2, "Product B", 2000, 5));
+        await database.Context.SaveChangesAsync();
+
+        var requestId = Guid.NewGuid();
+        var firstRequest = CreateModel(new[] { 1 }, new[] { 1 });
+        firstRequest.RequestId = requestId;
+        var changedRequest = CreateModel(new[] { 2 }, new[] { 1 });
+        changedRequest.RequestId = requestId;
+        var service = new BasketService(database.Context);
+
+        Assert.Equal(200, (await service.SaveBasket(firstRequest)).Code);
+        var duplicate = await service.SaveBasket(changedRequest);
+
+        Assert.Equal(409, duplicate.Code);
+        Assert.Single(await database.Context.Baskets.ToListAsync());
+        var stock = await database.Context.Products.AsNoTracking().OrderBy(p => p.ProductId).Select(p => p.Count).ToListAsync();
+        Assert.Equal(new[] { 4, 5 }, stock);
+    }
+
+    [Fact]
+    public async Task SaveBasket_RejectsEmptyRequestId()
+    {
+        using var database = new TestDatabase();
+        var model = CreateModel(new[] { 1 }, new[] { 1 });
+        model.RequestId = Guid.Empty;
+
+        var result = await new BasketService(database.Context).SaveBasket(model);
+
+        Assert.Equal(400, result.Code);
+        Assert.Empty(await database.Context.Baskets.ToListAsync());
     }
 
     [Fact]
