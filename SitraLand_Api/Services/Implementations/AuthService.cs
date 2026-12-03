@@ -47,7 +47,11 @@ namespace SitraLand_Api.Services.Implementations
 
         private async Task<List<Claim>> GetClaims()
         {
-            var claims = new List<Claim> { new(ClaimTypes.Name, _user.UserName) };
+            var claims = new List<Claim>
+            {
+                new(ClaimTypes.Name, _user.UserName),
+                new(ClaimTypes.NameIdentifier, _user.Id)
+            };
             var roles = await _userManager.GetRolesAsync(_user);
             foreach (var role in roles) claims.Add(new Claim(ClaimTypes.Role, role));
             return claims;
