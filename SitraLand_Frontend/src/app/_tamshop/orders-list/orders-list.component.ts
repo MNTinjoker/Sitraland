@@ -47,6 +47,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.loadRequestId++;
     this.search$.complete();
   }
 
