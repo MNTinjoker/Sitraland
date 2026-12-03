@@ -306,7 +306,7 @@ public class BasketServiceTests
     }
 
     [Fact]
-    public async Task DeleteBasket_RestoresOnlyPendingOrders()
+    public async Task DeleteBasket_CancelsPendingOrderButRetainsHistoryAndRejectsShippedOrder()
     {
         using var database = new TestDatabase();
         database.Context.Products.AddRange(CreateProduct(1, "Pending", 1000, 5), CreateProduct(2, "Shipped", 1000, 5));
@@ -320,9 +320,36 @@ public class BasketServiceTests
         var shippedId = await database.Context.Baskets.OrderByDescending(b => b.BasketId).Select(b => b.BasketId).FirstAsync();
 
         Assert.Equal(200, (await service.DeleteBasket(pendingId)).Code);
-        Assert.Equal(200, (await service.DeleteBasket(shippedId)).Code);
+        Assert.Equal(409, (await service.DeleteBasket(shippedId)).Code);
+
+        var orders = await database.Context.Baskets.AsNoTracking().OrderBy(b => b.BasketId).ToListAsync();
+        Assert.Equal(2, orders.Count);
+        Assert.Equal(2, orders[0].Status);
+        Assert.Equal(1, orders[1].Status);
+
         var stock = await database.Context.Products.AsNoTracking().OrderBy(p => p.ProductId).Select(p => p.Count).ToListAsync();
         Assert.Equal(new[] { 5, 3 }, stock);
+    }
+
+    [Fact]
+    public async Task CancelledOrder_RetryWithOriginalRequestIdDoesNotCreateAnotherOrder()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.Add(CreateProduct(1, "Product A", 1000, 5));
+        await database.Context.SaveChangesAsync();
+
+        var model = CreateModel(new[] { 1 }, new[] { 2 });
+        var service = new BasketService(database.Context);
+        var first = await service.SaveBasket(model);
+        var basketId = await database.Context.Baskets.Select(b => b.BasketId).SingleAsync();
+        Assert.Equal(200, (await service.CancelBasket(basketId)).Code);
+
+        var retry = await service.SaveBasket(model);
+
+        Assert.Equal(200, retry.Code);
+        Assert.Equal(first.Message, retry.Message);
+        Assert.Single(await database.Context.Baskets.ToListAsync());
+        Assert.Equal(5, await database.Context.Products.AsNoTracking().Select(p => p.Count).SingleAsync());
     }
 
 }
