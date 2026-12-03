@@ -171,7 +171,12 @@ namespace SitraLand_Api.Services.Implementations
             var users = await _userManager.GetUsersInRoleAsync(role);
             result.Message = "success";
             result.Code = (int)HttpStatusCode.OK;
-            result.Data = users.Select(u => new\n            {\n                FullName = string.IsNullOrWhiteSpace(u.FullName) ? u.UserName : u.FullName,\n                u.UserName,\n                u.PhoneNumber\n            }).ToList();
+            result.Data = users.Select(u => new
+            {
+                FullName = string.IsNullOrWhiteSpace(u.FullName) ? u.UserName : u.FullName,
+                u.UserName,
+                u.PhoneNumber
+            }).ToList();
             return result;
         }
 
