@@ -17,7 +17,7 @@ namespace SitraLand_Api.Models.BasketModels
         public string Address { get; set; }
 
         [Required]
-        [RegularExpression("^[0-9]{10}$", ErrorMessage = "National code must contain exactly 10 digits")]
+        [IranianNationalCode]
         public string NationalCode { get; set; }
 
         [Required]
