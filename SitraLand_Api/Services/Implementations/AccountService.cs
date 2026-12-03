@@ -39,7 +39,7 @@ namespace SitraLand_Api.Services.Implementations
             // Create the account and assign its default role in one transaction. A partially
             // registered account must never be committed without the expected User role.
             await using var transaction = await _databaseContext.Database.BeginTransactionAsync();
-            var user = new ApiUser { UserName = mobile, PhoneNumber = mobile };
+            var user = new ApiUser { FullName = fullName, UserName = mobile, PhoneNumber = mobile };
             var createResult = await _userManager.CreateAsync(user, model.Password);
             if (!createResult.Succeeded)
             {
@@ -171,7 +171,7 @@ namespace SitraLand_Api.Services.Implementations
             var users = await _userManager.GetUsersInRoleAsync(role);
             result.Message = "success";
             result.Code = (int)HttpStatusCode.OK;
-            result.Data = users.Select(u => new { u.UserName, u.PhoneNumber }).ToList();
+            result.Data = users.Select(u => new\n            {\n                FullName = string.IsNullOrWhiteSpace(u.FullName) ? u.UserName : u.FullName,\n                u.UserName,\n                u.PhoneNumber\n            }).ToList();
             return result;
         }
 
