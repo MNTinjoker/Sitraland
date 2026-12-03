@@ -12,6 +12,8 @@ namespace SitraLand_Api.Services.Implementations
 {
     public class AuthService : IAuthService
     {
+        internal const string DefaultIssuer = "https://www.sitraland.com";
+        internal const string DefaultAudience = "https://www.sitraland.com/api";
         private readonly UserManager<ApiUser> _userManager;
         private readonly IConfiguration _configuration;
         private ApiUser _user;
@@ -31,12 +33,26 @@ namespace SitraLand_Api.Services.Implementations
             return new JwtSecurityTokenHandler().WriteToken(tokenOptions);
         }
 
-        private SecurityToken GenerateTokenOptions(SigningCredentials signingCredentials, List<Claim> claims)
+        internal SecurityToken GenerateTokenOptions(SigningCredentials signingCredentials, List<Claim> claims)
         {
             var jwtSettings = _configuration.GetSection("Jwt");
-            var expiration = DateTime.Now.AddDays(Convert.ToDouble(jwtSettings.GetSection("lifetime").Value));
+            var expiration = DateTime.UtcNow.AddDays(Convert.ToDouble(jwtSettings.GetSection("lifetime").Value));
+            var issuer = jwtSettings["Issuer"];
+            var audience = jwtSettings["Audience"];
+
+            if (string.IsNullOrWhiteSpace(issuer))
+            {
+                issuer = DefaultIssuer;
+            }
+
+            if (string.IsNullOrWhiteSpace(audience))
+            {
+                audience = DefaultAudience;
+            }
 
             var token = new JwtSecurityToken(
+                issuer: issuer,
+                audience: audience,
                 claims: claims,
                 expires: expiration,
                 signingCredentials: signingCredentials);
