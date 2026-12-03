@@ -110,6 +110,7 @@ export class UserManagmentComponent implements OnInit {
 
   selectedUser(user: any) {
     this.model.name = user.userName;
+    this.model.fullName = user.fullName || user.userName;
     this.model.phoneNumber = user.phoneNumber;
     this.model.Role = null;
     this.newPassword = '';
