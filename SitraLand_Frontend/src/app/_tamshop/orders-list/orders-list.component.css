@@ -249,3 +249,78 @@
     font-size: 12.5px !important;
   }
 }
+
+/* Admin order-list usability and narrow-screen support. */
+.filter-button-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.filter-button-group .btn {
+  min-height: 40px;
+  padding: 0.45rem 1rem;
+  border-radius: 0.65rem;
+}
+
+.filter-button-group .btn.active {
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(45, 55, 72, 0.08);
+}
+
+.orders-table-wrap {
+  min-width: 0;
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+:host ::ng-deep .orders-table-wrap .p-datatable-table {
+  min-width: 920px;
+}
+
+.order-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.order-status-badge.pending {
+  color: #9a5b00;
+  background: #fff3d6;
+}
+
+.order-status-badge.shipped {
+  color: #147a37;
+  background: #e4f6e9;
+}
+
+.order-status-badge.cancelled {
+  color: #a51d27;
+  background: #fdebed;
+}
+
+.order-status-badge.unknown {
+  color: #596273;
+  background: #eef1f4;
+}
+
+@media (max-width: 576px) {
+  .filter-button-group .btn {
+    flex: 1 1 calc(50% - 0.6rem);
+    padding-inline: 0.5rem;
+    font-size: 0.82rem;
+  }
+
+  .orders-table-wrap {
+    margin-inline: -0.5rem;
+    width: calc(100% + 1rem);
+  }
+}
