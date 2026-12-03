@@ -57,31 +57,29 @@ export class BasketComponent implements OnInit {
     this.getProductsId(orders);
 
     try {
-      let data = await this.mainService.cart(this.productsId).toPromise();
-      this.cartDetail = [];
-      if (Array.isArray(data)) {
-        data.forEach((element: any) => {
-          if (element && element[0]) {
-            this.cartDetail.push(element[0]);
-          }
-        });
-      }
-
-      for (let i = 0; i < this.cartDetail.length; i++) {
-        let index = orders.findIndex((x: any) => x.id == this.cartDetail[i]["productId"]);
-        if (index === -1) {
-          continue;
+      const data = await this.mainService.cart(this.productsId).toPromise();
+      this.cartDetail = orders.map((order: any, index: number) => {
+        const product = Array.isArray(data?.[index]) ? data[index][0] : null;
+        if (!product || Number(product.productId) !== Number(order.id)) {
+          return {
+            productId: order.id,
+            productName: 'این محصول دیگر در دسترس نیست',
+            count: Math.max(1, Number(order.Number) || 1),
+            fldPurchaseLimit: 0,
+            price: null,
+            unavailable: true
+          };
         }
-        this.cartDetail[i]["fldPurchaseLimit"] = this.cartDetail[i]["count"];
-        this.cartDetail[i]["count"] = orders[index]['Number'];
-      }
 
-      if (this.cartDetail.length === 0) {
-        this.mode = 2;
-      } else {
-        this.mode = 1;
-      }
+        return {
+          ...product,
+          fldPurchaseLimit: Number(product.count) || 0,
+          count: Math.max(1, Number(order.Number) || 1),
+          unavailable: false
+        };
+      });
 
+      this.mode = this.cartDetail.length > 0 ? 1 : 2;
       this.calculatePrice();
     } catch (error) {
       this.loadError = true;
@@ -193,6 +191,11 @@ export class BasketComponent implements OnInit {
   }
 
   async saveOrder() {
+    if (this.unavailableItemsCount > 0) {
+      this.utilService.showNotify('ابتدا کالاهای ناموجود را از سبد خرید حذف کنید', 'error');
+      return;
+    }
+
     this.utilService.sweetAlert({ title: "آیا از ثبت سفارش  مطمئن هستید ؟", message: '' }).then(async result => {
       if (result.value) {
         let productsJson = [];
@@ -219,16 +222,21 @@ export class BasketComponent implements OnInit {
     })
   }
 
+  get unavailableItemsCount(): number {
+    return this.cartDetail.filter((item: any) => item.unavailable).length;
+  }
+
   calculatePrice() {
     this.totalPrice = 0;
     this.finalPrice = 0;
-    this.cartDetail.forEach(element => {
-      this.totalPrice = this.totalPrice + (element.price * element.count);
-      this.finalPrice = this.finalPrice + (element.price * element.count);
-    });
     this.totalProduct = 0;
-    this.cartDetail.forEach(element => {
-      this.totalProduct = this.totalProduct + (element.count);
+    this.cartDetail.forEach((element: any) => {
+      if (element.unavailable) return;
+      const price = Number(element.price) || 0;
+      const quantity = Number(element.count) || 0;
+      this.totalPrice += price * quantity;
+      this.finalPrice += price * quantity;
+      this.totalProduct += quantity;
     });
   }
 }
