@@ -32,7 +32,7 @@
   <form class="login col-lg-4 col-12" #myForm='ngForm' (ngSubmit)='singUp(myForm)'>
     <img class="logo" [src]="logo" alt="SitraLand" appImageFallback>
     <h6 class="my-4">ثبت نام</h6>
-    <input #fullName='ngModel' type="text" placeholder="نام‌کاربری" id="fullName" name="fullName"
+    <input #fullName='ngModel' type="text" placeholder="نام و نام خانوادگی" id="fullName" name="fullName"
       [(ngModel)]="userDetail.fullName" class="input-login user-input"
       [ngClass]="{'shaking-border': fullName.invalid && fullName.touched}" required>
     <div class="w-100 mt-4">
