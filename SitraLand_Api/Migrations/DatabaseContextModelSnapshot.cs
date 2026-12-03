@@ -195,6 +195,10 @@ namespace SitraLand_Api.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<string>("FullName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 

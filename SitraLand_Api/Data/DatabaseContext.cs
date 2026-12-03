@@ -22,6 +22,11 @@ namespace SitraLand_Api.Data
 
             builder.ApplyConfiguration(new RoleConfiguration());
 
+            builder.Entity<ApiUser>(entity =>
+            {
+                entity.Property(user => user.FullName).HasMaxLength(100);
+            });
+
             builder.Entity<BasketItem>(entity =>
             {
                 entity.HasKey(item => item.BasketItemId);
