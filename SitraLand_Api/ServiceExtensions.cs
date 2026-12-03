@@ -19,6 +19,12 @@ namespace SitraLand_Api
                 options.Password.RequireUppercase = true;
                 options.Password.RequireNonAlphanumeric = false;
                 options.User.RequireUniqueEmail = false;
+
+                // Lock an account after repeated invalid passwords, even if an attacker
+                // distributes attempts across multiple IP addresses.
+                options.Lockout.AllowedForNewUsers = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             });
 
             builder = new IdentityBuilder(builder.UserType, typeof(IdentityRole), services);
