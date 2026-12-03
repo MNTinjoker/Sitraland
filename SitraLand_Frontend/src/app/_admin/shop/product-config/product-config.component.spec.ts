@@ -28,11 +28,11 @@ describe('ProductConfigComponent', () => {
   it('waits for the main image to finish encoding', async () => {
     const utilService = TestBed.inject(UtilService);
     let resolveEncoding: (value: string) => void = () => { };
-    vi.spyOn(utilService, 'getBase64').and.returnValue(new Promise(resolve => {
+    vi.spyOn(utilService, 'getBase64').mockReturnValue(new Promise(resolve => {
       resolveEncoding = resolve;
     }));
     const file = new File(['image'], 'product.png', { type: 'image/png' });
-    vi.spyOn(document, 'getElementById').and.returnValue({ files: [file], value: '' } as any);
+    vi.spyOn(document, 'getElementById').mockReturnValue({ files: [file], value: '' } as any);
 
     const encoding = component.handleFileInput();
     expect(component.processingMainImage).toBe(true);
