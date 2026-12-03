@@ -21,6 +21,10 @@
                             </div>
                             <button type="button" (click)="removeAllProduct()" class="btn btn-link text-danger mb-0 pt-1 p-0" [disabled]="cartDetail.length === 0">خالی کردن سبد خرید</button>
                         </div>
+                        <div *ngIf="hasCheckoutIssues" class="alert alert-warning mt-3" role="alert">
+                            <span *ngIf="unavailableItemsCount > 0">{{unavailableItemsCount}} کالا دیگر در دسترس نیست؛ آن‌ها را از سبد حذف کنید.</span>
+                            <span *ngIf="stockIssueCount > 0">{{stockIssueCount}} کالا موجودی کافی برای تعداد انتخاب‌شده ندارند؛ تعداد را کاهش دهید یا کالا را حذف کنید.</span>
+                        </div>
                         <p-table #dt id="basketShop" [showGridlines]="true" [first]="0" [rows]="10"
                             [paginator]="true" [value]="cartDetail">
                             <ng-template #header>
@@ -40,13 +44,15 @@
                                     </td>
                                     <td class="min-width">
                                         {{product.productName}}
+                                        <small *ngIf="product.stockInsufficient" class="text-danger d-block">موجودی فعلی: {{product.fldPurchaseLimit}} عدد</small>
+                                        <small *ngIf="product.unavailable" class="text-danger d-block">این کالا قابل سفارش نیست.</small>
                                     </td>
                                     <td class="min-width">
                                         <div class="d-flex justify-content-center">
                                             <p class="mb-0 h6 ms-2 tamCoin-number">
                                                 <!-- {{getWithoutVat(product.price) | inputNumberSplit }} -->
-                                                {{product.price | inputNumberSplit }}
-                                                ریال
+                                                <ng-container *ngIf="!product.unavailable; else unavailablePrice">{{product.price | inputNumberSplit }} ریال</ng-container>
+                                                <ng-template #unavailablePrice><span class="text-danger">ناموجود</span></ng-template>
                                             </p>
                                         </div>
                                     </td>
@@ -54,17 +60,18 @@
                                         <!-- <div *ngIf="product.price" class="d-flex justify-content-center"> -->
                                         <div class="d-flex justify-content-center">
                                             <p class="mb-0 h6 ms-2 tamCoin-number">
-                                                {{(product.price * product.count) | inputNumberSplit}} ریال</p>
+                                                <ng-container *ngIf="!product.unavailable; else unavailableAmount">{{(product.price * product.count) | inputNumberSplit}} ریال</ng-container>
+                                                <ng-template #unavailableAmount><span class="text-muted">قابل ثبت نیست</span></ng-template></p>
                                         </div>
                                     </td>
                                     <td class="min-width">
                                         <div class="add-remove-box">
                                             <div class="d-flex justify-content-around">
-                                                <button type="button" class="btn btn-light btn-sm p-1" (click)="eventProduct(product.productId, 1)" [disabled]="product.count >= product.fldPurchaseLimit" [attr.aria-label]="'افزایش تعداد ' + product.productName">
+                                                <button type="button" class="btn btn-light btn-sm p-1" (click)="eventProduct(product.productId, 1)" [disabled]="product.unavailable || product.count >= product.fldPurchaseLimit" [attr.aria-label]="'افزایش تعداد ' + product.productName">
                                                     <i class="fa fa-plus" aria-hidden="true"></i>
                                                 </button>
                                                 <h6 class="pt-1 mb-0" aria-live="polite">{{product.count}}</h6>
-                                                <button type="button" class="btn btn-light btn-sm p-1" (click)="eventProduct(product.productId, 2)" [disabled]="product.count <= 1" [attr.aria-label]="'کاهش تعداد ' + product.productName">
+                                                <button type="button" class="btn btn-light btn-sm p-1" (click)="eventProduct(product.productId, 2)" [disabled]="product.unavailable || product.count <= 1" [attr.aria-label]="'کاهش تعداد ' + product.productName">
                                                     <i class="fa fa-minus" aria-hidden="true"></i>
                                                 </button>
                                                 <button type="button" class="btn btn-link btn-sm text-danger p-1" (click)="removeBasket(product.productId)" [attr.aria-label]="'حذف ' + product.productName + ' از سبد خرید'">حذف</button>
@@ -92,7 +99,8 @@
                         <p class="mb-0">{{ totalPrice > 50000000 ? 'هزینه ارسال رایگان' : 'هزینه ارسال: پرداخت در محل' }}</p>
                         <small>برای سفارش‌های کمتر از ۵ میلیون تومان، هزینه ارسال بر عهده مشتری است.</small>
                     </div>
-                    <button class="btn btn-danger w-100" (click)="saveOrder()"> ثبت سفارش</button>
+                    <button class="btn btn-danger w-100" (click)="saveOrder()" [disabled]="hasCheckoutIssues"> ثبت سفارش</button>
+                    <small *ngIf="hasCheckoutIssues" class="text-danger d-block mt-2">پس از اصلاح تعداد یا حذف کالاهای ناموجود، امکان ادامه ثبت سفارش فعال می‌شود.</small>
                 </div>
             </div>
 
