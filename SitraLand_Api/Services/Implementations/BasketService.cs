@@ -4,6 +4,7 @@ using SitraLand_Api.Models.BasketModels;
 using SitraLand_Api.Models.Response;
 using SitraLand_Api.Services.Interfaces;
 using System.Net;
+using System.Data;
 using System.Security.Cryptography;
 
 namespace SitraLand_Api.Services.Implementations
@@ -43,6 +44,22 @@ namespace SitraLand_Api.Services.Implementations
             if (model.ProductId.Distinct().Count() != model.ProductId.Length)
             {
                 return InvalidBasketResult("Duplicate products are not allowed");
+            }
+
+            if (!model.RequestId.HasValue || model.RequestId.Value == Guid.Empty)
+            {
+                return InvalidBasketResult("A valid request ID is required");
+            }
+
+            // Serializable isolation plus the filtered unique index serializes concurrent
+            // retries using the same request ID before any inventory can be reserved.
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+            var existingBasket = await _dbContext.Baskets.AsNoTracking()
+                .FirstOrDefaultAsync(b => b.RequestId == model.RequestId.Value);
+            if (existingBasket != null)
+            {
+                return ExistingRequestResult(existingBasket, model);
             }
 
             var productIds = model.ProductId;
@@ -94,8 +111,6 @@ namespace SitraLand_Api.Services.Implementations
                 remainingCounts[i] = product.Count - quantity;
             }
 
-            await using var transaction = await _dbContext.Database.BeginTransactionAsync();
-
             // Decrement stock atomically: the guard in the WHERE clause prevents overselling
             // when two orders compete for the same product.
             for (var i = 0; i < productIds.Length; i++)
@@ -124,6 +139,7 @@ namespace SitraLand_Api.Services.Implementations
                 LastName = model.LastName,
                 Address = model.Address,
                 NationalCode = model.NationalCode,
+                RequestId = model.RequestId,
                 Count = model.Count,
                 ProductId = model.ProductId,
                 Mobile = model.Mobile,
@@ -425,6 +441,36 @@ namespace SitraLand_Api.Services.Implementations
                 await _dbContext.Products.Where(p => p.ProductId == productId)
                     .ExecuteUpdateAsync(setters => setters.SetProperty(p => p.Count, p => p.Count + quantity));
             }
+        }
+
+        private static ResponseGlobal ExistingRequestResult(Basket existingBasket, SaveBasketDTO model)
+        {
+            var sameRequest =
+                existingBasket.Name == model.Name &&
+                existingBasket.LastName == model.LastName &&
+                existingBasket.Address == model.Address &&
+                existingBasket.NationalCode == model.NationalCode &&
+                existingBasket.Mobile == model.Mobile &&
+                existingBasket.Ostan == model.Ostan &&
+                existingBasket.Tozihat == model.Tozihat &&
+                existingBasket.ProductId.SequenceEqual(model.ProductId) &&
+                existingBasket.Count.SequenceEqual(model.Count);
+
+            if (!sameRequest)
+            {
+                return new ResponseGlobal
+                {
+                    Message = "This request ID has already been used for a different order",
+                    Code = (int)HttpStatusCode.Conflict
+                };
+            }
+
+            return new ResponseGlobal
+            {
+                Message = existingBasket.BasketCode ?? string.Empty,
+                Code = (int)HttpStatusCode.OK,
+                Data = existingBasket.TotalPrice
+            };
         }
 
         private static ResponseGlobal InvalidBasketResult(string message)
