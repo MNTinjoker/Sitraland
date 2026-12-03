@@ -11,7 +11,7 @@
         </button>
       </div>
       <div class="row">
-        <div class="col-12">
+        <div class="col-12 products-table-wrap">
           <p-table #dt [showGridlines]="false" [stripedRows]="true" [first]="lastLazyEvent.first" [rows]="10" [paginator]="true"
             [lazy]="true" [loading]="loading" [totalRecords]="totalRecords" (onLazyLoad)="loadProducts($event)"
             [value]="productList">
@@ -43,7 +43,8 @@
                 <th class="min-width"></th>
                 <th class="min-width"></th>
                 <th class="widthPrimeTh">
-                  <input pInputText type="text" (input)="onSearch($event.target.value)" class="form-control">
+                  <input pInputText type="search" [value]="searchTerm" (input)="onSearch($event.target.value)"
+                    class="form-control" placeholder="جستجوی نام یا توضیحات محصول" aria-label="جستجوی محصولات">
                 </th>
                 <th class="widthPrimeTh"></th>
                 <th class="widthPrimeTh"></th>
@@ -56,7 +57,8 @@
               <tr>
                 <td class="min-width">{{rowIndex + 1}}</td>
                 <td class="min-width">
-                  <img width="50" [src]="server + product.imageFolderPath" alt="" appImageFallback>
+                  <img width="50" height="50" loading="lazy" [src]="server + product.imageFolderPath"
+                    [alt]="'تصویر ' + product.productName" appImageFallback>
                 </td>
                 <td class="min-width">
                   {{product.productName}}
@@ -65,25 +67,27 @@
                   {{product.count}}
                 </td>
                 <td class="min-width">
-                  {{product.price}}
+                  {{product.price | inputNumberSplit}} ریال
                 </td>
                 <td class="min-width">
                   {{product.productDescription}}
                 </td>
                 <td class="min-width">
-                  {{product.fldIsActiveTitle}}
+                  <span class="product-status-badge" [class.active]="product.isActive" [class.inactive]="!product.isActive">
+                    {{product.isActive ? 'فعال' : 'غیرفعال'}}
+                  </span>
                 </td>
                 <td class="min-width button-box">
-                  <button class="btn btn-outline-primary mx-05" (click)='goToProductConfig(product.productId)'>
+                  <button class="btn btn-outline-primary mx-05" (click)='goToProductConfig(product.productId)' [attr.aria-label]="'ویرایش ' + product.productName">
                     ویرایش
                   </button>
-                  <button class="btn btn-outline-danger mx-05" (click)='deleteProduct(product.productId)'>
+                  <button class="btn btn-outline-danger mx-05" (click)='deleteProduct(product.productId)' [attr.aria-label]="'حذف ' + product.productName">
                     حذف
                   </button>
                 </td>
               </tr>
             </ng-template>
-            <ng-template #empty>
+            <ng-template #emptymessage>
               <tr>
                 <td [attr.colspan]="8" class="text-center p-5">
                   <div class="p-table-empty">
