@@ -29,9 +29,9 @@ describe('ProductListComponent', () => {
     const olderResponse = new Subject<any>();
     const newerResponse = new Subject<any>();
     const service = TestBed.inject(MainService);
-    vi.spyOn(service, 'getProducts').mockReturnValueOnce(
-      olderResponse.asObservable());
-    vi.spyOn(service, 'getProducts').mockReturnValueOnce(newerResponse.asObservable());
+    vi.spyOn(service, 'getProducts')
+      .mockReturnValueOnce(olderResponse.asObservable())
+      .mockReturnValueOnce(newerResponse.asObservable());
 
     const olderRequest = component.loadProducts({ first: 0, rows: 10 });
     const newerRequest = component.loadProducts({ first: 10, rows: 10 });
