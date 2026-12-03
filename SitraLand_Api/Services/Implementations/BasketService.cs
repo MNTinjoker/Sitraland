@@ -329,44 +329,11 @@ namespace SitraLand_Api.Services.Implementations
 
         public async Task<ResponseGlobal> DeleteBasket(int basketId)
         {
-            var result = new ResponseGlobal();
-
-            if (basketId < 1)
-            {
-                result.Message = "Invalid Body Request";
-                result.Code = (int)HttpStatusCode.BadRequest;
-                return result;
-            }
-
-            await using var transaction = await _dbContext.Database.BeginTransactionAsync();
-            var basket = await _dbContext.Baskets.Include(b => b.Items)
-                .FirstOrDefaultAsync(b => b.BasketId == basketId);
-            if (basket == null)
-            {
-                result.Message = "Submitted Data Is Invalid";
-                result.Code = (int)HttpStatusCode.NotFound;
-                return result;
-            }
-
-            if (basket.Status == 0)
-            {
-                // Claim stock release atomically against a concurrent cancellation.
-                var claimed = await _dbContext.Baskets
-                    .Where(b => b.BasketId == basketId && b.Status == 0)
-                    .ExecuteUpdateAsync(setters => setters.SetProperty(b => b.Status, 2));
-                if (claimed == 1)
-                {
-                    await RestoreStockAsync(basket);
-                }
-            }
-
-            _dbContext.Baskets.Remove(basket);
-            await _dbContext.SaveChangesAsync();
-            await transaction.CommitAsync();
-
-            result.Message = "Success";
-            result.Code = (int)HttpStatusCode.OK;
-            return result;
+            // Keep the order record as an audit/idempotency tombstone. Deleting it would
+            // allow a retry with the same RequestId to create a second order and reserve stock again.
+            // Pending orders are cancelled through the same atomic transition as the cancel endpoint;
+            // shipped or already-cancelled orders remain immutable.
+            return await CancelBasket(basketId);
         }
 
         public async Task<ResponseGlobal> SendOrderConfirm(string basketCode)
