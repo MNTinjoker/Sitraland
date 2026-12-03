@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductListComponent } from './product-list.component';
 import { ProductListModule } from './product-list.module';
@@ -28,7 +29,7 @@ describe('ProductListComponent', () => {
     const olderResponse = new Subject<any>();
     const newerResponse = new Subject<any>();
     const service = TestBed.inject(MainService);
-    spyOn(service, 'getProducts').and.returnValues(
+    vi.spyOn(service, 'getProducts').and.returnValues(
       olderResponse.asObservable(),
       newerResponse.asObservable()
     );
@@ -45,6 +46,6 @@ describe('ProductListComponent', () => {
     await olderRequest;
 
     expect(component.productList[0].productName).toBe('جدید');
-    expect(component.loading).toBeFalse();
+    expect(component.loading).toBe(false);
   });
 });
