@@ -17,7 +17,7 @@ public class SaveBasketDtoValidationTests
         Name = "Ali",
         LastName = "Rezaei",
         Address = "Tehran, Example Street 12",
-        NationalCode = 1234567890,
+        NationalCode = "0123456789",
         Count = new[] { 1 },
         ProductId = new[] { 10 },
         Mobile = "09120000000",
@@ -67,21 +67,26 @@ public class SaveBasketDtoValidationTests
         Assert.NotEmpty(Validate(model));
     }
 
-    [Fact]
-    public void NationalCodeWithFewerThanTenDigits_FailsValidation()
+    [Theory]
+    [InlineData("")]
+    [InlineData("123456789")]
+    [InlineData("12345678901")]
+    [InlineData("abcdefghij")]
+    [InlineData("۱۲۳۴۵۶۷۸۹۰")]
+    public void InvalidNationalCode_FailsValidation(string nationalCode)
     {
         var model = ValidModel();
-        model.NationalCode = 123456789;
+        model.NationalCode = nationalCode;
 
         Assert.NotEmpty(Validate(model));
     }
 
     [Fact]
-    public void NationalCodeOutsideTenDigitRange_FailsValidation()
+    public void NationalCodeStartingWithZero_PassesValidationWithoutLosingZero()
     {
         var model = ValidModel();
-        model.NationalCode = 10000000000;
 
-        Assert.NotEmpty(Validate(model));
+        Assert.Empty(Validate(model));
+        Assert.Equal("0123456789", model.NationalCode);
     }
 }

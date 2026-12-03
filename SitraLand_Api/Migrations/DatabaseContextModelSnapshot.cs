@@ -287,8 +287,10 @@ namespace SitraLand_Api.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<long>("NationalCode")
-                        .HasColumnType("bigint");
+                    b.Property<string>("NationalCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("Ostan")
                         .IsRequired()
