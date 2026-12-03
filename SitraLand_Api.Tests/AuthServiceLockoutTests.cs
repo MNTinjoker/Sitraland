@@ -89,7 +89,7 @@ public class AuthServiceLockoutTests
         services.AddSingleton(databaseContext);
         var provider = services.BuildServiceProvider();
         var userManager = provider.GetRequiredService<UserManager<ApiUser>>();
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection().Build();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(Array.Empty<KeyValuePair<string, string?>>()).Build();
         var authService = new AuthService(userManager, configuration);
 
         return (provider, userManager, authService);
