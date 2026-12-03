@@ -142,6 +142,7 @@ export class BasketComponent implements OnInit {
 
     const delta = event == 1 ? 1 : -1;
     product.count = current + delta;
+    product.stockInsufficient = product.count > limit;
     orders[orderIndex]['Number'] = (Number(orders[orderIndex]['Number']) || current) + delta;
     if (orders[orderIndex]['newCount'] != null) {
       orders[orderIndex]['newCount'] = (Number(orders[orderIndex]['newCount']) || 0) - delta;
