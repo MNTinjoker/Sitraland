@@ -16,7 +16,7 @@ namespace SitraLand_Api.Models.BasketModels
         [StringLength(1000, MinimumLength = 5)]
         public string Address { get; set; }
 
-        [Range(1, 9999999999)]
+        [Range(1000000000, 9999999999, ErrorMessage = "National code must contain exactly 10 digits") ]
         public long NationalCode { get; set; }
 
         [Required]
@@ -30,7 +30,7 @@ namespace SitraLand_Api.Models.BasketModels
         public int[] ProductId { get; set; }
 
         [Required]
-        [StringLength(20, MinimumLength = 10)]
+        [RegularExpression("^09[0-9]{9}$", ErrorMessage = "Mobile must be an 11-digit Iranian mobile number starting with 09")]
         public string Mobile { get; set; }
 
         public int Status { get; set; }
