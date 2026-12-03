@@ -25,12 +25,12 @@
           </div>
           <div class="mb-3 col-md-4">
             <label>دسترسی</label>
-            <select class="form-control" [(ngModel)]="model.Role">
+            <select class="form-control" [(ngModel)]="model.Role" aria-label="نقش کاربر">
               <option *ngFor="let role of roles" [value]="role.name">{{role.normalizedName}}</option>
             </select>
           </div>
           <div class="col-12 mb-3">
-            <button class="btn btn-danger" (click)="saveUser()" [disabled]="submit">
+            <button class="btn btn-danger" (click)="saveUser()" [disabled]="submit || !model.Role || (model.Role | lowercase) === (model.originalRole | lowercase)">
               {{submit ? 'در حال ذخیره...' : 'ذخیره نقش'}}
             </button>
             <button class="btn btn-outline-secondary me-2" (click)="clear()">لغو</button>
