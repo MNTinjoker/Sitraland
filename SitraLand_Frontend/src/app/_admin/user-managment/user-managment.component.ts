@@ -1,4 +1,5 @@
 import { Router } from '@angular/router';
+import { OnDestroy } from '@angular/core';
 import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MainService } from 'src/app/services/main.service';
 import { UtilService } from 'src/app/services/util.service';
@@ -10,7 +11,7 @@ import { UtilService } from 'src/app/services/util.service';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./user-managment.component.css']
 })
-export class UserManagmentComponent implements OnInit {
+export class UserManagmentComponent implements OnInit, OnDestroy {
   roles = [];
   users: any[] = [];
   selectedId = -1;
@@ -21,6 +22,8 @@ export class UserManagmentComponent implements OnInit {
   newPassword = '';
   confirmPassword = '';
   resettingPassword = false;
+  currentRole = '';
+  private usersRequestId = 0;
 
   constructor(
     private changeDetectorRef: ChangeDetectorRef,
@@ -38,23 +41,48 @@ export class UserManagmentComponent implements OnInit {
     }
   }
 
+  ngOnDestroy() {
+    this.usersRequestId++;
+  }
+
   async getUsers(role: string) {
+    const requestId = ++this.usersRequestId;
+    this.currentRole = role;
     this.showPreLoader = true;
+    this.changeDetectorRef.markForCheck();
     try {
       const response: any = await this.mainService.GetRoleBasedUsers(role).toPromise();
+      if (requestId !== this.usersRequestId) return;
       this.users = response?.data || [];
+      this.model = {};
+      this.editMode = false;
     } catch {
-      this.utilService.showNotify('دریافت فهرست کاربران ناموفق بود', 'error');
+      if (requestId === this.usersRequestId) {
+        this.utilService.showNotify('دریافت فهرست کاربران ناموفق بود', 'error');
+      }
     } finally {
-      this.showPreLoader = false;
-      this.changeDetectorRef.detectChanges();
+      if (requestId === this.usersRequestId) {
+        this.showPreLoader = false;
+        this.changeDetectorRef.markForCheck();
+      }
     }
   }
 
   async saveUser() {
     if (this.submit || !this.model.name || !this.model.Role) return;
+    if (String(this.model.Role).toLowerCase() === String(this.model.originalRole).toLowerCase()) {
+      this.utilService.showNotify('نقش انتخاب‌شده با نقش فعلی یکسان است', 'info');
+      return;
+    }
+
     this.submit = true;
     try {
+      const confirmation = await this.utilService.sweetAlert({
+        title: 'آیا از تغییر سطح دسترسی این کاربر مطمئن هستید؟',
+        message: 'این تغییر می‌تواند دسترسی کاربر به بخش‌های مدیریتی را تغییر دهد.'
+      });
+      if (!confirmation?.value) return;
+
       const response: any = await this.mainService.addRoleToUser({
         userName: this.model.name,
         role: this.model.Role
@@ -112,7 +140,8 @@ export class UserManagmentComponent implements OnInit {
     this.model.name = user.userName;
     this.model.fullName = user.fullName || user.userName;
     this.model.phoneNumber = user.phoneNumber;
-    this.model.Role = null;
+    this.model.originalRole = this.currentRole;
+    this.model.Role = this.roles.find((role: any) => String(role.name).toLowerCase() === String(this.currentRole).toLowerCase())?.name || null;
     this.newPassword = '';
     this.confirmPassword = '';
     this.editMode = true;
