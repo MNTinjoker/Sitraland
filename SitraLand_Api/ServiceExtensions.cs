@@ -29,15 +29,23 @@ namespace SitraLand_Api
             })
                 .AddJwtBearer(o =>
                 {
-                    o.TokenValidationParameters = new TokenValidationParameters
-                    {
-                        ValidateIssuer = false,
-                        ValidateAudience = false,
-                        ValidateLifetime = true,
-                        ValidateIssuerSigningKey = true,
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key))
-                    };
+                    o.TokenValidationParameters = CreateTokenValidationParameters(key);
+
                 });
+        }
+
+        internal static TokenValidationParameters CreateTokenValidationParameters(string key)
+        {
+            return new TokenValidationParameters
+            {
+                // Phase 1 keeps accepting existing tokens that do not contain issuer/audience.
+                // Strict validation is a separate phase after the legacy-token lifetime window.
+                ValidateIssuer = false,
+                ValidateAudience = false,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key))
+            };
         }
 
         public static void ConfigureSwagger(this IServiceCollection services)
