@@ -1,6 +1,7 @@
-﻿namespace SitraLand_Api.Models.BasketModels
+namespace SitraLand_Api.Models.BasketModels
 {
-    public class UpdateBasketDTO : SaveBasketDTO
+    public class UpdateBasketDTO
     {
+        public int Status { get; set; }
     }
 }
