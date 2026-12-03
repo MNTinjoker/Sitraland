@@ -106,7 +106,16 @@ namespace SitraLand_Api.Services.Implementations
                     return result;
                 }
 
-                totalPrice += (long)product.Price * quantity;
+                try
+                {
+                    totalPrice = checked(totalPrice + checked((long)product.Price * quantity));
+                }
+                catch (OverflowException)
+                {
+                    // Reject the order before reserving any inventory if its total cannot
+                    // be represented by the Basket.TotalPrice database column.
+                    return InvalidBasketResult("Basket total exceeds the supported amount");
+                }
                 titles.Add(product.ProductName);
                 remainingCounts[i] = product.Count - quantity;
             }
