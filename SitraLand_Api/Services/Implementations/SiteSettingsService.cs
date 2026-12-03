@@ -9,7 +9,7 @@ namespace SitraLand_Api.Services.Implementations
 {
     public class SiteSettingsService : ISiteSettingsService
     {
-        private static readonly string[] ValidImageTypes = { ".jpg", ".png", ".jpeg", ".webp", ".svg", ".ico" };
+        private static readonly string[] ValidImageTypes = { ".jpg", ".png", ".jpeg", ".webp", ".ico" };
         private readonly DatabaseContext _databaseContext;
         private readonly IImageService _imageService;
 
