@@ -98,6 +98,13 @@ export class CheckoutShopComponent implements OnInit {
         throw new Error('cart_contains_unavailable_items');
       }
 
+      const hasInsufficientStock = data.some((entry: any, index: number) =>
+        Number(entry[0].count) < Number(orders[index].Number));
+
+      if (hasInsufficientStock) {
+        throw new Error('cart_stock_changed');
+      }
+
       this.cartDetail = data.map((entry: any) => entry[0]);
 
       const orderedIds: any[] = [];
@@ -134,7 +141,9 @@ export class CheckoutShopComponent implements OnInit {
     } catch (error: any) {
       const message = error?.message === 'cart_contains_unavailable_items'
         ? 'برخی کالاهای سبد خرید دیگر در دسترس نیستند؛ لطفاً آن‌ها را در سبد خرید بررسی و حذف کنید.'
-        : 'خطا در دریافت اطلاعات سبد خرید';
+        : error?.message === 'cart_stock_changed'
+          ? 'موجودی بعضی کالاها تغییر کرده است؛ لطفاً تعداد آن‌ها را در سبد خرید اصلاح کنید.'
+          : 'خطا در دریافت اطلاعات سبد خرید';
       this.utilService.showNotify(message, 'error');
       this.router.navigate(['/basket']);
     }
