@@ -15,7 +15,14 @@ public class AccountFullNameTests
         using var database = new TestDatabase();
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddIdentityCore<ApiUser>()
+        services.AddIdentityCore<ApiUser>(options =>
+            {
+                options.Password.RequiredLength = 6;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = false;
+            })
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<DatabaseContext>();
         services.AddSingleton(database.Context);
@@ -51,7 +58,14 @@ public class AccountFullNameTests
         using var database = new TestDatabase();
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddIdentityCore<ApiUser>()
+        services.AddIdentityCore<ApiUser>(options =>
+            {
+                options.Password.RequiredLength = 6;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = false;
+            })
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<DatabaseContext>();
         services.AddSingleton(database.Context);
