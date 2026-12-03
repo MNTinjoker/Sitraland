@@ -54,6 +54,28 @@ public class SaveBasketDtoValidationTests
         Assert.NotEmpty(Validate(model));
     }
 
+    [Theory]
+    [InlineData("0912000000")]
+    [InlineData("091200000000")]
+    [InlineData("08120000000")]
+    [InlineData("09abcdefgh")]
+    public void InvalidMobileNumber_FailsValidation(string mobile)
+    {
+        var model = ValidModel();
+        model.Mobile = mobile;
+
+        Assert.NotEmpty(Validate(model));
+    }
+
+    [Fact]
+    public void NationalCodeWithFewerThanTenDigits_FailsValidation()
+    {
+        var model = ValidModel();
+        model.NationalCode = 123456789;
+
+        Assert.NotEmpty(Validate(model));
+    }
+
     [Fact]
     public void NationalCodeOutsideTenDigitRange_FailsValidation()
     {
