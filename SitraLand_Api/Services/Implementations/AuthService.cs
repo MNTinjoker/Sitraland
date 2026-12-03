@@ -94,6 +94,15 @@ namespace SitraLand_Api.Services.Implementations
             if (_user == null)
                 return null;
 
+            // Older accounts may have been created before lockout was enabled.
+            // Opt them into the current policy on their next authentication attempt.
+            if (!await _userManager.GetLockoutEnabledAsync(_user))
+            {
+                var enableLockoutResult = await _userManager.SetLockoutEnabledAsync(_user, true);
+                if (!enableLockoutResult.Succeeded)
+                    return null;
+            }
+
             // Enforce account-level lockout in addition to the IP-based endpoint rate limit.
             if (await _userManager.IsLockedOutAsync(_user))
                 return null;
