@@ -18,6 +18,7 @@ public class SaveBasketDtoValidationTests
         LastName = "Rezaei",
         Address = "Tehran, Example Street 12",
         NationalCode = "0123456789",
+        RequestId = Guid.NewGuid(),
         Count = new[] { 1 },
         ProductId = new[] { 10 },
         Mobile = "09120000000",
@@ -28,6 +29,15 @@ public class SaveBasketDtoValidationTests
         BasketDate = "1405/09/12",
         TotalPrice = 1000
     };
+
+    [Fact]
+    public void MissingRequestId_FailsValidation()
+    {
+        var model = ValidModel();
+        model.RequestId = null;
+
+        Assert.NotEmpty(Validate(model));
+    }
 
     [Fact]
     public void ValidCustomerAndItemData_PassesValidation()

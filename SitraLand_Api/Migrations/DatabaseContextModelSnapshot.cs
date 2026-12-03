@@ -292,6 +292,9 @@ namespace SitraLand_Api.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Ostan")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -314,6 +317,11 @@ namespace SitraLand_Api.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("BasketId");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Baskets_RequestId")
+                        .HasFilter("[RequestId] IS NOT NULL");
 
                     b.ToTable("Baskets");
                 });
