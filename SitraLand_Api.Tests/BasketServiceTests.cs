@@ -7,14 +7,14 @@ namespace SitraLand_Api.Tests;
 
 public class BasketServiceTests
 {
-    private static SaveBasketDTO CreateModel(int[] productIds, int[] counts)
+    private static SaveBasketDTO CreateModel(int[] productIds, int[] counts, string nationalCode = "0123456789")
     {
         return new SaveBasketDTO
         {
             Name = "Ali",
             LastName = "Rezaei",
             Address = "Tehran",
-            NationalCode = 1234567890,
+            NationalCode = nationalCode,
             Count = counts,
             ProductId = productIds,
             Mobile = "09120000000",
@@ -52,7 +52,7 @@ public class BasketServiceTests
 
         var service = new BasketService(database.Context);
 
-        var result = await service.SaveBasket(CreateModel(new[] { 1, 2 }, new[] { 3, 2 }));
+        var result = await service.SaveBasket(CreateModel(new[] { 1, 2 }, new[] { 3, 2 }, "0123456789"));
 
         Assert.Equal(200, result.Code);
         Assert.Equal(8000L, result.Data);
@@ -60,6 +60,7 @@ public class BasketServiceTests
 
         var basket = await database.Context.Baskets.SingleAsync();
         Assert.Equal(8000L, basket.TotalPrice);
+        Assert.Equal("0123456789", basket.NationalCode);
         Assert.Equal("Product A,Product B", basket.Titles);
         Assert.Equal(new[] { 7, 3 }, basket.LastCount);
         Assert.Equal(new[] { 3, 2 }, basket.Count);
@@ -181,7 +182,7 @@ public class BasketServiceTests
                 Name = "Name",
                 LastName = "Last",
                 Address = "Address",
-                NationalCode = 1,
+                NationalCode = "0000000001",
                 Count = new[] { 1 },
                 ProductId = new[] { 1 },
                 Mobile = "09120000000",

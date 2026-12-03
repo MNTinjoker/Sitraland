@@ -6,7 +6,7 @@ namespace SitraLand_Api.Data
 {
     public class DatabaseContext : IdentityDbContext<ApiUser>
     {
-        public DatabaseContext(DbContextOptions<DatabaseContext> options) : base(options) 
+        public DatabaseContext(DbContextOptions<DatabaseContext> options) : base(options)
         { }
 
         public DbSet<Product> Products { get; set; }
@@ -25,6 +25,13 @@ namespace SitraLand_Api.Data
             builder.Entity<ApiUser>(entity =>
             {
                 entity.Property(user => user.FullName).HasMaxLength(100);
+            });
+
+            builder.Entity<Basket>(entity =>
+            {
+                // National codes are identifiers, not numbers. Keep the column wide enough
+                // to preserve legacy numeric values while accepting leading-zero 10-digit codes.
+                entity.Property(basket => basket.NationalCode).HasMaxLength(20);
             });
 
             builder.Entity<BasketItem>(entity =>

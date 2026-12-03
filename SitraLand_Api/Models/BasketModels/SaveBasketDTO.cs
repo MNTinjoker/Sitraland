@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace SitraLand_Api.Models.BasketModels
 {
@@ -16,8 +16,9 @@ namespace SitraLand_Api.Models.BasketModels
         [StringLength(1000, MinimumLength = 5)]
         public string Address { get; set; }
 
-        [Range(1000000000, 9999999999, ErrorMessage = "National code must contain exactly 10 digits") ]
-        public long NationalCode { get; set; }
+        [Required]
+        [RegularExpression("^[0-9]{10}$", ErrorMessage = "National code must contain exactly 10 digits")]
+        public string NationalCode { get; set; }
 
         [Required]
         [MinLength(1)]

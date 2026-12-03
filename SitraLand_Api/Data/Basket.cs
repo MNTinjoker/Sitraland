@@ -1,4 +1,4 @@
-﻿namespace SitraLand_Api.Data
+namespace SitraLand_Api.Data
 {
     public class Basket
     {
@@ -6,7 +6,7 @@
         public string Name { get; set; }
         public string LastName { get; set; }
         public string Address { get; set; }
-        public long NationalCode { get; set; }
+        public string NationalCode { get; set; }
         public int[] Count { get; set; }
         public int[] ProductId { get; set; }
         public string Mobile { get; set; }
