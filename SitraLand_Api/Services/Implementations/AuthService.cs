@@ -91,9 +91,21 @@ namespace SitraLand_Api.Services.Implementations
                 }
             }
 
-            return _user != null && await _userManager.CheckPasswordAsync(_user, model.Password)
-                ? _user
-                : null;
+            if (_user == null)
+                return null;
+
+            // Enforce account-level lockout in addition to the IP-based endpoint rate limit.
+            if (await _userManager.IsLockedOutAsync(_user))
+                return null;
+
+            if (await _userManager.CheckPasswordAsync(_user, model.Password))
+            {
+                await _userManager.ResetAccessFailedCountAsync(_user);
+                return _user;
+            }
+
+            await _userManager.AccessFailedAsync(_user);
+            return null;
         }
     }
 }
