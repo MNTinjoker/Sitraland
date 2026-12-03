@@ -40,10 +40,64 @@
   min-width: 22rem;
 }
 
-@media (max-width : 760px) {
+.user-list-tabs .btn {
+  min-width: 132px;
+  transition: filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.user-list-tabs .btn.active {
+  box-shadow: 0 0 0 3px rgba(35, 91, 150, 0.16);
+  filter: brightness(0.94);
+}
+
+.user-list-loading {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.user-filter-row th {
+  min-width: 150px;
+}
+
+.user-filter-row .form-control {
+  min-width: 130px;
+  font-size: 0.875rem;
+}
+
+.user-list-empty {
+  color: #64748b;
+  min-height: 140px;
+}
+
+.user-list-empty i {
+  display: block;
+  font-size: 1.5rem;
+  color: #94a3b8;
+}
+
+@media (max-width: 760px) {
   .appContainer {
     width: 100% !important;
     max-width: 100%;
     margin: 0 auto !important;
+  }
+
+  .user-list-tabs {
+    align-items: stretch !important;
+  }
+
+  .user-list-tabs .btn {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .user-list-tabs .me-auto {
+    width: 100%;
+    margin: 0 !important;
+    padding-top: 0.25rem;
   }
 }
