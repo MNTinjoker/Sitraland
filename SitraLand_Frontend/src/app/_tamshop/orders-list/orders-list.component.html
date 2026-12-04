@@ -57,7 +57,7 @@
               <td class="min-width button-box">
                 <button *ngIf="order.status == 0" class="btn btn-outline-primary mx-05"
                   (click)='sendOrderConfirm(order.basketCode, order.basketId)' [disabled]="isSending(order.basketId)">
-                  {{ isSending(order.basketCode) ? 'در حال ثبت...' : 'ارسال شده' }}
+                  {{ isSending(order.basketId) ? 'در حال ثبت...' : 'ارسال شده' }}
                 </button>
                 <button *ngIf="order.status == 0" class="btn btn-outline-warning mx-1" (click)="cancelOrder(order.basketId)" [disabled]="isSending(order.basketId)">لغو سفارش</button>
                 <button class="btn btn-outline-danger mx-2" (click)='gotoOrderDetail(order.basketCode)'>
