@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
 using SitraLand_Api;
 using SitraLand_Api.Data;
@@ -111,13 +112,14 @@ public class JwtSessionRevocationTests
     {
         var services = new ServiceCollection();
         services.AddLogging();
+        services.AddDataProtection();
         services.AddIdentityCore<ApiUser>(options =>
             {
-                // Match the production Identity password policy.
                 options.Password.RequireNonAlphanumeric = false;
             })
             .AddRoles<IdentityRole>()
-            .AddEntityFrameworkStores<DatabaseContext>();
+            .AddEntityFrameworkStores<DatabaseContext>()
+            .AddDefaultTokenProviders();
         services.AddSingleton(databaseContext);
 
         var provider = services.BuildServiceProvider();
