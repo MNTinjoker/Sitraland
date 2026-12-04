@@ -26,7 +26,7 @@ public class SaveBasketDtoValidationTests
         Ostan = "Tehran",
         Status = 0,
         Titles = "Product",
-        LastCount = new[] { 5 },
+        LastCount = new int?[] { 5 },
         BasketDate = "1405/09/12",
         TotalPrice = 1000
     };
