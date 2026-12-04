@@ -174,6 +174,25 @@ public class ProductsServiceTests
     }
 
     [Fact]
+    public async Task SaveProduct_AllowsCreatingProductWithoutPrice()
+    {
+        using var database = new TestDatabase();
+        var result = await CreateService(database).SaveProduct(new SaveProductsDTO
+        {
+            EditOrNewId = -1,
+            ProductName = "Price on request",
+            ProductDescription = "Product with quote-based pricing",
+            Price = null,
+            Count = 3,
+            IsActive = true
+        });
+
+        var product = await database.Context.Products.AsNoTracking().SingleAsync();
+        Assert.Equal(200, result.Code);
+        Assert.Null(product.Price);
+    }
+
+    [Fact]
     public async Task SaveCategory_CreatesAndUpdatesRows()
     {
         using var database = new TestDatabase();
