@@ -92,6 +92,23 @@ public class ProductsServiceTests
     }
 
     [Fact]
+    public async Task DeleteProduct_DeactivatesInsteadOfRemovingHistoricalProductData()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.Add(CreateProduct(12, "Historical product", 2500, 7));
+        await database.Context.SaveChangesAsync();
+
+        var service = CreateService(database);
+
+        var result = await service.DeleteProduct(12);
+
+        var retainedProduct = await database.Context.Products.SingleAsync(p => p.ProductId == 12);
+        Assert.Equal(200, result.Code);
+        Assert.False(retainedProduct.IsActive);
+        Assert.Equal(7, retainedProduct.Count);
+    }
+
+    [Fact]
     public async Task GetProduct_ReturnsListShapedDataForTheFrontendContract()
     {
         using var database = new TestDatabase();
