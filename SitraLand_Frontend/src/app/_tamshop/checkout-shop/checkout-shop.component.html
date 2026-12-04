@@ -34,12 +34,12 @@
       <div class="checkout-form-grid">
         <div class="checkout-field">
           <label for="name">نام <b>*</b></label>
-          <input type="text" class="form-control" id="name" name="name" [(ngModel)]="userInfo.name" placeholder="نام شما" required [attr.aria-invalid]="!!validationErrors.name" aria-describedby="nameError" autocomplete="given-name" PersianAlpha="true" />
+          <input type="text" class="form-control" id="name" name="name" maxlength="100" [(ngModel)]="userInfo.name" placeholder="نام شما" required [attr.aria-invalid]="!!validationErrors.name" aria-describedby="nameError" autocomplete="given-name" PersianAlpha="true" />
           <small *ngIf="validationErrors.name" id="nameError" class="checkout-error">{{validationErrors.name}}</small>
         </div>
         <div class="checkout-field">
           <label for="lastName">نام خانوادگی <b>*</b></label>
-          <input type="text" class="form-control" id="lastName" name="lastName" [(ngModel)]="userInfo.lastName" placeholder="نام خانوادگی شما" required [attr.aria-invalid]="!!validationErrors.lastName" aria-describedby="lastNameError" autocomplete="family-name" PersianAlpha="true" />
+          <input type="text" class="form-control" id="lastName" name="lastName" maxlength="100" [(ngModel)]="userInfo.lastName" placeholder="نام خانوادگی شما" required [attr.aria-invalid]="!!validationErrors.lastName" aria-describedby="lastNameError" autocomplete="family-name" PersianAlpha="true" />
           <small *ngIf="validationErrors.lastName" id="lastNameError" class="checkout-error">{{validationErrors.lastName}}</small>
         </div>
         <div class="checkout-field">
@@ -54,17 +54,17 @@
         </div>
         <div class="checkout-field">
           <label for="State">استان <b>*</b></label>
-          <input type="text" class="form-control" id="State" name="State" [(ngModel)]="userInfo.State" placeholder="استان محل تحویل" required [attr.aria-invalid]="!!validationErrors.State" aria-describedby="stateError" autocomplete="address-level1" PersianAlpha="true" />
+          <input type="text" class="form-control" id="State" name="State" maxlength="100" [(ngModel)]="userInfo.State" placeholder="استان محل تحویل" required [attr.aria-invalid]="!!validationErrors.State" aria-describedby="stateError" autocomplete="address-level1" PersianAlpha="true" />
           <small *ngIf="validationErrors.State" id="stateError" class="checkout-error">{{validationErrors.State}}</small>
         </div>
         <div class="checkout-field checkout-field-wide">
           <label for="address">نشانی کامل محل تحویل <b>*</b></label>
-          <textarea class="form-control checkout-address" id="address" name="address" [(ngModel)]="userInfo.address" placeholder="شهر، خیابان، کوچه، پلاک و واحد را وارد کنید" required [attr.aria-invalid]="!!validationErrors.address" aria-describedby="addressError" autocomplete="street-address" PersianAlpha="true"></textarea>
+          <textarea class="form-control checkout-address" id="address" name="address" maxlength="1000" [(ngModel)]="userInfo.address" placeholder="شهر، خیابان، کوچه، پلاک و واحد را وارد کنید" required [attr.aria-invalid]="!!validationErrors.address" aria-describedby="addressError" autocomplete="street-address" PersianAlpha="true"></textarea>
           <small *ngIf="validationErrors.address" id="addressError" class="checkout-error">{{validationErrors.address}}</small>
         </div>
         <div class="checkout-field checkout-field-wide">
           <label for="orderDescription">توضیحات سفارش <span class="checkout-optional">اختیاری</span></label>
-          <textarea id="orderDescription" name="orderDescription" class="form-control checkout-address checkout-description" [(ngModel)]="userInfo.orderDescription" placeholder="اگر نکته‌ای درباره قطعه، خودرو یا زمان تحویل دارید بنویسید"></textarea>
+          <textarea id="orderDescription" name="orderDescription" maxlength="2000" class="form-control checkout-address checkout-description" [(ngModel)]="userInfo.orderDescription" placeholder="اگر نکته‌ای درباره قطعه، خودرو یا زمان تحویل دارید بنویسید"></textarea>
         </div>
       </div>
       <div class="checkout-hint"><i class="fa fa-info-circle"></i><span>موارد ستاره‌دار برای ثبت سفارش ضروری هستند. وارد کردن کد ملی الزامی نیست.</span></div>
