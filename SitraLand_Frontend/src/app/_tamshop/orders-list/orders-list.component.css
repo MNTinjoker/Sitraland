@@ -324,3 +324,22 @@
     width: calc(100% + 1rem);
   }
 }
+
+
+/* Order administration workspace refinements. */
+:host { display:block; }
+.appUserContainer.main { background:transparent; }
+.appUserContainer.main>.row { margin-inline:0; }
+.appUserContainer.main>.row>div:first-child h6 { font-size:1.2rem; }
+.filter-button-group { padding:.8rem; border:1px solid #e2e9ec; border-radius:14px; background:#fff; }
+.filter-button-group .btn { min-height:42px; border-radius:10px; font-weight:700; }
+.filter-button-group .btn.active { color:#fff; background:#315c59; border-color:#315c59; box-shadow:0 4px 12px rgba(49,92,89,.15); }
+.orders-table-wrap { border:1px solid #e2e9ec; background:#fff; box-shadow:0 5px 18px rgba(23,43,53,.035); }
+:host ::ng-deep .orders-table-wrap .p-datatable-thead>tr>th { vertical-align:middle; }
+.orders-table-wrap .button-box .btn { min-height:36px; margin:.15rem; white-space:nowrap; }
+@media(max-width:767px) {
+  .appUserContainer.main>.row { padding-inline:0; }
+  .filter-button-group { gap:.45rem; padding:.6rem; }
+  .filter-button-group .btn { flex:1 1 calc(50% - .45rem); padding-inline:.45rem; font-size:.78rem; }
+  .orders-table-wrap { margin-inline:0; width:100%; }
+}

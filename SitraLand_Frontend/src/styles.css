@@ -867,3 +867,181 @@ img.image-fallback {
 .preview-only-inline {
   display: none !important;
 }
+
+
+/* Sitraland Admin Design System - unified workspace visual pass. */
+body:has(.admin-toolbar) {
+  --admin-ink:#172b35; --admin-muted:#687b84; --admin-line:#e2e9ec; --admin-panel:#fff;
+  --admin-canvas:#f3f6f7; background:var(--admin-canvas)!important;
+}
+body:has(.admin-toolbar) .appContainer,
+body:has(.admin-toolbar) .appUserContainer {
+  width:min(100% - 2.5rem,1440px)!important; max-width:1440px!important; margin:0 auto!important;
+  padding:2rem 0 3rem!important; min-height:calc(100vh - 118px); background:transparent!important;
+  color:var(--admin-ink);
+}
+body:has(.admin-toolbar) .admin-page-header {
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  padding:1.2rem 1.4rem!important; margin:0 0 1.35rem!important; text-align:right;
+  background:linear-gradient(120deg,#fff,#f8fbfb); border:1px solid var(--admin-line);
+  border-radius:18px; box-shadow:0 8px 26px rgba(23,43,53,.045);
+}
+body:has(.admin-toolbar) .admin-page-header h1,
+body:has(.admin-toolbar) .admin-page-header h2,
+body:has(.admin-toolbar) .admin-page-header h3,
+body:has(.admin-toolbar) .admin-page-header h4,
+body:has(.admin-toolbar) .admin-page-header h5,
+body:has(.admin-toolbar) .admin-page-header h6 {
+  margin:0; color:var(--admin-ink)!important; font-weight:800; letter-spacing:-.02em;
+}
+body:has(.admin-toolbar) .admin-page-header p { color:var(--admin-muted)!important; }
+body:has(.admin-toolbar) .admin-page-icon {
+  display:inline-flex!important; align-items:center; justify-content:center; flex:0 0 46px;
+  width:46px; height:46px; border-radius:14px; color:#fff;
+  background:linear-gradient(145deg,#547c78,#315c59); box-shadow:0 7px 16px rgba(49,92,89,.18);
+}
+body:has(.admin-toolbar) .appContainer .card,
+body:has(.admin-toolbar) .appUserContainer .card,
+body:has(.admin-toolbar) .sitra-card {
+  overflow:hidden; border:1px solid var(--admin-line)!important; border-radius:16px!important;
+  background:var(--admin-panel)!important; box-shadow:0 6px 22px rgba(23,43,53,.045)!important;
+}
+body:has(.admin-toolbar) .appContainer .card-header,
+body:has(.admin-toolbar) .appUserContainer .card-header {
+  padding:1rem 1.2rem; color:var(--admin-ink); background:#f8fafb!important; border-bottom:1px solid var(--admin-line);
+}
+body:has(.admin-toolbar) .products-table-wrap,
+body:has(.admin-toolbar) .orders-table-wrap,
+body:has(.admin-toolbar) .appContainer .p-datatable,
+body:has(.admin-toolbar) .appUserContainer .p-datatable {
+  overflow-x:auto; overflow-y:hidden; border:1px solid var(--admin-line); border-radius:15px; background:#fff;
+  box-shadow:0 6px 22px rgba(23,43,53,.04);
+}
+body:has(.admin-toolbar) .p-datatable .p-datatable-thead>tr>th {
+  padding:.9rem .8rem; background:#edf3f3!important; color:#36534f!important;
+  border-color:#e0e9e8!important; font-weight:800; white-space:nowrap;
+}
+body:has(.admin-toolbar) .p-datatable .p-datatable-tbody>tr>td {
+  padding:.75rem .8rem; color:#334650!important; border-color:#edf1f3!important;
+}
+body:has(.admin-toolbar) .p-datatable .p-datatable-tbody>tr:nth-child(even) { background:#fbfcfc!important; }
+body:has(.admin-toolbar) .p-datatable .p-datatable-tbody>tr:hover { background:#f1f7f6!important; }
+body:has(.admin-toolbar) .form-control,
+body:has(.admin-toolbar) .form-select,
+body:has(.admin-toolbar) select,
+body:has(.admin-toolbar) input[type=text],
+body:has(.admin-toolbar) input[type=password],
+body:has(.admin-toolbar) input[type=search],
+body:has(.admin-toolbar) textarea {
+  border-color:#dce5e8; border-radius:10px; background:#fff; color:var(--admin-ink); box-shadow:none;
+}
+body:has(.admin-toolbar) .form-control:focus,
+body:has(.admin-toolbar) .form-select:focus,
+body:has(.admin-toolbar) textarea:focus { border-color:#6a918c; box-shadow:0 0 0 3px rgba(76,105,102,.12); }
+body:has(.admin-toolbar) .btn { border-radius:10px; font-weight:700; }
+body:has(.admin-toolbar) .filter-button-group,
+body:has(.admin-toolbar) .user-list-tabs {
+  padding:.85rem; border:1px solid var(--admin-line); border-radius:14px; background:#fff;
+}
+body:has(.admin-toolbar) .filter-button-group .btn.active,
+body:has(.admin-toolbar) .user-list-tabs .btn.active { box-shadow:0 0 0 3px rgba(76,105,102,.13); }
+body:has(.admin-toolbar) .appContainer .border.rounded,
+body:has(.admin-toolbar) .appContainer .border.rounded-3 {
+  border-color:var(--admin-line)!important; border-radius:14px!important; background:#fff;
+}
+body:has(.admin-toolbar) .appContainer hr,
+body:has(.admin-toolbar) .appUserContainer hr { border-color:var(--admin-line); opacity:1; }
+body:has(.admin-toolbar) .appUserContainer.main>.row>.col-12:first-child h6 {
+  display:flex; align-items:center; min-height:74px; margin:0 0 1.2rem; padding:1rem 1.3rem;
+  border:1px solid var(--admin-line); border-radius:16px; background:#fff; color:var(--admin-ink);
+  font-size:1.2rem; font-weight:800;
+}
+body:has(.admin-toolbar) .product-status-badge,
+body:has(.admin-toolbar) .order-status-badge { padding:.38rem .75rem; font-weight:800; }
+body:has(.admin-toolbar) .p-paginator { padding:.8rem; border-top:1px solid var(--admin-line); background:#fbfcfc; }
+@media(max-width:767px) {
+  body:has(.admin-toolbar) .appContainer, body:has(.admin-toolbar) .appUserContainer {
+    width:calc(100% - 1rem)!important; padding:1rem 0 5.5rem!important;
+  }
+  body:has(.admin-toolbar) .admin-page-header {
+    align-items:stretch; flex-direction:column; padding:1rem!important; border-radius:14px;
+  }
+  body:has(.admin-toolbar) .admin-page-header>button { width:100%; }
+  body:has(.admin-toolbar) .appContainer .container-fluid,
+  body:has(.admin-toolbar) .appUserContainer .container-fluid { padding-right:.25rem!important; padding-left:.25rem!important; }
+  body:has(.admin-toolbar) .products-table-wrap,
+  body:has(.admin-toolbar) .orders-table-wrap { margin-inline:0; width:100%; border-radius:12px; }
+  body:has(.admin-toolbar) .user-list-tabs { padding:.65rem; }
+}
+
+
+/* Workspace layout: reserve space for the desktop admin rail without
+   constraining tablet and mobile content. */
+@media (min-width: 1025px) {
+  body:has(.admin-toolbar) .appContainer,
+  body:has(.admin-toolbar) .appUserContainer,
+  body:has(.admin-toolbar) .admin-dashboard {
+    width: min(calc(100% - 270px), 1440px) !important;
+    max-width: 1440px !important;
+    margin: 0 250px 0 auto !important;
+  }
+}
+@media (max-width: 1024px) {
+  body:has(.admin-toolbar) .appContainer,
+  body:has(.admin-toolbar) .appUserContainer,
+  body:has(.admin-toolbar) .admin-dashboard {
+    width: calc(100% - 2rem) !important;
+    max-width: 1440px !important;
+    margin: 0 auto !important;
+  }
+}
+@media (max-width: 767px) {
+  body:has(.admin-toolbar) .appContainer,
+  body:has(.admin-toolbar) .appUserContainer,
+  body:has(.admin-toolbar) .admin-dashboard {
+    width: calc(100% - 1rem) !important;
+    padding-top: 1rem !important;
+    padding-bottom: 5.5rem !important;
+  }
+}
+
+
+/* Confirmation and modal surfaces share the same visual language as the admin workspace. */
+body:has(.admin-toolbar) .swal2-popup {
+  border:1px solid #e2e9ec;
+  border-radius:18px;
+  padding:1.5rem;
+  box-shadow:0 20px 60px rgba(23,43,53,.18);
+  font-family:inherit;
+}
+body:has(.admin-toolbar) .swal2-title { color:#172b35; font-size:1.2rem; font-weight:900; }
+body:has(.admin-toolbar) .swal2-html-container { color:#687b84; font-size:.9rem; line-height:1.8; }
+body:has(.admin-toolbar) .swal2-actions { gap:.6rem; }
+body:has(.admin-toolbar) .swal2-styled { min-height:40px; border-radius:10px; font-family:inherit; font-weight:800; }
+body:has(.admin-toolbar) .p-dialog { border:1px solid #e2e9ec; border-radius:16px; box-shadow:0 20px 60px rgba(23,43,53,.16); }
+body:has(.admin-toolbar) .p-dialog .p-dialog-header { background:#f7faf9; color:#203640; border-bottom:1px solid #e2e9ec; font-weight:900; }
+@media(max-width:767px) {
+  body:has(.admin-toolbar) .swal2-popup { width:calc(100% - 1.25rem); padding:1rem; border-radius:15px; }
+  body:has(.admin-toolbar) .swal2-actions { flex-wrap:wrap; }
+  body:has(.admin-toolbar) .swal2-styled { flex:1 1 40%; margin:.2rem; }
+}
+
+
+/* The desktop rail is fixed and therefore needs an explicit content offset
+   below the fixed storefront header. */
+@media (min-width: 1025px) {
+  body:has(.admin-toolbar) .appContainer,
+  body:has(.admin-toolbar) .appUserContainer,
+  body:has(.admin-toolbar) .admin-dashboard {
+    padding-top: calc(var(--sitra-nav-height, 60px) + 1.5rem) !important;
+  }
+}
+
+
+/* Admin navigation replaces the storefront-only bottom tabs on small screens. */
+@media (max-width: 767px) {
+  body:has(.admin-toolbar) .bottom-tabs { display:none !important; }
+  body:has(.admin-toolbar) .appContainer,
+  body:has(.admin-toolbar) .appUserContainer,
+  body:has(.admin-toolbar) .admin-dashboard { padding-bottom:1.5rem !important; }
+}

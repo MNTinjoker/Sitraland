@@ -24,7 +24,9 @@ export interface imenu {
 }
 
 export const AdminMenu: imenu[] = [
+  { text: 'داشبورد', link: '/admin/dashboard', icon: 'fa-dashboard' },
   { text: 'محصولات', link: '/admin/product-list', icon: 'fa-cubes' },
+  { text: 'دسته‌بندی‌ها', link: '/admin/site-settings#categories', icon: 'fa-th-large' },
   { text: 'سفارشات', link: '/admin/orders-report', icon: 'fa-shopping-cart' },
   { text: 'مدیریت کاربران', link: '/admin/user-managment', icon: 'fa-users' },
   { text: 'تنظیمات سایت', link: '/admin/site-settings', icon: 'fa-cog' },
@@ -219,7 +221,7 @@ export class NavbarComponent implements OnInit, OnDestroy, AfterViewInit {
     this.handleClick();
     const url = location.pathname.split('?')[0];
     if (!url.startsWith('/admin')) {
-      this.router.navigate(['/admin/product-list']);
+      this.router.navigate(['/admin/dashboard']);
     }
   }
 
@@ -279,14 +281,19 @@ export class NavbarComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   isAdminMenuActive(menu: imenu): boolean {
-    const currentUrl = this.router.url.split('?')[0];
+    const currentUrl = this.router.url.split('?')[0].split('#')[0];
+    const currentFragment = this.router.parseUrl(this.router.url).fragment;
 
-    // Product creation and editing belong to the products section as well.
     if (menu.link === '/admin/product-list') {
       return currentUrl === '/admin/product-list' || currentUrl.startsWith('/admin/product-config');
     }
-
-    return currentUrl === menu.link;
+    if (menu.link === '/admin/site-settings#categories') {
+      return currentUrl === '/admin/site-settings' && currentFragment === 'categories';
+    }
+    if (menu.link === '/admin/site-settings') {
+      return currentUrl === '/admin/site-settings' && !currentFragment;
+    }
+    return currentUrl === menu.link.split('#')[0] && (!menu.link.includes('#') || currentFragment === menu.link.split('#')[1]);
   }
 
   seeUserMenu() {

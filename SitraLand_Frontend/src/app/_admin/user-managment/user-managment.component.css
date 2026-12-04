@@ -101,3 +101,28 @@
     padding-top: 0.25rem;
   }
 }
+
+
+/* User administration workspace polish. */
+:host { display:block; }
+.appContainer.bg-white { background:transparent !important; }
+.appContainer>.text-end>.row { margin-inline:0; }
+.appContainer>.text-end>.row>.col-12>.admin-page-header { justify-content:flex-start !important; }
+.appContainer .container-fluid.mt-2>.row { border:1px solid #e2e9ec; border-radius:16px; box-shadow:0 5px 20px rgba(23,43,53,.035); }
+.appContainer .container-fluid.mt-2>.row.bg-white { background:#fff !important; }
+.appContainer label { display:block; margin-bottom:.4rem; color:#52666e; font-size:.82rem; font-weight:800; }
+.appContainer .form-control { min-height:42px; }
+.appContainer .user-list-tabs { margin-bottom:1rem; }
+.appContainer .user-list-tabs .btn { min-height:42px; border-radius:10px; }
+.appContainer .user-list-tabs .btn.active { filter:none; background:#315c59; border-color:#315c59; color:#fff; }
+.appContainer .user-filter-row th { padding:.55rem; background:#f8fafb; }
+.appContainer .user-filter-row .form-control { min-width:135px; min-height:38px; }
+.appContainer .ediButtonsCol { min-width:0; }
+@media(max-width:767px) {
+  .appContainer>.text-end>.row { padding:.5rem !important; }
+  .appContainer .container-fluid.mt-2>.row { padding:.75rem !important; }
+  .appContainer .user-list-tabs .btn { flex:1 1 calc(50% - .5rem); }
+  .appContainer .user-list-tabs .me-auto { width:100%; }
+  .appContainer .user-filter-row th { min-width:155px; }
+  .appContainer .container-fluid.mt-2 { padding-inline:.25rem; }
+}

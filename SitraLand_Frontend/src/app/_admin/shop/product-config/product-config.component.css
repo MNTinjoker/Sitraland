@@ -6,3 +6,31 @@
 .vertical-align-middle {
   vertical-align: middle !important
 }
+
+/* Product editor: consistent field rhythm, upload surface and responsive dialog. */
+:host { display:block; }
+.container-fluid.px-5 { padding-inline:1.25rem !important; }
+.sitra-label { display:block; margin-bottom:.45rem; color:#36534f; font-size:.86rem; font-weight:800; }
+.desciription { display:block; min-height:130px; padding:.8rem 1rem; border:1px solid #dce5e8; background:#fff; color:#172b35; line-height:1.8; }
+.desciription:focus { outline:0; border-color:#6a918c; box-shadow:0 0 0 3px rgba(76,105,102,.12); }
+.dashed_upload { min-height:190px; border:1.5px dashed #b9ceca; border-radius:15px; background:#f8fbfa; }
+.dashed_upload .drop { min-height:190px; display:flex; align-items:center; justify-content:center; text-align:center; }
+.dashed_upload .cont { color:#58736e; }
+.dashed_upload .cont>i { font-size:2rem; margin-bottom:.6rem; }
+.dashed_upload .browse { color:#315c59; font-weight:800; }
+:host ::ng-deep .ck-editor { width:100%; }
+:host ::ng-deep .ck-editor__editable { min-height:180px; }
+:host ::ng-deep .p-dialog { max-width:calc(100vw - 2rem); border-radius:16px; overflow:hidden; }
+:host ::ng-deep .p-dialog .p-dialog-header { padding:1rem 1.25rem; background:#f7faf9; border-bottom:1px solid #e2e9ec; }
+:host ::ng-deep .p-dialog .p-dialog-content { padding:1.1rem; }
+.gallery { width:100%; }
+.gallery th { color:#36534f; background:#edf3f3; white-space:nowrap; }
+.gallery td,.gallery th { padding:.65rem; vertical-align:middle; }
+.gallery img { max-height:90px; object-fit:contain; }
+@media(max-width:767px) {
+  .container-fluid.px-5 { padding-inline:.25rem !important; }
+  .desciription { min-height:110px; }
+  :host ::ng-deep .p-dialog { width:calc(100vw - 1rem) !important; max-width:calc(100vw - 1rem); }
+  :host ::ng-deep .p-dialog .p-dialog-content { padding:.75rem; }
+  .gallery { min-width:620px; }
+}
