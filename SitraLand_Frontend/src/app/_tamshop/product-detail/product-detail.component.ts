@@ -67,6 +67,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.productLoadRequestId++;
     this.routeSub?.unsubscribe();
   }
 
