@@ -60,13 +60,28 @@ namespace SitraLand_Api.Controllers
             }
         }
 
+        [HttpPost("deactivateProduct/{productId}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeactivateProduct(int productId)
+        {
+            var result = await _productsService.SetProductActive(productId, false);
+            return StatusCode(result.Code, result);
+        }
+
+        [HttpPost("activateProduct/{productId}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> ActivateProduct(int productId)
+        {
+            var result = await _productsService.SetProductActive(productId, true);
+            return StatusCode(result.Code, result);
+        }
+
         [HttpDelete("deleteProduct/{productId}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteProduct(int productId)
         {
             var result = await _productsService.DeleteProduct(productId);
-
-            return Ok(result);
+            return StatusCode(result.Code, result);
         }
 
         [HttpGet("getCategories")]
