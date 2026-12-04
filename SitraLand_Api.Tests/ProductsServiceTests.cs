@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SitraLand_Api.Data;
 using SitraLand_Api.Models.CategoryModels;
+using SitraLand_Api.Models.ProductsModels;
 using SitraLand_Api.Services.Implementations;
 
 namespace SitraLand_Api.Tests;
@@ -147,6 +148,29 @@ public class ProductsServiceTests
 
         Assert.Empty(((System.Collections.IEnumerable)publicResult.Data!).Cast<object>());
         Assert.Single(((System.Collections.IEnumerable)adminResult.Data!).Cast<object>());
+    }
+
+    [Fact]
+    public async Task SaveProduct_AcceptsIcoMainImageWhenImageServiceSupportsIt()
+    {
+        using var database = new TestDatabase();
+        var service = CreateService(database);
+
+        var result = await service.SaveProduct(new SaveProductsDTO
+        {
+            EditOrNewId = -1,
+            ProductName = "Icon product",
+            ProductDescription = "Product with ICO image",
+            Price = 1000,
+            Count = 2,
+            IsActive = true,
+            Image = "aGVsbG8=",
+            ImageName = "product.ico"
+        });
+
+        var product = await database.Context.Products.AsNoTracking().SingleAsync();
+        Assert.Equal(200, result.Code);
+        Assert.Equal("Products/fake.ico", product.ImageFolderPath);
     }
 
     [Fact]
