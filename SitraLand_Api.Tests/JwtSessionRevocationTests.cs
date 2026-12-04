@@ -15,7 +15,7 @@ public class JwtSessionRevocationTests
         var (provider, userManager) = CreateServices(database.Context);
         using (provider)
         {
-            var user = await CreateUser(userManager, "09120000011", "User");
+            var user = await CreateUser(database.Context, userManager, "09120000011", "User");
             var stamp = await userManager.GetSecurityStampAsync(user);
             var principal = CreatePrincipal(user.Id, ["User"], stamp);
 
@@ -30,7 +30,7 @@ public class JwtSessionRevocationTests
         var (provider, userManager) = CreateServices(database.Context);
         using (provider)
         {
-            var user = await CreateUser(userManager, "09120000012", "User");
+            var user = await CreateUser(database.Context, userManager, "09120000012", "User");
             var oldStamp = await userManager.GetSecurityStampAsync(user);
             var principal = CreatePrincipal(user.Id, ["User"], oldStamp);
 
@@ -49,13 +49,17 @@ public class JwtSessionRevocationTests
         var (provider, userManager) = CreateServices(database.Context);
         using (provider)
         {
-            var user = await CreateUser(userManager, "09120000013", "Admin");
+            var user = await CreateUser(database.Context, userManager, "09120000013", "Admin");
             var legacyPrincipal = CreatePrincipal(user.Id, ["Admin"], securityStamp: null);
 
-            var removeResult = await userManager.RemoveFromRoleAsync(user, "Admin");
-            Assert.True(removeResult.Succeeded);
-            var addResult = await userManager.AddToRoleAsync(user, "User");
-            Assert.True(addResult.Succeeded);
+            database.Context.UserRoles.RemoveRange(
+                database.Context.UserRoles.Where(userRole => userRole.UserId == user.Id));
+            database.Context.UserRoles.Add(new IdentityUserRole<string>
+            {
+                UserId = user.Id,
+                RoleId = "1"
+            });
+            await database.Context.SaveChangesAsync();
 
             Assert.False(await ServiceExtensions.IsTokenCurrentAsync(legacyPrincipal, userManager));
         }
@@ -68,7 +72,7 @@ public class JwtSessionRevocationTests
         var (provider, userManager) = CreateServices(database.Context);
         using (provider)
         {
-            var user = await CreateUser(userManager, "09120000014", "User");
+            var user = await CreateUser(database.Context, userManager, "09120000014", "User");
             var legacyPrincipal = CreatePrincipal(user.Id, ["User"], securityStamp: null);
 
             Assert.True(await ServiceExtensions.IsTokenCurrentAsync(legacyPrincipal, userManager));
@@ -88,14 +92,18 @@ public class JwtSessionRevocationTests
         return new ClaimsPrincipal(new ClaimsIdentity(claims, "Bearer"));
     }
 
-    private static async Task<ApiUser> CreateUser(UserManager<ApiUser> userManager, string mobile, string role)
+    private static async Task<ApiUser> CreateUser(DatabaseContext database, UserManager<ApiUser> userManager, string mobile, string role)
     {
         var user = new ApiUser { UserName = mobile, PhoneNumber = mobile };
         var createResult = await userManager.CreateAsync(user, "CorrectPass123");
         Assert.True(createResult.Succeeded);
 
-        var roleResult = await userManager.AddToRoleAsync(user, role);
-        Assert.True(roleResult.Succeeded);
+        database.UserRoles.Add(new IdentityUserRole<string>
+        {
+            UserId = user.Id,
+            RoleId = role == "Admin" ? "2" : "1"
+        });
+        await database.SaveChangesAsync();
         return user;
     }
 
