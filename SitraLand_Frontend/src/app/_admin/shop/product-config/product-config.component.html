@@ -1,214 +1,156 @@
-<div class="appContainer">
-  <div class="container-fluid px-5">
-    <div class="mb-3 text-center border-bottom">
-      <h4 class="text-dark text-center py-3">{{title}}</h4>
-    </div>
-    <div class="row text-end">
-      <div class="col-lg-4 col-md-4 col-12 mb-4">
-        <label class="sitra-label" for="title">نام محصول</label>
-        <input type="text" class="form-control" id="title" name="title" [(ngModel)]="product.title">
+<div class="product-editor appContainer" dir="rtl">
+  <div class="container-fluid">
+    <header class="editor-heading">
+      <div>
+        <span class="editor-eyebrow">مدیریت فروشگاه</span>
+        <h2>{{title}}</h2>
+        <p>اطلاعات محصول، مشخصات فنی و تصاویر را در یک صفحه مدیریت کنید.</p>
       </div>
-      <div class="col-md-4 col-12 mb-3 mb-5">
-        <label class="sitra-label" for="price">قیمت محصول</label>
-        <div class="sitra-price">
-          <input #price="ngModel" class="form-control" id="price" name="price" [ngModel]="priceDisplay"
-            (ngModelChange)="onPriceChange($event)" OnlyNumber="true" required min="1" placeholder="مثلاً 1250000"
-            [class.is-invalid]="price.invalid && price.touched" aria-describedby="priceHint">
-          <span class="sitra-price-unit">ریال</span>
+      <span class="editor-heading-icon"><i class="fa fa-cube"></i></span>
+    </header>
+
+    <section class="editor-section">
+      <div class="section-heading">
+        <div class="section-icon"><i class="fa fa-info-circle"></i></div>
+        <div><h3>اطلاعات اصلی محصول</h3><p>عنوان، قیمت، موجودی و دسته‌بندی محصول را وارد کنید.</p></div>
+      </div>
+      <div class="row g-3">
+        <div class="col-lg-6 col-md-6 col-12">
+          <label class="sitra-label" for="title">نام محصول <span class="required-mark">*</span></label>
+          <input type="text" class="form-control" id="title" name="title" [(ngModel)]="product.title" placeholder="نام کامل محصول را وارد کنید">
         </div>
-        <p class="sitra-hint" id="priceHint" *ngIf="product.price > 0">
-          معادل {{product.price | inputNumberSplit}} ریال
-        </p>
-        <p class="sitra-error" *ngIf="price.invalid && price.touched">قیمت محصول را وارد کنید</p>
-      </div>
-      <div class="col-lg-4 col-md-4 col-12 mb-4">
-        <label class="sitra-label" for="index">تعداد</label>
-        <input type="text" class="form-control" id="count" name="count" OnlyNumber [(ngModel)]="product.count">
-      </div>
-
-
-
-      <div class="col-lg-4 col-md-4 col-12  mb-4">
-        <label class="sitra-label" for="category">دسته بندی محصولات</label>
-        <ng-select2 name='category' width='100%' [(ngModel)]='product.categorySelected' [options]="OptionNgSelected"
-          [data]="categoryHomeList">
-        </ng-select2>
-      </div>
-
-      <!-- <div class="col-lg-4 col-md-4 col-12 mb-4" *ngIf="userType == 1 || userType == 28||categoryActive">
-        <label for="seller"> فروشنده</label>
-        <ng-select2 name='seller' width='100%' [(ngModel)]='product.sellerSelected' [data]="merchantList">
-        </ng-select2>
-      </div> -->
-
-      <!-- <div *ngIf="categoryActive" class="col-lg-4 col-md-4 col-12 mb-4">
-        <label for="categoryHomePage">دسته بندی صفحه اول</label>
-        <ng-select2 name='categoryHomePage' width='100%' [(ngModel)]='product.categorySelectedHomePage'
-          [data]="categoryHomeList" [options]="OptionNgSelected">
-        </ng-select2>
-      </div> -->
-      <div class="col-lg-4 col-md-4 col-12 mb-4">
-        <div class="form-check mt-4 pt-1 me-3">
-          <input type="checkbox" class="form-check-input" name="isActive" id="isActive"
-            [(ngModel)]="product.isActive">
-          <label for="isActive" class="form-check-label pt-1">فعال بودن محصول در فروشگاه</label>
+        <div class="col-lg-3 col-md-6 col-12">
+          <label class="sitra-label" for="price">قیمت محصول <span class="required-mark">*</span></label>
+          <div class="price-field">
+            <input #price="ngModel" class="form-control" id="price" name="price" [ngModel]="priceDisplay"
+              (ngModelChange)="onPriceChange($event)" OnlyNumber="true" required min="1" inputmode="numeric"
+              placeholder="مثلاً 1,250,000" [class.is-invalid]="price.invalid && price.touched" aria-describedby="priceHint">
+            <span>ریال</span>
+          </div>
+          <p class="field-hint" id="priceHint" *ngIf="product.price > 0">{{product.price | inputNumberSplit}} ریال</p>
+          <p class="field-error" *ngIf="price.invalid && price.touched">قیمت محصول را وارد کنید.</p>
         </div>
-      </div>
-
-      <div class="col-12 mb-4">
-        <label class="sitra-label">توضیحات</label>
-        <textarea class="desciription" name="text" [(ngModel)]="product.description">
-              </textarea>
-      </div>
-
-      <div class="col-12 mb-4">
-        <label class="sitra-label">مشخصات</label>
-        <ckeditor [editor]="Editor" [config]="editorConfig" [(ngModel)]="product.extraDetail"
-          name="courseDesc"></ckeditor>
-<!-- 
-        <textarea class="extraDetail" name="text" [(ngModel)]="product.extraDetail">
-        </textarea> -->
-      </div>
-
-      <!-- <div class="col-lg-4 col-md-4 col-12 mb-4">
-        <label for="index"> محدودیت سفارش</label>
-        <input type="text" class="form-control" id="purchaseLimit" name="purchaseLimit" OnlyNumber
-          [(ngModel)]="product.purchaseLimit">
-      </div> -->
-
-
-      <div class="col-12 d-lg-flex" *ngIf="editMode">
-        <button class="btn btn-primary" (click)="showPhotoGalleryModal()">گالری تصاویر</button>
-      </div>
-      <div class="col-12 d-lg-flex">
-        <div class="col-lg-6 col-12 mt-4 pt-2">
-          <div class="dashed_upload mt-2">
-            <div class="wrapper" *ngIf='!product.Filename   else fileList'>
-              <div class="drop">
-                <div class="cont">
-                  <i class="fa fa-cloud-upload"></i>
-                  <div class="">
-                    <h3>
-                      بکشید و رها کنید
-                    </h3>
-                  </div>
-                  <div class="desc">
-                    یا
-                  </div>
-                  <div class="browse">
-                    برای انتخاب فایل کلیک کنید
-                  </div>
-                  <div class="desc">
-
-                  </div>
-                </div>
-                <output id="list"></output><input id="files" type="file" accept=".jpg,.jpeg,.png,.webp,.ico,image/jpeg,image/png,image/webp,image/x-icon"
-                  [disabled]="processingMainImage" (change)="handleFileInput()">
-              </div>
-            </div>
-            <ng-template #fileList>
-              <table class='table'>
-                <tr>
-                  <td>{{product.Filename}}</td>
-                  <td><a (click)='removeFile()' class='pointer text-danger'><i class='fa fa-trash fa-2x'></i></a>
-                  </td>
-                </tr>
-              </table>
-            </ng-template>
+        <div class="col-lg-3 col-md-6 col-12">
+          <label class="sitra-label" for="count">تعداد موجودی</label>
+          <input type="text" class="form-control" id="count" name="count" OnlyNumber [(ngModel)]="product.count" inputmode="numeric" placeholder="تعداد در انبار">
+        </div>
+        <div class="col-lg-6 col-md-6 col-12">
+          <label class="sitra-label" for="category">دسته‌بندی محصول <span class="required-mark">*</span></label>
+          <div class="category-field">
+            <ng-select2 name="category" width="100%" [(ngModel)]="product.categorySelected" [options]="OptionNgSelected" [data]="categoryHomeList"></ng-select2>
           </div>
         </div>
-        <div *ngIf="notShow" class="col-lg-6 col-12 mt-4 text-center">
-          <ng-container>
-            <ng-container *ngIf='product.Filename &&
-                                           (product.Filename.toLowerCase().endsWith("png") ||
-                                            product.Filename.toLowerCase().endsWith("jpg") ||
-                                            product.Filename.toLowerCase().endsWith("jpeg") ||
-                                            product.Filename.toLowerCase().endsWith("webp") ||
-                                            product.Filename.toLowerCase().endsWith("gif"))'>
-              <img [src]='serverAddress + product.Filename' (error)="this.notShow = false" class="img-fluid" width="150"
-                (click)='open( serverAddress + product.Filename)'>
-            </ng-container>
-            <ng-container *ngIf='product.Filename &&
-                                               (product.Filename.toLowerCase().endsWith("mp4") ||
-                                                product.Filename.toLowerCase().endsWith("m4v") ||
-                                                product.Filename.toLowerCase().endsWith("m3u8"))'>
-              <div>
-                <video controls class="video-player rounded mx-auto w-100">
-                  <source [src]="serverAddress + product.Filename" type="">
-                </video>
-              </div>
-            </ng-container>
-          </ng-container>
+        <div class="col-lg-6 col-md-6 col-12 d-flex align-items-end">
+          <label class="active-toggle" for="isActive">
+            <input type="checkbox" class="form-check-input" name="isActive" id="isActive" [(ngModel)]="product.isActive">
+            <span class="toggle-copy"><strong>نمایش در فروشگاه</strong><small>با فعال بودن، محصول برای مشتریان قابل مشاهده است.</small></span>
+          </label>
         </div>
       </div>
+    </section>
 
-      <div class="col-12 mt-3 mb-5 mx-2  border-top">
-        <button (click)="saveProduct()" class="btn btn-danger mt-4" [disabled]="submit || processingMainImage">
-          {{ processingMainImage ? 'در حال آماده‌سازی تصویر...' : (submit ? 'در حال ذخیره...' : 'ذخیره') }}
-          <i *ngIf="submit || processingMainImage" class="fa fa-spin fa-spinner"></i>
-        </button>
+    <section class="editor-section">
+      <div class="section-heading">
+        <div class="section-icon"><i class="fa fa-align-right"></i></div>
+        <div><h3>معرفی و مشخصات محصول</h3><p>توضیحات عمومی و جزئیات فنی محصول را بنویسید.</p></div>
       </div>
-    </div>
+      <div class="mb-4">
+        <label class="sitra-label" for="productDescription">توضیحات محصول</label>
+        <textarea id="productDescription" class="form-control description-field" name="text" [(ngModel)]="product.description" placeholder="توضیحات و معرفی محصول..."></textarea>
+      </div>
+      <div class="specifications-field">
+        <label class="sitra-label">مشخصات فنی</label>
+        <div class="editor-helper">برای نوشتن مشخصات، متن را در کادر زیر وارد کنید. می‌توانید از ابزارهای قالب‌بندی استفاده کنید.</div>
+        <ckeditor [editor]="Editor" [config]="editorConfig" [(ngModel)]="product.extraDetail" name="courseDesc"></ckeditor>
+      </div>
+    </section>
+
+    <section class="editor-section">
+      <div class="section-heading section-heading-actions">
+        <div class="section-heading-main">
+          <div class="section-icon"><i class="fa fa-picture-o"></i></div>
+          <div><h3>تصویر محصول</h3><p>تصویر اصلی در کارت محصول و صفحه فروشگاه نمایش داده می‌شود.</p></div>
+        </div>
+        <button *ngIf="editMode" type="button" class="btn-gallery" (click)="showPhotoGalleryModal()"><i class="fa fa-images"></i> مدیریت گالری تصاویر</button>
+      </div>
+      <div class="row g-3 align-items-stretch">
+        <div class="col-lg-6 col-12">
+          <div class="upload-panel">
+            <ng-container *ngIf="!product.Filename; else currentFile">
+              <i class="fa fa-cloud-upload upload-icon"></i>
+              <strong>تصویر اصلی محصول را انتخاب کنید</strong>
+              <span>فرمت‌های JPG، PNG، WEBP و ICO · حداکثر ۱۰ مگابایت</span>
+              <label class="upload-button" for="files">انتخاب تصویر</label>
+              <input id="files" class="visually-hidden" type="file" accept=".jpg,.jpeg,.png,.webp,.ico,image/jpeg,image/png,image/webp,image/x-icon"
+                [disabled]="processingMainImage" (change)="handleFileInput()">
+            </ng-container>
+            <ng-template #currentFile>
+              <i class="fa fa-file-image-o upload-icon"></i>
+              <strong class="current-file-name">{{product.Filename}}</strong>
+              <div class="upload-actions">
+                <label class="upload-button secondary" for="files">جایگزینی تصویر</label>
+                <input id="files" class="visually-hidden" type="file" accept=".jpg,.jpeg,.png,.webp,.ico,image/jpeg,image/png,image/webp,image/x-icon"
+                  [disabled]="processingMainImage" (change)="handleFileInput()">
+                <button type="button" class="remove-image-button" (click)="removeFile()">حذف انتخاب</button>
+              </div>
+            </ng-template>
+            <span class="upload-progress" *ngIf="processingMainImage"><i class="fa fa-spinner fa-spin"></i> در حال آماده‌سازی تصویر...</span>
+          </div>
+        </div>
+        <div class="col-lg-6 col-12" *ngIf="notShow && product.Filename">
+          <div class="image-preview-panel">
+            <ng-container *ngIf="product.Filename && (product.Filename.toLowerCase().endsWith('png') || product.Filename.toLowerCase().endsWith('jpg') || product.Filename.toLowerCase().endsWith('jpeg') || product.Filename.toLowerCase().endsWith('webp') || product.Filename.toLowerCase().endsWith('gif'))">
+              <img [src]="serverAddress + product.Filename" (error)="this.notShow = false" class="product-image-preview" (click)="open(serverAddress + product.Filename)" alt="پیش‌نمایش تصویر محصول">
+            </ng-container>
+            <ng-container *ngIf="product.Filename && (product.Filename.toLowerCase().endsWith('mp4') || product.Filename.toLowerCase().endsWith('m4v') || product.Filename.toLowerCase().endsWith('m3u8'))">
+              <video controls class="video-player"><source [src]="serverAddress + product.Filename" type=""></video>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="editor-footer">
+      <span>پیش از ذخیره، اطلاعات محصول را بررسی کنید.</span>
+      <button type="button" (click)="saveProduct()" class="save-product-button" [disabled]="submit || processingMainImage">
+        <i *ngIf="submit || processingMainImage" class="fa fa-spin fa-spinner"></i>
+        {{processingMainImage ? 'در حال آماده‌سازی تصویر...' : (submit ? 'در حال ذخیره...' : 'ذخیره محصول')}}
+      </button>
+    </footer>
   </div>
 </div>
 
 <div class="modalShadow" *ngIf="isShowPhotoGalleryModal">
-  <p-dialog header="گالری محصولات" [(visible)]="isShowPhotoGalleryModal" [modal]="true" [style]="{ width: '50vw' }"
+  <p-dialog header="گالری محصولات" [(visible)]="isShowPhotoGalleryModal" [modal]="true" [style]="{ width: 'min(900px, 94vw)' }"
     [draggable]="false" [resizable]="false">
-
     <p class="text-muted mb-3">عکس اصلی محصول در کارت فروشگاه نمایش داده می‌شود. از اینجا می‌توانید عکس گالری را به‌عنوان عکس اصلی انتخاب یا حذف کنید.</p>
-    <table class='table gallery' *ngIf="productGallery.length>0">
-      <tr>
-        <th>#</th>
-        <th>نام</th>
-        <th>وضعیت</th>
-        <th>عملیات</th>
-      </tr>
-      <tr *ngFor="let elem of productGallery">
-        <td *ngIf="elem.name">
-          <img *ngIf="!elem.isVideo" [src]='elem.src' (error)="this.notShow = false"
-            class="img-fluid vertical-align-middle" width="120" (click)='open(elem.src)'>
-          <img *ngIf="elem.isServer && elem.isVideo" src='../../../../assets/images/video-icon.png'
-            class="img-fluid vertical-align-middle" width="120" (click)='open(elem.src, true)'>
-          <img *ngIf="!elem.isServer && elem.isVideo" src='../../../../assets/images/video-icon.png'
-            class="img-fluid vertical-align-middle" width="120" (click)='open(1)'>
-        </td>
-        <td class="vertical-align-middle">
-          {{elem.name}}
-          <div class="small text-muted" *ngIf="!elem.isServer">آپلود نشده</div>
-        </td>
-        <td class="vertical-align-middle">
-          <span class="badge bg-success" *ngIf="elem.isServer && elem.isMain">عکس اصلی</span>
-          <span class="badge bg-secondary" *ngIf="!elem.isServer">در انتظار ذخیره</span>
-        </td>
-        <td class="vertical-align-middle">
-          <ng-container *ngIf="elem.isServer">
-            <button class="btn btn-sm btn-outline-primary mx-1" *ngIf="!elem.isMain && !elem.isVideo"
-              (click)="setAsMain(elem)">تنظیم به‌عنوان عکس اصلی</button>
-            <button class="btn btn-sm btn-outline-danger mx-1" (click)="deleteGalleryImage(elem)">حذف</button>
-          </ng-container>
-          <ng-container *ngIf="!elem.isServer">
-            <button class="btn btn-sm btn-outline-danger mx-1" (click)="removePendingGalleryImage(elem)">حذف</button>
-          </ng-container>
-        </td>
-      </tr>
-    </table>
-    <div class="col-12 mb-3 mb-5">
-      <div class="custom-dropzone fileUploader selectedProduct" ngx-dropzone
-        [accept]="'.jpg,.jpeg,.png,.webp,.ico,image/jpeg,image/png,image/webp,image/x-icon'" (change)="onSelect($event)" id="targetProduct"
-        [multiple]="true">
-        <ngx-dropzone-label>
-          <div>
-            <h6 id="firstUploadLabel" class="mr-top-130 fileUploadLabel">انتخاب فایل (عکس)</h6>
-          </div>
-        </ngx-dropzone-label>
+    <div class="gallery-table-wrap" *ngIf="productGallery.length > 0">
+      <table class="table gallery">
+        <thead><tr><th>#</th><th>تصویر</th><th>نام</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+        <tbody><tr *ngFor="let elem of productGallery">
+          <td *ngIf="elem.name">{{productGallery.indexOf(elem) + 1}}</td>
+          <td *ngIf="elem.name">
+            <img *ngIf="!elem.isVideo" [src]="elem.src" (error)="this.notShow = false" class="img-fluid vertical-align-middle" width="100" (click)="open(elem.src)">
+            <img *ngIf="elem.isServer && elem.isVideo" src="../../../../assets/images/video-icon.png" class="img-fluid vertical-align-middle" width="80" (click)="open(elem.src, true)">
+            <img *ngIf="!elem.isServer && elem.isVideo" src="../../../../assets/images/video-icon.png" class="img-fluid vertical-align-middle" width="80" (click)="open(1)">
+          </td>
+          <td class="vertical-align-middle">{{elem.name}}<div class="small text-muted" *ngIf="!elem.isServer">آپلود نشده</div></td>
+          <td class="vertical-align-middle"><span class="badge bg-success" *ngIf="elem.isServer && elem.isMain">عکس اصلی</span><span class="badge bg-secondary" *ngIf="!elem.isServer">در انتظار ذخیره</span></td>
+          <td class="vertical-align-middle">
+            <ng-container *ngIf="elem.isServer"><button class="btn btn-sm btn-outline-primary mx-1" *ngIf="!elem.isMain && !elem.isVideo" (click)="setAsMain(elem)">تنظیم به‌عنوان عکس اصلی</button><button class="btn btn-sm btn-outline-danger mx-1" (click)="deleteGalleryImage(elem)">حذف</button></ng-container>
+            <button *ngIf="!elem.isServer" class="btn btn-sm btn-outline-danger mx-1" (click)="removePendingGalleryImage(elem)">حذف</button>
+          </td>
+        </tr></tbody>
+      </table>
+    </div>
+    <div class="gallery-upload-area">
+      <div class="custom-dropzone fileUploader selectedProduct" ngx-dropzone [accept]="'.jpg,.jpeg,.png,.webp,.ico,image/jpeg,image/png,image/webp,image/x-icon'" (change)="onSelect($event)" id="targetProduct" [multiple]="true">
+        <ngx-dropzone-label><div><h6 id="firstUploadLabel" class="mr-top-130 fileUploadLabel">انتخاب یا رها کردن تصاویر گالری</h6></div></ngx-dropzone-label>
       </div>
-      <div class="text-start">
-        <p *ngIf="pendingGalleryConversions > 0" class="text-muted small mt-2">در حال آماده‌سازی {{pendingGalleryConversions}} تصویر...</p>
-        <button class="mt-4 btn btn-primary" (click)="saveProductImage()" [disabled]="savingGallery || pendingGalleryConversions > 0 || customGalleryModel.length == 0">
-          {{ savingGallery ? 'در حال ذخیره...' : (pendingGalleryConversions > 0 ? 'در حال آماده‌سازی تصاویر...' : 'ذخیره گالری') }}
-        </button>
-      </div>
+      <p *ngIf="pendingGalleryConversions > 0" class="text-muted small mt-2">در حال آماده‌سازی {{pendingGalleryConversions}} تصویر...</p>
+      <button class="mt-3 btn btn-primary" (click)="saveProductImage()" [disabled]="savingGallery || pendingGalleryConversions > 0 || customGalleryModel.length == 0">
+        {{savingGallery ? 'در حال ذخیره...' : (pendingGalleryConversions > 0 ? 'در حال آماده‌سازی تصاویر...' : 'ذخیره گالری')}}
+      </button>
     </div>
   </p-dialog>
 </div>
