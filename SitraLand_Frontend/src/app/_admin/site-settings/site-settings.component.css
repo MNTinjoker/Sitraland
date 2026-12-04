@@ -13,3 +13,22 @@
   :host ::ng-deep .appContainer .card-body { padding:.8rem; }
   :host ::ng-deep .appContainer .card-body>.row>div { padding-inline:.35rem; }
 }
+
+
+/* Store appearance settings and category artwork */
+:host .appContainer{max-width:1480px;margin:0 auto;padding:1.2rem clamp(.5rem,2vw,1.5rem) 3rem}
+:host .container-fluid.px-4{padding-inline:clamp(.4rem,1.4vw,1.25rem)!important}
+:host .admin-page-header{padding:1.2rem 1.4rem;border:1px solid #e1eae8;border-radius:17px;background:linear-gradient(115deg,#fff,#f2f8f6);text-align:right!important}
+:host .admin-page-header h4{font-size:1.2rem;font-weight:900;color:#203b3a!important}
+:host .appContainer>.container-fluid>.card{overflow:hidden;border:1px solid #e1e9e8;border-radius:17px;background:#fff;box-shadow:0 8px 24px rgba(23,43,53,.045)}
+:host .appContainer>.container-fluid>.card>.card-header{padding:1rem 1.25rem;border:0;border-bottom:1px solid #e5ecea;background:#f2f7f5!important;color:#31514d}
+:host .appContainer>.container-fluid>.card>.card-header strong{font-size:.95rem;font-weight:900}
+:host .appContainer .card-body{padding:1.2rem}
+:host .appContainer .card-body>.row>div>div.border{padding:1rem!important;border-color:#e3ebe9!important;border-radius:14px!important;background:#fff;box-shadow:0 4px 14px rgba(23,43,53,.025);transition:box-shadow .18s ease,border-color .18s ease}
+:host .appContainer .card-body>.row>div>div.border:hover{border-color:#c8dad5!important;box-shadow:0 8px 20px rgba(23,43,53,.055)}
+:host .appContainer .card-body h6{font-weight:900;color:#294642}
+:host .appContainer .card-body input[type=file]{min-height:42px;padding:.45rem;border:1px solid #dce6e4;border-radius:9px;background:#fafcfb}
+:host .appContainer .card-body .btn{min-height:38px;padding-inline:.9rem;border-radius:9px;font-weight:800}
+:host .appContainer .card-body .btn-primary{background:#315c59;border-color:#315c59}
+:host #categories{scroll-margin-top:100px}
+@media(max-width:767px){:host .appContainer{padding:.6rem .25rem 5rem}:host .appContainer .card-body{padding:.7rem}:host .appContainer .card-body>.row>div{padding-inline:.3rem}:host .appContainer .card-body>.row>div>div.border{padding:.75rem!important}}
