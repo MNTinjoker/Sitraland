@@ -158,7 +158,7 @@ namespace SitraLand_Api.Services.Implementations
                 Name = model.Name,
                 LastName = model.LastName,
                 Address = model.Address,
-                NationalCode = model.NationalCode,
+                NationalCode = model.NationalCode ?? string.Empty,
                 RequestId = model.RequestId,
                 Count = model.Count,
                 ProductId = model.ProductId,
@@ -436,7 +436,7 @@ namespace SitraLand_Api.Services.Implementations
                 existingBasket.Name == model.Name &&
                 existingBasket.LastName == model.LastName &&
                 existingBasket.Address == model.Address &&
-                existingBasket.NationalCode == model.NationalCode &&
+                existingBasket.NationalCode == (model.NationalCode ?? string.Empty) &&
                 existingBasket.Mobile == model.Mobile &&
                 existingBasket.Ostan == model.Ostan &&
                 existingBasket.Tozihat == model.Tozihat &&
