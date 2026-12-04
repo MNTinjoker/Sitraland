@@ -98,7 +98,10 @@
                 </div>
                 <div class="col-9">
                   <p class="mb-1 text-justify">{{item.productName}}</p>
-                  <small class="text-gray">تعداد: {{item.orderCount}} × {{item.price | inputNumberSplit}} ریال</small>
+                  <small class="text-gray">تعداد: {{item.orderCount}} ×
+                    <ng-container *ngIf="item.price != null; else checkoutPriceInquiry">{{item.price | inputNumberSplit}} ریال</ng-container>
+                    <ng-template #checkoutPriceInquiry>استعلام قیمت</ng-template>
+                  </small>
                 </div>
               </div>
               <!-- <div class="w-100" *ngIf="item.propertyList">
@@ -127,7 +130,10 @@
               <div class="d-flex flex-row justify-content-between mt-2">
                 <p class="mb-0"> جمع مبلغ کالاها (بدون هزینه ارسال):</p>
                 <div class="d-flex justify-content-center">
-                  <p class="mb-0 h6 ms-1 tamCoin-number">{{finalPrice | inputNumberSplit}} <small>ریال</small> </p>
+                  <p class="mb-0 h6 ms-1 tamCoin-number">
+                    <ng-container *ngIf="!hasUnpricedItems; else checkoutTotalInquiry">{{finalPrice | inputNumberSplit}} <small>ریال</small></ng-container>
+                    <ng-template #checkoutTotalInquiry>استعلام قیمت</ng-template>
+                  </p>
                 </div>
               </div>
               <span class="text-black font-Weight-500 mt-3" alt="">
@@ -136,7 +142,7 @@
                 {{userInfo.address}}</p>
               <p class="text-gray"> تحویل گیرنده : <span class="text-black font-Weight-500">{{receiverName}}</span>
               </p>
-              <p class="text-muted mt-2">هزینه و روش ارسال پس از بررسی سفارش توسط پشتیبانی هماهنگ می‌شود. ثبت سفارش در سایت بدون پرداخت انجام می‌شود.</p>
+              <p class="text-muted mt-2">برای استعلام قیمت کالاهای بدون قیمت با شماره ۰۹۱۲۶۳۴۰۹۱۴ تماس بگیرید. پرداخت فقط به‌صورت کارت‌به‌کارت انجام می‌شود.</p>
             </div>
           </div>
         </div>
@@ -147,6 +153,7 @@
         <p class="text-green">شماره سفارش جهت پیگیری:
           <span>{{orderTrackingId}}</span>
         </p>
+        <p class="text-muted">برای استعلام قیمت کالاهای بدون قیمت با شماره ۰۹۱۲۶۳۴۰۹۱۴ تماس بگیرید. پرداخت فقط به‌صورت کارت‌به‌کارت انجام می‌شود.</p>
         <p class="btn btn-outline-danger pointer" (click)="gotoTamShop()">بازگشت به صفحه اصلی </p>
       </div>
       <div class="col-12 mt-2 p-1 my-4">
