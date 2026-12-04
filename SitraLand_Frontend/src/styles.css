@@ -1036,3 +1036,12 @@ body:has(.admin-toolbar) .p-dialog .p-dialog-header { background:#f7faf9; color:
     padding-top: calc(var(--sitra-nav-height, 60px) + 1.5rem) !important;
   }
 }
+
+
+/* Admin navigation replaces the storefront-only bottom tabs on small screens. */
+@media (max-width: 767px) {
+  body:has(.admin-toolbar) .bottom-tabs { display:none !important; }
+  body:has(.admin-toolbar) .appContainer,
+  body:has(.admin-toolbar) .appUserContainer,
+  body:has(.admin-toolbar) .admin-dashboard { padding-bottom:1.5rem !important; }
+}
