@@ -36,6 +36,7 @@ export class CheckoutShopComponent implements OnInit {
   showConfirmAddress: boolean = false;
   finalPrice: number = 0;
   defaultFinalPrice: number = 0;
+  hasUnpricedItems = false;
   orderDescription: string;
   receiverName: string;
   buttonTxt: string = 'ثبت سفارش';
@@ -108,6 +109,7 @@ export class CheckoutShopComponent implements OnInit {
       }
 
       this.cartDetail = data.map((entry: any) => entry[0]);
+      this.hasUnpricedItems = this.cartDetail.some((product: any) => product.price == null);
 
       const orderedIds: any[] = [];
       const numbers: any[] = [];
@@ -207,7 +209,7 @@ export class CheckoutShopComponent implements OnInit {
       return;
     }
 
-    if (!Array.isArray(this.userInfo.productId) || this.userInfo.productId.length === 0 || !(this.finalPrice > 0)) {
+    if (!Array.isArray(this.userInfo.productId) || this.userInfo.productId.length === 0) {
       this.utilService.showNotify('سبد خرید نامعتبر است، لطفا دوباره بررسی کنید', 'error');
       return;
     }

@@ -88,14 +88,7 @@ namespace SitraLand_Api.Services.Implementations
                 return result;
             }
 
-            // Products without a published price can be viewed, but cannot be purchased.
-            // Reject the whole basket before reserving any inventory.
-            if (products.Any(product => !product.Price.HasValue))
-            {
-                result.Message = "One or more products require a price before they can be ordered";
-                result.Code = (int)HttpStatusCode.Conflict;
-                return result;
-            }
+            var hasUnpricedProducts = products.Any(product => !product.Price.HasValue);
 
             var productsById = products.ToDictionary(p => p.ProductId);
 
@@ -117,7 +110,10 @@ namespace SitraLand_Api.Services.Implementations
 
                 try
                 {
-                    totalPrice = checked(totalPrice + checked((long)product.Price!.Value * quantity));
+                    if (product.Price.HasValue)
+                    {
+                        totalPrice = checked(totalPrice + checked((long)product.Price.Value * quantity));
+                    }
                 }
                 catch (OverflowException)
                 {
@@ -127,6 +123,12 @@ namespace SitraLand_Api.Services.Implementations
                 }
                 titles.Add(product.ProductName);
                 remainingCounts[i] = product.Count - quantity;
+            }
+
+            // A mixed basket has no final payable total until every unpriced item is quoted.
+            if (hasUnpricedProducts)
+            {
+                totalPrice = 0;
             }
 
             // Decrement stock atomically: the guard in the WHERE clause prevents overselling

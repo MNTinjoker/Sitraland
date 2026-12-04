@@ -241,6 +241,10 @@ export class BasketComponent implements OnInit {
     return this.unavailableItemsCount > 0 || this.stockIssueCount > 0;
   }
 
+  get hasUnpricedItems(): boolean {
+    return this.cartDetail.some((item: any) => !item.unavailable && item.price == null);
+  }
+
   calculatePrice() {
     this.totalPrice = 0;
     this.finalPrice = 0;

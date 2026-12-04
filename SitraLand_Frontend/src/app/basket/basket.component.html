@@ -51,7 +51,10 @@
                                         <div class="d-flex justify-content-center">
                                             <p class="mb-0 h6 ms-2 tamCoin-number">
                                                 <!-- {{getWithoutVat(product.price) | inputNumberSplit }} -->
-                                                <ng-container *ngIf="!product.unavailable; else unavailablePrice">{{product.price | inputNumberSplit }} ریال</ng-container>
+                                                <ng-container *ngIf="!product.unavailable; else unavailablePrice">
+                                                    <ng-container *ngIf="product.price != null; else basketPriceInquiry">{{product.price | inputNumberSplit }} ریال</ng-container>
+                                                    <ng-template #basketPriceInquiry>استعلام قیمت</ng-template>
+                                                </ng-container>
                                                 <ng-template #unavailablePrice><span class="text-danger">ناموجود</span></ng-template>
                                             </p>
                                         </div>
@@ -60,7 +63,10 @@
                                         <!-- <div *ngIf="product.price" class="d-flex justify-content-center"> -->
                                         <div class="d-flex justify-content-center">
                                             <p class="mb-0 h6 ms-2 tamCoin-number">
-                                                <ng-container *ngIf="!product.unavailable; else unavailableAmount">{{(product.price * product.count) | inputNumberSplit}} ریال</ng-container>
+                                                <ng-container *ngIf="!product.unavailable; else unavailableAmount">
+                                                    <ng-container *ngIf="product.price != null; else basketLineInquiry">{{(product.price * product.count) | inputNumberSplit}} ریال</ng-container>
+                                                    <ng-template #basketLineInquiry>استعلام قیمت</ng-template>
+                                                </ng-container>
                                                 <ng-template #unavailableAmount><span class="text-muted">قابل ثبت نیست</span></ng-template></p>
                                         </div>
                                     </td>
@@ -91,13 +97,16 @@
                     <div class="d-flex border-bottom pb-3 mt-3 justify-content-between">
                         <p class="mb-0">جمع سبد خرید ( {{totalProduct}} عدد )</p>
                         <div class="d-flex justify-content-center">
-                            <p class="mb-0 h6 ms-2 tamCoin-number">{{totalPrice | inputNumberSplit}} ریال</p>
+                            <p class="mb-0 h6 ms-2 tamCoin-number">
+                                <ng-container *ngIf="!hasUnpricedItems; else basketTotalInquiry">{{totalPrice | inputNumberSplit}} ریال</ng-container>
+                                <ng-template #basketTotalInquiry>استعلام قیمت</ng-template>
+                            </p>
                         </div>
                     </div>
 
                     <div class="border-bottom pb-3 mt-3 text-center">
-                        <p class="mb-0">هزینه و روش ارسال پس از بررسی سفارش توسط پشتیبانی هماهنگ می‌شود.</p>
-                        <small>مبلغ نمایش‌داده‌شده فقط مربوط به کالاهاست و هزینه ارسال جداگانه هماهنگ خواهد شد. ثبت سفارش در سایت بدون پرداخت انجام می‌شود.</small>
+                        <p class="mb-0">برای استعلام قیمت کالاهای بدون قیمت با شماره ۰۹۱۲۶۳۴۰۹۱۴ تماس بگیرید.</p>
+                        <small>پرداخت فقط به‌صورت کارت‌به‌کارت انجام می‌شود.</small>
                     </div>
                     <button class="btn btn-danger w-100" (click)="saveOrder()" [disabled]="hasCheckoutIssues"> ثبت سفارش</button>
                     <small *ngIf="hasCheckoutIssues" class="text-danger d-block mt-2">پس از اصلاح تعداد یا حذف کالاهای ناموجود، امکان ادامه ثبت سفارش فعال می‌شود.</small>

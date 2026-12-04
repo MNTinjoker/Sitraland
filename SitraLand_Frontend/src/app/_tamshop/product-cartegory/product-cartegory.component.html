@@ -64,8 +64,8 @@
                     </ng-container>
                     <ng-template #categoryPriceInquiry>استعلام قیمت</ng-template>
                   </div>
-                  <button class="product-card-add" type="button" [disabled]="item.count == 0 || item.price == null"
-                    [title]="item.price == null ? 'استعلام قیمت' : (item.count == 0 ? 'ناموجود' : 'افزودن به سبد خرید')"
+                  <button class="product-card-add" type="button" [disabled]="item.count == 0"
+                    [title]="item.count == 0 ? 'ناموجود' : 'افزودن به سبد خرید'"
                     (click)="addToCart(item.productId, $event)">
                     <i class="fa fa-cart-plus"></i>
                   </button>
