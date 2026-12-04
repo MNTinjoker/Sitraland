@@ -12,6 +12,23 @@
   border-radius: 15px;
 }
 
+.product-stock-row {
+  border-bottom: 1px solid #e9ecef;
+  color: #495057;
+  font-size: 0.92rem;
+}
+
+.product-stock-available {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: #e8f5ec;
+  color: #18743a;
+  font-weight: 700;
+}
+
 .product-title {
   font-size: 18px;
   font-weight: 700;
