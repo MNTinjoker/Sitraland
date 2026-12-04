@@ -973,3 +973,34 @@ body:has(.admin-toolbar) .p-paginator { padding:.8rem; border-top:1px solid var(
   body:has(.admin-toolbar) .orders-table-wrap { margin-inline:0; width:100%; border-radius:12px; }
   body:has(.admin-toolbar) .user-list-tabs { padding:.65rem; }
 }
+
+
+/* Workspace layout: reserve space for the desktop admin rail without
+   constraining tablet and mobile content. */
+@media (min-width: 1025px) {
+  body:has(.admin-toolbar) .appContainer,
+  body:has(.admin-toolbar) .appUserContainer,
+  body:has(.admin-toolbar) .admin-dashboard {
+    width: min(calc(100% - 270px), 1440px) !important;
+    max-width: 1440px !important;
+    margin: 0 250px 0 auto !important;
+  }
+}
+@media (max-width: 1024px) {
+  body:has(.admin-toolbar) .appContainer,
+  body:has(.admin-toolbar) .appUserContainer,
+  body:has(.admin-toolbar) .admin-dashboard {
+    width: calc(100% - 2rem) !important;
+    max-width: 1440px !important;
+    margin: 0 auto !important;
+  }
+}
+@media (max-width: 767px) {
+  body:has(.admin-toolbar) .appContainer,
+  body:has(.admin-toolbar) .appUserContainer,
+  body:has(.admin-toolbar) .admin-dashboard {
+    width: calc(100% - 1rem) !important;
+    padding-top: 1rem !important;
+    padding-bottom: 5.5rem !important;
+  }
+}
