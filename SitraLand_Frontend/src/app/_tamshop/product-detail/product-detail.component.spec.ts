@@ -5,6 +5,7 @@ import { ProductDetailModule } from './product-detail.module';
 import { configureTestBed } from 'src/testing/test-helpers';
 import { MainService } from 'src/app/services/main.service';
 import { UtilService } from 'src/app/services/util.service';
+import { CartService } from 'src/app/services/cart.service';
 
 describe('ProductDetailComponent', () => {
   let component: ProductDetailComponent;
@@ -59,5 +60,28 @@ describe('ProductDetailComponent', () => {
     expect(component.productDetail.productId).toBe(2);
     expect(component.productDetail.productName).toBe('محصول جدید');
     expect(galleryCalls).toEqual([2]);
+  });
+
+  it('adds the selected quantity without exceeding available stock', () => {
+    const cart = TestBed.inject(CartService);
+    vi.spyOn(cart, 'addProduct').mockReturnValue(true);
+    component.productId = 42;
+    component.productDetail = { count: 5, category: '13', price: null };
+    component.selectedQuantity = 3;
+
+    component.addToCart();
+
+    expect(cart.addProduct).toHaveBeenCalledWith(42, 3, 5);
+  });
+
+  it('clamps the quantity selector to the available stock', () => {
+    component.productDetail = { count: 2 };
+    component.selectedQuantity = 2;
+
+    component.changeQuantity(1);
+    expect(component.selectedQuantity).toBe(2);
+
+    component.changeQuantity(-1);
+    expect(component.selectedQuantity).toBe(1);
   });
 });

@@ -2,9 +2,7 @@
   <div class="container">
     <div>
       <div class="text-center" *ngIf="loader">
-        <div class="preloader mx-auto">
-          <!-- <i class="fa fa-spin fa-spinner fa-2x"></i> -->
-        </div>
+        <div class="preloader mx-auto"></div>
       </div>
       <div class="text-center py-5" *ngIf="!loader && notFound">
         <h5 class="title-vod mb-3">محصول پیدا نشد یا خطا در دریافت اطلاعات</h5>
@@ -14,13 +12,12 @@
       <div class="row mt-3 mb-5" *ngIf="!loader && productDetail">
         <div class="col-12 mb-3">
           <div class="product-box row text-end">
-            <div class="col-lg-5 col-12 ">
+            <div class="col-lg-5 col-12">
               <img *ngIf="mainImage" class="w-100 pointer" [src]="server + mainImage" [alt]="productDetail.productName" appImageFallback
-                (click)='open(mainImage)'>
+                (click)="open(mainImage)">
               <div *ngIf="!mainImage" class="w-100 text-center border rounded p-5 text-gray">
                 تصویری برای این محصول ثبت نشده است
               </div>
-
               <div class="simple-carousel-container mt-3" dir="ltr" *ngIf="galleryImages.length > 1">
                 <owl-carousel-o [options]="productThumbCarouselOption">
                   <ng-container *ngFor="let image of galleryImages">
@@ -45,22 +42,33 @@
                 <span *ngIf="productDetail.count > 0" class="product-stock-available" role="status">
                   {{productDetail.count}} عدد موجود
                 </span>
-                <span *ngIf="productDetail.count < 1" class="text-danger" role="status">ناموجود</span>
+                <span *ngIf="productDetail.count < 1" class="product-stock-unavailable" role="status">ناموجود</span>
               </div>
-              <div class="d-flex pb-3 mt-2 justify-content-between">
-                <p class="mb-0">مبلغ</p>
-                <div class="d-flex justify-content-center">
-                  <p *ngIf="productDetail.price != null; else detailPriceInquiry" class="mb-0 h6 ms-1 tamCoin-number">
-                    {{productDetail.price | inputNumberSplit}} <small>ریال</small>
-                  </p>
-                  <ng-template #detailPriceInquiry><p class="mb-0 h6 text-primary">استعلام قیمت</p></ng-template>
+              <div class="d-flex pb-3 mt-3 justify-content-between align-items-center product-price-row">
+                <p class="mb-0">قیمت هر واحد</p>
+                <p *ngIf="productDetail.price != null; else detailPriceInquiry" class="mb-0 h6 tamCoin-number">
+                  {{productDetail.price | inputNumberSplit}} <small>ریال</small>
+                </p>
+                <ng-template #detailPriceInquiry><p class="mb-0 h6 product-inquiry-price">استعلام قیمت</p></ng-template>
+              </div>
+              <div class="product-quantity-row" *ngIf="productDetail.count > 0">
+                <span class="product-quantity-label">تعداد موردنیاز</span>
+                <div class="quantity-control" role="group" aria-label="انتخاب تعداد محصول">
+                  <button type="button" aria-label="افزایش تعداد" (click)="changeQuantity(1)"
+                    [disabled]="selectedQuantity >= productDetail.count">+</button>
+                  <output aria-live="polite">{{selectedQuantity}}</output>
+                  <button type="button" aria-label="کاهش تعداد" (click)="changeQuantity(-1)"
+                    [disabled]="selectedQuantity <= 1">−</button>
                 </div>
+                <small class="product-quantity-hint">حداکثر {{productDetail.count}} عدد قابل سفارش است.</small>
               </div>
             </div>
-            <div class="col-12 text-center pt-4 border-top">
+            <div class="col-12 product-action-footer">
               <button (click)="addToCart()" class="btn btn-danger pointer" [disabled]="productDetail.count < 1">
-                افزودن به سبد خرید
+                <i class="fa fa-cart-plus ms-2" aria-hidden="true"></i>
+                افزودن {{selectedQuantity}} عدد به سبد خرید
               </button>
+              <a routerLink="/basket" class="view-cart-link">مشاهده سبد خرید</a>
             </div>
           </div>
         </div>

@@ -7,18 +7,12 @@
     <button type="button" class="btn btn-outline-danger btn-sm" (click)="getCategoryProducts(categoryId)">تلاش مجدد</button>
 </div>
 <div *ngIf="hasProduct()" class="col-lg-12 container-carousel mt-5 shadow">
-    <p *ngIf="statuseText==-1" class="title-text pt-3">تمامی محصولات
-    </p>
-    <p *ngIf="statuseText==2" class="title-text pt-3">محصولات موتور
-    </p>
-    <p *ngIf="statuseText==3" class="title-text pt-3"> محصولات گیربکس
-    </p>
-    <p *ngIf="statuseText==4" class="title-text pt-3"> محصولات بدنه
-    </p>
-    <p *ngIf="statuseText==5" class="title-text pt-3"> محصولات برقی
-    </p>
-    <p *ngIf="statuseText==6" class="title-text pt-3"> سایر محصولات
-    </p>
+    <p *ngIf="statuseText==-1" class="title-text pt-3">تمامی محصولات</p>
+    <p *ngIf="statuseText==2" class="title-text pt-3">محصولات موتور</p>
+    <p *ngIf="statuseText==3" class="title-text pt-3">محصولات گیربکس</p>
+    <p *ngIf="statuseText==4" class="title-text pt-3">محصولات بدنه</p>
+    <p *ngIf="statuseText==5" class="title-text pt-3">محصولات برقی</p>
+    <p *ngIf="statuseText==6" class="title-text pt-3">سایر محصولات</p>
     <p-carousel dir="ltr" id="allProduct" [value]="allItemList" [numVisible]="3" [numScroll]="1" [circular]="true"
         [responsiveOptions]="responsiveCarouselOptions">
         <ng-template #item let-product>
@@ -31,7 +25,6 @@
                         <ng-container *ngIf="product.count > 0">{{product.count}} موجود</ng-container>
                         <ng-container *ngIf="product.count == 0">ناموجود</ng-container>
                     </span>
-                    
                 </div>
                 <div class="product-card-body">
                     <h3 class="product-card-name">{{product.productName}}</h3>
@@ -45,7 +38,7 @@
                         <button class="product-card-add" type="button" [disabled]="product.count == 0"
                             [title]="product.count == 0 ? 'ناموجود' : 'افزودن به سبد خرید'" [attr.aria-label]="'افزودن ' + product.productName + ' به سبد خرید'"
                             (click)="addToCart(product.productId, $event)">
-                            <i class="fa fa-cart-plus"></i>
+                            <i class="fa fa-cart-plus" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
