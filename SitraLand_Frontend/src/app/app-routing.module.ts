@@ -14,6 +14,10 @@ const routes: Routes = [
     path: '', loadChildren: () => import('./_tamshop/home/home.module').then(m => m.homeModule),
   },
   {
+    path: 'admin/dashboard', loadChildren: () => import('./_admin/dashboard/dashboard.module').then(m => m.AdminDashboardModule),
+    canActivate: [AuthGuard]
+  },
+  {
     path: 'admin/product-config/:id', loadChildren: () => import('./_admin/shop/product-config/product-config.module').then(m => m.ProductConfigModule),
     canActivate: [AuthGuard]
   },
