@@ -343,3 +343,22 @@
   .filter-button-group .btn { flex:1 1 calc(50% - .45rem); padding-inline:.45rem; font-size:.78rem; }
   .orders-table-wrap { margin-inline:0; width:100%; }
 }
+
+
+/* Order operations workspace */
+:host .appUserContainer.main{max-width:1480px;margin:0 auto;padding:1.2rem clamp(.5rem,2vw,1.5rem) 3rem}
+:host .appUserContainer.main>.row>div:first-child{padding:1.15rem 1.35rem;border:1px solid #e1eae8;border-radius:17px;background:linear-gradient(115deg,#fff,#f2f8f6);box-shadow:0 8px 24px rgba(23,43,53,.045)}
+:host .appUserContainer.main>.row>div:first-child h6{margin:0;font-size:1.25rem;font-weight:900;color:#203b3a}
+:host .filter-button-group{margin-top:1rem!important;margin-bottom:1rem!important;padding:.8rem;border:1px solid #e2eae8;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(23,43,53,.035)}
+:host .filter-button-group .btn{min-height:42px;padding-inline:1.1rem;border:1px solid #dce6e4!important;border-radius:10px;background:#fff!important;color:#50645f!important;font-weight:800}
+:host .filter-button-group .btn.active{background:#315c59!important;border-color:#315c59!important;color:#fff!important;box-shadow:0 5px 13px rgba(49,92,89,.15)}
+:host .orders-table-wrap{border:1px solid #e1e9e8;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(23,43,53,.045)}
+:host ::ng-deep .orders-table-wrap .p-datatable{overflow:hidden;border-radius:16px}
+:host ::ng-deep .orders-table-wrap .p-datatable-thead>tr:first-child>th{padding:1rem .8rem;background:#f1f6f4;color:#36534f;border-color:#e5ecea;font-weight:900;font-size:.82rem}
+:host ::ng-deep .orders-table-wrap .p-datatable-thead>tr:nth-child(2)>th{padding:.6rem;background:#fafcfb;border-color:#edf1f0}
+:host ::ng-deep .orders-table-wrap .p-datatable-tbody>tr>td{padding:.85rem .7rem;border-color:#edf1f0;color:#465b62;font-size:.83rem}
+:host ::ng-deep .orders-table-wrap .p-datatable-tbody>tr:hover{background:#f8fbfa}
+:host ::ng-deep .orders-table-wrap .p-paginator{padding:.8rem;background:#fafcfb;border-color:#edf1f0}
+:host .orders-table-wrap .form-control{min-height:38px;border-radius:9px;border-color:#dce6e4}
+:host .orders-table-wrap .button-box .btn{min-height:36px;border-radius:9px;font-weight:800}
+@media(max-width:767px){:host .appUserContainer.main{padding:.6rem .35rem 5rem}:host .filter-button-group{padding:.6rem}:host .filter-button-group .btn{flex:1 1 calc(50% - .45rem);padding-inline:.4rem;font-size:.78rem}:host .orders-table-wrap{margin:0;width:100%}}

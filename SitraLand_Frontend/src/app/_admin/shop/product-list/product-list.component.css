@@ -132,3 +132,21 @@
   .toolbar.admin-page-header>button { width:100%; }
   .products-table-wrap { margin-inline:0; width:100%; }
 }
+
+
+/* Product catalog management - complete page treatment */
+:host{background:transparent}
+.appContainer.bg-white>.text-end>.container-fluid{padding-inline:clamp(.65rem,2vw,1.5rem)}
+.toolbar.admin-page-header{min-height:92px;margin-top:1rem!important;padding:1.25rem 1.4rem!important;border:1px solid #e1eae8!important;border-radius:18px;background:linear-gradient(115deg,#fff,#f3f8f6);box-shadow:0 8px 24px rgba(23,43,53,.045)}
+.toolbar.admin-page-header h5{font-size:1.25rem;color:#203b3a}
+.toolbar.admin-page-header>button{min-height:44px;padding-inline:1.1rem;border-radius:11px;background:#315c59;border-color:#315c59;font-weight:800}
+.products-table-wrap{margin-top:.35rem;border:1px solid #e1e9e8;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(23,43,53,.045)}
+:host ::ng-deep .products-table-wrap .p-datatable{border-radius:16px;overflow:hidden}
+:host ::ng-deep .products-table-wrap .p-datatable-thead>tr:first-child>th{padding:1rem .85rem;background:#f3f7f6;color:#35534f;font-size:.82rem;font-weight:900;border-color:#e5ecea}
+:host ::ng-deep .products-table-wrap .p-datatable-thead>tr:nth-child(2)>th{padding:.65rem;background:#fafcfb;border-color:#edf1f0}
+:host ::ng-deep .products-table-wrap .p-datatable-tbody>tr>td{padding:.85rem .75rem;border-color:#edf1f0;color:#465b62;font-size:.83rem}
+:host ::ng-deep .products-table-wrap .p-datatable-tbody>tr:hover{background:#f8fbfa}
+:host ::ng-deep .products-table-wrap .p-paginator{padding:.8rem;background:#fafcfb;border-color:#edf1f0}
+.products-table-wrap .form-control{border-radius:9px;border-color:#dce6e4}
+.products-table-wrap .button-box .btn{min-height:36px;border-radius:9px;font-weight:800}
+@media(max-width:767px){.appContainer.bg-white>.text-end>.container-fluid{padding-inline:.25rem}.toolbar.admin-page-header{padding:1rem!important;border-radius:14px}.toolbar.admin-page-header h5{font-size:1.05rem}}
