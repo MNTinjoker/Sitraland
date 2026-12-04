@@ -1,0 +1,60 @@
+<main class="admin-dashboard" dir="rtl">
+  <section class="dashboard-welcome">
+    <div>
+      <span class="dashboard-eyebrow">SITRALAND · WORKSPACE</span>
+      <h1>داشبورد مدیریت</h1>
+      <p>نمای کلی فروشگاه و دسترسی سریع به بخش‌های مدیریتی</p>
+    </div>
+    <button type="button" class="refresh-button" (click)="loadMetrics()" [disabled]="loading">
+      <i class="fa" [ngClass]="loading ? 'fa-spinner fa-spin' : 'fa-refresh'" aria-hidden="true"></i>
+      {{ loading ? 'در حال بروزرسانی' : 'بروزرسانی آمار' }}
+    </button>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="metricsTitle">
+    <div class="section-heading">
+      <div><h2 id="metricsTitle">وضعیت فروشگاه</h2><p>آمار زنده از اطلاعات ثبت‌شده در سامانه</p></div>
+      <span class="updated-at" *ngIf="lastUpdated">آخرین بروزرسانی: {{lastUpdated | date:'HH:mm'}}</span>
+    </div>
+    <div class="metrics-grid" [attr.aria-busy]="loading">
+      <article class="metric-card metric-products">
+        <span class="metric-icon"><i class="fa fa-cubes" aria-hidden="true"></i></span>
+        <div><span class="metric-label">محصولات</span><strong>{{unavailable(metrics.products)}}</strong><small>کل محصولات ثبت‌شده</small></div>
+      </article>
+      <article class="metric-card metric-categories">
+        <span class="metric-icon"><i class="fa fa-th-large" aria-hidden="true"></i></span>
+        <div><span class="metric-label">دسته‌بندی‌ها</span><strong>{{unavailable(metrics.categories)}}</strong><small>دسته‌بندی‌های فروشگاه</small></div>
+      </article>
+      <article class="metric-card metric-orders">
+        <span class="metric-icon"><i class="fa fa-shopping-bag" aria-hidden="true"></i></span>
+        <div><span class="metric-label">سفارش‌ها</span><strong>{{unavailable(metrics.orders)}}</strong><small>کل سفارش‌های ثبت‌شده</small></div>
+      </article>
+      <article class="metric-card metric-pending">
+        <span class="metric-icon"><i class="fa fa-clock-o" aria-hidden="true"></i></span>
+        <div><span class="metric-label">در انتظار ارسال</span><strong>{{unavailable(metrics.pendingOrders)}}</strong><small>نیازمند پیگیری</small></div>
+      </article>
+      <article class="metric-card metric-users">
+        <span class="metric-icon"><i class="fa fa-users" aria-hidden="true"></i></span>
+        <div><span class="metric-label">کاربران</span><strong>{{unavailable(metrics.users)}}</strong><small>حساب‌های کاربری عادی</small></div>
+      </article>
+      <article class="metric-card metric-admins">
+        <span class="metric-icon"><i class="fa fa-user-shield" aria-hidden="true"></i></span>
+        <div><span class="metric-label">مدیران</span><strong>{{unavailable(metrics.admins)}}</strong><small>حساب‌های دارای دسترسی مدیریت</small></div>
+      </article>
+    </div>
+    <p class="metrics-note" *ngIf="!loading && (metrics.products === null || metrics.categories === null || metrics.orders === null || metrics.pendingOrders === null || metrics.users === null || metrics.admins === null)">
+      بعضی آمارها در دسترس نیستند؛ خط تیره به معنی دریافت‌نشدن اطلاعات از سرویس مربوط است.
+    </p>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="shortcutsTitle">
+    <div class="section-heading"><div><h2 id="shortcutsTitle">دسترسی سریع</h2><p>مدیریت بخش‌های اصلی فروشگاه</p></div></div>
+    <div class="shortcut-grid">
+      <button type="button" class="shortcut-card" (click)="navigate('/admin/product-list')"><span><i class="fa fa-cubes"></i></span><b>مدیریت محصولات</b><small>مشاهده، ویرایش و افزودن محصول</small><i class="fa fa-angle-left shortcut-arrow"></i></button>
+      <button type="button" class="shortcut-card" (click)="navigate('/admin/site-settings#categories')"><span><i class="fa fa-th-large"></i></span><b>دسته‌بندی‌ها</b><small>مدیریت تصاویر دسته‌بندی‌ها</small><i class="fa fa-angle-left shortcut-arrow"></i></button>
+      <button type="button" class="shortcut-card" (click)="navigate('/admin/orders-report')"><span><i class="fa fa-shopping-cart"></i></span><b>مدیریت سفارش‌ها</b><small>پیگیری، ارسال و مشاهده جزئیات</small><i class="fa fa-angle-left shortcut-arrow"></i></button>
+      <button type="button" class="shortcut-card" (click)="navigate('/admin/user-managment')"><span><i class="fa fa-users"></i></span><b>مدیریت کاربران</b><small>نقش‌ها و دسترسی حساب‌ها</small><i class="fa fa-angle-left shortcut-arrow"></i></button>
+      <button type="button" class="shortcut-card" (click)="navigate('/admin/site-settings')"><span><i class="fa fa-sliders"></i></span><b>تنظیمات سایت</b><small>لوگوها و بنر اصلی فروشگاه</small><i class="fa fa-angle-left shortcut-arrow"></i></button>
+    </div>
+  </section>
+</main>
