@@ -65,7 +65,7 @@
           </div>
           <div class="text-end">
             <p *ngIf="item.unitPrice != null" class="small-title mb-1">قیمت واحد: {{item.unitPrice | inputNumberSplit}} ریال</p>
-            <p *ngIf="item.unitPrice == null" class="small-title mb-1 text-primary">استعلام قیمت</p>
+            <p *ngIf="item.unitPrice == null && !item.isLegacy" class="small-title mb-1 text-primary">استعلام قیمت</p>
             <p *ngIf="item.lineTotal != null" class="detail-title mb-0">جمع این قلم: {{item.lineTotal | inputNumberSplit}} ریال</p>
           </div>
         </div>
