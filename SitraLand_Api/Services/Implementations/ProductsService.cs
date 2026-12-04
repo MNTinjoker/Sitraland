@@ -13,7 +13,7 @@ namespace SitraLand_Api.Services.Implementations
     public class ProductsService : IProductsService
     {
         private const int MaxGalleryImagesPerRequest = 20;
-        private static readonly string[] ValidImageTypes = { ".jpg", ".png", ".jpeg", ".webp" };
+        private static readonly string[] ValidImageTypes = { ".jpg", ".png", ".jpeg", ".webp", ".ico" };
 
         private readonly IImageService _imageService;
         private readonly DatabaseContext _databaseContext;
