@@ -34,7 +34,7 @@ public class SaveBasketDtoValidationTests
     [Fact]
     public void LastCountAcceptsNullElementsFromLegacyCheckoutClients()
     {
-        var model = JsonSerializer.Deserialize<SaveBasketDTO>("{\\\"lastCount\\\":[null, 3]}");
+        var model = JsonSerializer.Deserialize<SaveBasketDTO>("{\"lastCount\":[null, 3]}");
 
         Assert.NotNull(model);
         Assert.Equal(new int?[] { null, 3 }, model!.LastCount);
