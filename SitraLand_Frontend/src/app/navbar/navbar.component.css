@@ -1224,3 +1224,36 @@ footer {
     font-size: 0.78rem;
   }
 }
+
+
+/* Admin workspace navigation: elevated, calm and consistent with the shared UI. */
+.admin-toolbar {
+  position:sticky; top:var(--sitra-nav-height,60px); z-index:900; display:flex; align-items:center;
+  gap:.55rem; flex-wrap:nowrap; overflow-x:auto; padding:.7rem max(1rem,calc((100vw - 1440px)/2));
+  margin-top:var(--sitra-nav-height,60px); direction:rtl; background:rgba(255,255,255,.94);
+  border-bottom:1px solid #e3eaec; box-shadow:0 8px 22px rgba(23,43,53,.055);
+  backdrop-filter:blur(16px); -webkit-overflow-scrolling:touch; scrollbar-width:thin;
+}
+.admin-toolbar-label {
+  color:#24413f; font-size:.85rem; font-weight:900; padding-inline-end:1rem; margin-inline-end:.25rem;
+  border-inline-end:1px solid #dfe7e9;
+}
+.admin-toolbar-link,.admin-toolbar-home {
+  min-height:42px; padding:.55rem 1rem; border-radius:11px; border:1px solid transparent;
+  color:#53666e!important; font-size:.86rem; font-weight:700; gap:.55rem;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+}
+.admin-toolbar-link:hover,.admin-toolbar-link:focus-visible {
+  color:#315c59!important; background:#f1f6f5; border-color:#e2ecea; outline:none;
+}
+.admin-toolbar-link.active {
+  color:#fff!important; background:linear-gradient(135deg,#527a75,#315c59);
+  border-color:#315c59; box-shadow:0 5px 13px rgba(49,92,89,.16);
+}
+.admin-toolbar-home { color:#a63b08!important; background:#fff7f2; border-color:#f4dfd2; }
+.admin-toolbar-home:hover,.admin-toolbar-home:focus-visible { color:#8d3105!important; background:#fff0e6; outline:none; }
+@media(max-width:767px) {
+  .admin-toolbar { gap:.35rem; padding:.55rem .65rem; }
+  .admin-toolbar-label { padding-inline-end:.65rem; font-size:.76rem; }
+  .admin-toolbar-link,.admin-toolbar-home { min-height:40px; padding:.45rem .7rem; font-size:.78rem; }
+}
