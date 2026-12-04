@@ -36,7 +36,6 @@ describe('CheckoutShopComponent', () => {
     expect(component.showConfirmAddress).toBe(false);
     expect(component.validationErrors.name).toBe('نام را وارد کنید.');
     expect(component.validationErrors.mobile).toBe('شماره همراه را وارد کنید.');
-    expect(component.validationErrors.nationalCode).toBe('کد ملی را وارد کنید.');
     expect(component.validationErrors.State).toBe('استان را وارد کنید.');
     expect(component.validationErrors.address).toBe('نشانی تحویل را وارد کنید.');
   });
@@ -56,6 +55,23 @@ describe('CheckoutShopComponent', () => {
     expect(component.showConfirmAddress).toBe(false);
     expect(component.validationErrors.mobile).toBe('شماره همراه باید با ۰۹ شروع شود و ۱۱ رقم باشد.');
     expect(component.validationErrors.nationalCode).toBe('کد ملی معتبر نیست؛ لطفاً کد ملی ۱۰ رقمی صحیح وارد کنید.');
+  });
+
+
+  it('allows checkout when national code is omitted', () => {
+    component.userInfo = {
+      name: 'علی',
+      lastName: 'رضایی',
+      mobile: '09123456789',
+      nationalCode: '',
+      State: 'تهران',
+      address: 'خیابان نمونه، پلاک ۱'
+    };
+
+    component.confirmAddressModal();
+
+    expect(component.showConfirmAddress).toBe(true);
+    expect(component.validationErrors).toEqual({});
   });
 
   it('trims valid customer details and opens address confirmation', () => {
