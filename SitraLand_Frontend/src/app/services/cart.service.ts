@@ -60,17 +60,29 @@ export class CartService {
     return this.readOrders();
   }
 
-  addProduct(id: number, quantity: number = 1): void {
+  addProduct(id: number, quantity: number = 1, maxQuantity: number = Number.POSITIVE_INFINITY): boolean {
+    const safeQuantity = Number(quantity);
+    const safeMaximum = Number(maxQuantity);
+    if (!Number.isInteger(safeQuantity) || safeQuantity < 1 || safeMaximum < 1) {
+      return false;
+    }
+
     const orders = this.readOrders();
     const index = orders.findIndex(x => x.id == id);
+    const currentQuantity = index !== -1 ? Math.max(0, Number(orders[index]['Number']) || 0) : 0;
+
+    if (currentQuantity + safeQuantity > safeMaximum) {
+      return false;
+    }
 
     if (index !== -1) {
-      orders[index]['Number'] = (Number(orders[index]['Number']) || 0) + quantity;
+      orders[index]['Number'] = currentQuantity + safeQuantity;
     } else {
-      orders.push({ id, Number: quantity });
+      orders.push({ id, Number: safeQuantity });
     }
 
     this.writeOrders(orders);
+    return true;
   }
 
   removeProduct(id: number): void {
