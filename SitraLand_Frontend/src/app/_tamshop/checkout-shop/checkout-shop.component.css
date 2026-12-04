@@ -344,3 +344,28 @@
     font-size: 12px !important;
   }
 }
+
+/* Checkout and account journey: calm, guided transaction surfaces */
+:host { display:block; }
+.appUserContainer { padding-top:calc(var(--sitra-nav-height,68px) + 1.3rem); }
+:host .container { max-width:1240px; }
+:host .main { border:1px solid #e2ebe7; border-radius:20px; background:#fff; box-shadow:0 10px 30px rgba(23,55,49,.055); }
+:host .ticketBox { padding:1rem; border-color:#e2ebe7; border-radius:15px; }
+:host .border-box { padding:1rem; border:1px solid #e3ebe7; border-radius:15px; background:#fff; }
+:host .title-in-border { color:#315c59; font-weight:900; }
+:host .progress { height:8px; background:#edf3ef; }
+:host .progress-bar { background:#47766d!important; }
+:host .fileUploader-checkout { border:1.5px dashed #b6ccc2!important; border-radius:14px!important; background:#f7faf8!important; }
+:host .button-radius, :host .btn { min-height:40px; border-radius:10px!important; font-weight:800; }
+:host .btn-danger { background:#315c59; border-color:#315c59; }
+:host .btn-danger:hover { background:#244743; border-color:#244743; }
+:host .border-bottom-address { border-color:#e7eeea; }
+:host ::ng-deep .p-dialog { max-width:calc(100vw - 2rem); border-radius:17px; overflow:hidden; }
+:host ::ng-deep .p-dialog .p-dialog-header { padding:1rem 1.2rem!important; background:#f5f9f6; color:#244743; font-weight:900; }
+:host ::ng-deep .p-dialog .p-dialog-content { padding:1.2rem; }
+@media(max-width:767px) {
+ .appUserContainer { padding-top:calc(var(--sitra-nav-height,68px) + .8rem); }
+ :host .main { border-radius:15px; }
+ :host .ticketBox,:host .border-box { padding:.75rem; }
+ :host .btn { max-width:100%; }
+}
