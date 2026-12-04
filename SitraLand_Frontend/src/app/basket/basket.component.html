@@ -33,7 +33,7 @@
                                     <th class="min-width">نام محصول</th>
                                     <th class="min-width"> قیمت محصول</th>
                                     <!-- تخفیف تا زمان پشتیبانی واقعی از سمت قیمت‌گذاری نمایش داده نمی‌شود. -->
-                                    <th class="min-width"> مبلغ پرداختی</th>
+                                    <th class="min-width"> مبلغ کالاها</th>
                                     <th class="min-width w-150">تعداد و عملیات</th>
                                 </tr>
                             </ng-template>
@@ -96,8 +96,8 @@
                     </div>
 
                     <div class="border-bottom pb-3 mt-3 text-center">
-                        <p class="mb-0">{{ totalPrice > 50000000 ? 'هزینه ارسال رایگان' : 'هزینه ارسال: پرداخت در محل' }}</p>
-                        <small>برای سفارش‌های کمتر از ۵ میلیون تومان، هزینه ارسال بر عهده مشتری است.</small>
+                        <p class="mb-0">هزینه و روش ارسال پس از بررسی سفارش توسط پشتیبانی هماهنگ می‌شود.</p>
+                        <small>مبلغ نمایش‌داده‌شده فقط مربوط به کالاهاست و هزینه ارسال جداگانه هماهنگ خواهد شد. ثبت سفارش در سایت بدون پرداخت انجام می‌شود.</small>
                     </div>
                     <button class="btn btn-danger w-100" (click)="saveOrder()" [disabled]="hasCheckoutIssues"> ثبت سفارش</button>
                     <small *ngIf="hasCheckoutIssues" class="text-danger d-block mt-2">پس از اصلاح تعداد یا حذف کالاهای ناموجود، امکان ادامه ثبت سفارش فعال می‌شود.</small>
