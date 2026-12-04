@@ -88,6 +88,15 @@ namespace SitraLand_Api.Services.Implementations
                 return result;
             }
 
+            // Products without a published price can be viewed, but cannot be purchased.
+            // Reject the whole basket before reserving any inventory.
+            if (products.Any(product => !product.Price.HasValue))
+            {
+                result.Message = "One or more products require a price before they can be ordered";
+                result.Code = (int)HttpStatusCode.Conflict;
+                return result;
+            }
+
             var productsById = products.ToDictionary(p => p.ProductId);
 
             long totalPrice = 0;
@@ -108,7 +117,7 @@ namespace SitraLand_Api.Services.Implementations
 
                 try
                 {
-                    totalPrice = checked(totalPrice + checked((long)product.Price * quantity));
+                    totalPrice = checked(totalPrice + checked((long)product.Price!.Value * quantity));
                 }
                 catch (OverflowException)
                 {
