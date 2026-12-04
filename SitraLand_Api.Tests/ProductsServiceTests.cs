@@ -102,7 +102,10 @@ public class ProductsServiceTests
 
         var result = await service.DeleteProduct(12);
 
-        var retainedProduct = await database.Context.Products.SingleAsync(p => p.ProductId == 12);
+        // ExecuteUpdate bypasses EF's change tracker, so reload the persisted row
+        // without reusing the already-tracked entity created by the test setup.
+        var retainedProduct = await database.Context.Products.AsNoTracking()
+            .SingleAsync(p => p.ProductId == 12);
         Assert.Equal(200, result.Code);
         Assert.False(retainedProduct.IsActive);
         Assert.Equal(7, retainedProduct.Count);
@@ -138,6 +141,7 @@ public class ProductsServiceTests
         var reloaded = await database.Context.Categories.AsNoTracking().SingleAsync();
         Assert.Equal("Novels", reloaded.CategoryTitle);
     }
+
     [Fact]
     public async Task GetCategory_ExcludesInactiveProducts()
     {
@@ -162,4 +166,3 @@ public class ProductsServiceTests
         Assert.Empty(((System.Collections.IEnumerable)result.Data!).Cast<object>());
     }
 }
-
