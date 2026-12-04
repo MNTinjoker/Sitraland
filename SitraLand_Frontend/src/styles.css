@@ -914,7 +914,7 @@ body:has(.admin-toolbar) .products-table-wrap,
 body:has(.admin-toolbar) .orders-table-wrap,
 body:has(.admin-toolbar) .appContainer .p-datatable,
 body:has(.admin-toolbar) .appUserContainer .p-datatable {
-  overflow:hidden; border:1px solid var(--admin-line); border-radius:15px; background:#fff;
+  overflow-x:auto; overflow-y:hidden; border:1px solid var(--admin-line); border-radius:15px; background:#fff;
   box-shadow:0 6px 22px rgba(23,43,53,.04);
 }
 body:has(.admin-toolbar) .p-datatable .p-datatable-thead>tr>th {
