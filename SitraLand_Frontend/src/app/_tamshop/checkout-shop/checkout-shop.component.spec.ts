@@ -74,6 +74,19 @@ describe('CheckoutShopComponent', () => {
     expect(component.validationErrors).toEqual({});
   });
 
+  it('normalizes missing last-count snapshots to numeric zero for API compatibility', () => {
+    expect((component as any).normalizeLastCount(undefined)).toBe(0);
+    expect((component as any).normalizeLastCount(null)).toBe(0);
+    expect((component as any).normalizeLastCount(4)).toBe(4);
+  });
+
+  it('extracts field validation details from ASP.NET validation responses', () => {
+    const message = (component as any).getOrderErrorMessage({
+      error: { errors: { LastCount: ['The JSON value could not be converted to System.Int32.'] } }
+    });
+    expect(message).toContain('موجودی کالا');
+  });
+
   it('trims valid customer details and opens address confirmation', () => {
     component.userInfo = {
       name: '  علی  ',
