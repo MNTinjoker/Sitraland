@@ -24,12 +24,16 @@ namespace SitraLand_Api.Services.Implementations
             _databaseContext = databaseContext;
         }
 
-        public async Task<ResponseGlobal> GetProduct(int productId)
+        public Task<ResponseGlobal> GetProduct(int productId) => GetProductInternal(productId, includeInactive: false);
+
+        public Task<ResponseGlobal> GetProductForAdmin(int productId) => GetProductInternal(productId, includeInactive: true);
+
+        private async Task<ResponseGlobal> GetProductInternal(int productId, bool includeInactive)
         {
             var result = new ResponseGlobal();
 
             var product = await _databaseContext.Products.AsNoTracking()
-                .Where(x => x.ProductId == productId && x.IsActive)
+                .Where(x => x.ProductId == productId && (includeInactive || x.IsActive))
                 .Select(p => new
                 {
                     p.Count,

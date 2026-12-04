@@ -126,6 +126,30 @@ public class ProductsServiceTests
     }
 
     [Fact]
+    public async Task GetProductForAdmin_ReturnsInactiveProductsForReactivation()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.Add(new Product
+        {
+            ProductId = 8,
+            ProductName = "Inactive product",
+            ProductDescription = "Inactive description",
+            Price = 1500,
+            Count = 2,
+            IsActive = false
+        });
+        await database.Context.SaveChangesAsync();
+
+        var service = CreateService(database);
+
+        var publicResult = await service.GetProduct(8);
+        var adminResult = await service.GetProductForAdmin(8);
+
+        Assert.Empty(((System.Collections.IEnumerable)publicResult.Data!).Cast<object>());
+        Assert.Single(((System.Collections.IEnumerable)adminResult.Data!).Cast<object>());
+    }
+
+    [Fact]
     public async Task SaveCategory_CreatesAndUpdatesRows()
     {
         using var database = new TestDatabase();

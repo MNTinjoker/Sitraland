@@ -272,7 +272,7 @@ export class ProductConfigComponent implements OnInit {
 
   async getProduct() {
     try {
-      let data: any = await this.mainService.getProduct(this.product.productId).toPromise();
+      let data: any = await this.mainService.getProductForAdmin(this.product.productId).toPromise();
       let info = data && data['data'] ? data['data'][0] : null;
       if (info) {
         this.editMode = true

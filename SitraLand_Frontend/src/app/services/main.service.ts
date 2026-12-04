@@ -34,6 +34,7 @@ export class MainService {
     return this.http.get<any>(this.url + '/api/products/getCategory/' + categoryId, { params, ...this.jsonHeaders });
   }
   getProduct(productId: any) { return this.http.get<any>(this.url + '/api/products/getProduct/' + productId, this.jsonHeaders); }
+  getProductForAdmin(productId: any) { return this.http.get<any>(this.url + '/api/products/getProductForAdmin/' + productId, this.jsonHeaders); }
   getProductGallery(productId: any) { return this.http.get<any>(this.url + '/api/products/getProductGallery/' + productId, this.jsonHeaders); }
   saveProductGallery(data: any) { return this.http.post(this.url + '/api/products/saveProductGallery', data, this.jsonHeaders); }
   deleteProductGalleryImage(productId: number, imagePath: string) { return this.http.post<any>(this.url + '/api/products/deleteProductGalleryImage', { productId, imagePath }, this.jsonHeaders); }
