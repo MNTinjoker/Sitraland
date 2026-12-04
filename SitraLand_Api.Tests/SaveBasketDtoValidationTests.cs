@@ -78,7 +78,6 @@ public class SaveBasketDtoValidationTests
     }
 
     [Theory]
-    [InlineData("")]
     [InlineData("123456789")]
     [InlineData("12345678901")]
     [InlineData("abcdefghij")]
@@ -91,6 +90,18 @@ public class SaveBasketDtoValidationTests
         model.NationalCode = nationalCode;
 
         Assert.NotEmpty(Validate(model));
+    }
+
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void MissingNationalCode_PassesValidation(string? nationalCode)
+    {
+        var model = ValidModel();
+        model.NationalCode = nationalCode;
+
+        Assert.Empty(Validate(model));
     }
 
     [Fact]

@@ -29,7 +29,7 @@ export class MainService {
   }
   deactivateProduct(productId: any) { return this.http.post<any>(this.url + '/api/products/deactivateProduct/' + productId, {}, this.jsonHeaders); }
   activateProduct(productId: any) { return this.http.post<any>(this.url + '/api/products/activateProduct/' + productId, {}, this.jsonHeaders); }
-  deleteProduct(productId: any) { return this.http.delete<any>(this.url + '/api/products/deleteProduct/' + productId, this.jsonHeaders); }
+  deleteProduct(productId: any) { return this.http.post<any>(this.url + '/api/products/deleteProduct/' + productId, {}, this.jsonHeaders); }
   getCategory(categoryId: any, page: number = 1, pageSize: number = 16, search?: string) {
     let params = new HttpParams().set('page', page).set('pageSize', pageSize);
     if (search) params = params.set('search', search);

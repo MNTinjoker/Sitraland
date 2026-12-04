@@ -12,6 +12,12 @@ public sealed class IranianNationalCodeAttribute : ValidationAttribute
 
     public override bool IsValid(object? value)
     {
+        // National code is optional at checkout; validate its format only when provided.
+        if (value is null || value is string optionalCode && string.IsNullOrWhiteSpace(optionalCode))
+        {
+            return true;
+        }
+
         if (value is not string code || code.Length != 10 ||
             code.Any(character => character < '0' || character > '9'))
         {

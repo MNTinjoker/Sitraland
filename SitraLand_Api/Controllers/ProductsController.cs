@@ -76,6 +76,15 @@ namespace SitraLand_Api.Controllers
             return StatusCode(result.Code, result);
         }
 
+        // POST compatibility route for hosting environments (such as IIS/WebDAV) that block DELETE verbs.
+        [HttpPost("deleteProduct/{productId}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteProductPost(int productId)
+        {
+            var result = await _productsService.DeleteProduct(productId);
+            return StatusCode(result.Code, result);
+        }
+
         [HttpDelete("deleteProduct/{productId}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteProduct(int productId)

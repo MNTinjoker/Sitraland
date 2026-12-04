@@ -176,8 +176,7 @@ export class CheckoutShopComponent implements OnInit {
     if (!String(this.userInfo.lastName || '').trim()) errors.lastName = 'نام خانوادگی را وارد کنید.';
     if (!mobile) errors.mobile = 'شماره همراه را وارد کنید.';
     else if (!/^09\d{9}$/.test(mobile)) errors.mobile = 'شماره همراه باید با ۰۹ شروع شود و ۱۱ رقم باشد.';
-    if (!nationalCode) errors.nationalCode = 'کد ملی را وارد کنید.';
-    else if (!this.isValidIranianNationalCode(nationalCode)) errors.nationalCode = 'کد ملی معتبر نیست؛ لطفاً کد ملی ۱۰ رقمی صحیح وارد کنید.';
+    if (nationalCode && !this.isValidIranianNationalCode(nationalCode)) errors.nationalCode = 'کد ملی معتبر نیست؛ لطفاً کد ملی ۱۰ رقمی صحیح وارد کنید.';
     if (!String(this.userInfo.State || '').trim()) errors.State = 'استان را وارد کنید.';
     if (!String(this.userInfo.address || '').trim()) errors.address = 'نشانی تحویل را وارد کنید.';
 
