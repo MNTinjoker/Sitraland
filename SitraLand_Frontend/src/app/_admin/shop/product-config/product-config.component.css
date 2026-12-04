@@ -34,3 +34,26 @@
   :host ::ng-deep .p-dialog .p-dialog-content { padding:.75rem; }
   .gallery { min-width:620px; }
 }
+
+
+/* Product create/edit workspace */
+:host .appContainer{max-width:1440px;margin:0 auto;padding:1.1rem 0 3rem}
+:host .container-fluid.px-5{padding-inline:clamp(.7rem,2.5vw,2.5rem)!important}
+:host .container-fluid>.mb-3.text-center{display:flex;align-items:center;justify-content:space-between;margin:0 0 1.5rem!important;padding:1.15rem 1.4rem;border:1px solid #e1eae8;border-radius:17px;background:linear-gradient(115deg,#fff,#f2f8f6);text-align:right!important}
+:host .container-fluid>.mb-3.text-center h4{padding:.2rem 0!important;margin:0;color:#203b3a!important;font-size:1.3rem;font-weight:900}
+:host .row.text-end{margin:0;padding:1.5rem;border:1px solid #e2eae8;border-radius:18px;background:#fff;box-shadow:0 8px 26px rgba(23,43,53,.045)}
+:host .sitra-label{font-size:.85rem;color:#385550}
+:host .form-control{min-height:44px;border-radius:10px;border-color:#dce6e4;padding:.6rem .8rem}
+:host .form-control:focus{border-color:#6b958d;box-shadow:0 0 0 3px rgba(67,116,108,.12)}
+:host .desciription{border-radius:10px}
+:host .form-check{padding:.85rem 2.1rem .85rem .8rem;border:1px solid #e4ece9;border-radius:12px;background:#f8fbfa}
+:host .form-check-input{float:right;margin-right:-1.5rem}
+:host .col-12.d-lg-flex{gap:1rem}
+:host .dashed_upload{border:2px dashed #b9d1cb;background:linear-gradient(145deg,#f8fbfa,#eff6f3)}
+:host .dashed_upload .cont h3{font-size:1.05rem;font-weight:900}
+:host .video-player{max-height:300px;object-fit:contain;background:#f6f8f8}
+:host .row.text-end>.col-12.mt-3.mb-5{margin:1rem 0 0!important;padding-top:1.2rem;border-top:1px solid #e7eeec!important}
+:host .row.text-end>.col-12.mt-3.mb-5 .btn{min-width:150px;min-height:44px;border-radius:11px;background:#315c59;border-color:#315c59;font-weight:900}
+:host ::ng-deep .ck.ck-editor__main>.ck-editor__editable{border-color:#dce6e4;border-radius:0 0 10px 10px}
+:host ::ng-deep .ck.ck-toolbar{border-color:#dce6e4;border-radius:10px 10px 0 0}
+@media(max-width:767px){:host .row.text-end{padding:.9rem;border-radius:14px}:host .container-fluid>.mb-3.text-center{padding:.9rem}:host .col-12.d-lg-flex{display:block!important}:host .col-lg-6{width:100%;padding-inline:0}:host .row.text-end>.col-12.mt-3.mb-5 .btn{width:100%}}
