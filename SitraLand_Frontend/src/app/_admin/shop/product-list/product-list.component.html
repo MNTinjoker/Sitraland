@@ -19,23 +19,16 @@
               <tr>
                 <th class="min-width">#</th>
                 <th class="min-width">تصویر</th>
-                <th class="widthTable">
-                  نام
-                </th>
+                <th class="widthTable">نام</th>
                 <th class="widthTable" pSortableColumn='count' pResizableColumn>
-                  تعداد <p-sortIcon field='count'>
-                  </p-sortIcon>
+                  تعداد <p-sortIcon field='count'></p-sortIcon>
                 </th>
-                <th  class="widthTable" pSortableColumn='price' pResizableColumn>
-                  قیمت <p-sortIcon field='price'>
-                  </p-sortIcon>
+                <th class="widthTable" pSortableColumn='price' pResizableColumn>
+                  قیمت <p-sortIcon field='price'></p-sortIcon>
                 </th>
-                <th class="widthTable">
-                  توضیحات
-                </th>
+                <th class="widthTable">توضیحات</th>
                 <th class="widthTable" pSortableColumn='isActive' pResizableColumn>
-                  فعال<p-sortIcon field='isActive'>
-                  </p-sortIcon>
+                  فعال <p-sortIcon field='isActive'></p-sortIcon>
                 </th>
                 <th class="min-width button-box"></th>
               </tr>
@@ -60,30 +53,27 @@
                   <img width="50" height="50" loading="lazy" [src]="server + product.imageFolderPath"
                     [alt]="'تصویر ' + product.productName" appImageFallback>
                 </td>
-                <td class="min-width">
-                  {{product.productName}}
-                </td>
-                <td class="min-width">
-                  {{product.count}}
-                </td>
-                <td class="min-width">
-                  {{product.price | inputNumberSplit}} ریال
-                </td>
-                <td class="min-width">
-                  {{product.productDescription}}
-                </td>
+                <td class="min-width">{{product.productName}}</td>
+                <td class="min-width">{{product.count}}</td>
+                <td class="min-width">{{product.price | inputNumberSplit}} ریال</td>
+                <td class="min-width">{{product.productDescription}}</td>
                 <td class="min-width">
                   <span class="product-status-badge" [class.active]="product.isActive" [class.inactive]="!product.isActive">
                     {{product.isActive ? 'فعال' : 'غیرفعال'}}
                   </span>
                 </td>
                 <td class="min-width button-box">
-                  <button class="btn btn-outline-primary mx-05" (click)='goToProductConfig(product.productId)' [attr.aria-label]="'ویرایش ' + product.productName">
+                  <button class="btn btn-outline-primary mx-05" (click)='goToProductConfig(product.productId)'
+                    [attr.aria-label]="'ویرایش ' + product.productName">
                     ویرایش
                   </button>
-                  <button class="btn btn-outline-danger mx-05" (click)='deleteProduct(product.productId)' [attr.aria-label]="'غیرفعال‌سازی ' + product.productName">
+                  <button *ngIf="product.isActive" class="btn btn-outline-danger mx-05"
+                    (click)='deleteProduct(product.productId)' [attr.aria-label]="'غیرفعال‌سازی ' + product.productName">
                     غیرفعال‌سازی
                   </button>
+                  <span *ngIf="!product.isActive" class="small text-muted d-inline-block mx-1">
+                    برای فعال‌سازی، محصول را ویرایش کنید
+                  </span>
                 </td>
               </tr>
             </ng-template>
@@ -101,7 +91,6 @@
               </tr>
             </ng-template>
           </p-table>
-
         </div>
       </div>
     </div>
