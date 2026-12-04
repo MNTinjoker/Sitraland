@@ -93,23 +93,83 @@ public class ProductsServiceTests
     }
 
     [Fact]
-    public async Task DeleteProduct_DeactivatesInsteadOfRemovingHistoricalProductData()
+    public async Task SetProductActive_DeactivatesAndReactivatesWithoutDeletingProduct()
     {
         using var database = new TestDatabase();
-        database.Context.Products.Add(CreateProduct(12, "Historical product", 2500, 7));
+        database.Context.Products.Add(CreateProduct(12, "Retained product", 2500, 7));
         await database.Context.SaveChangesAsync();
-
         var service = CreateService(database);
 
-        var result = await service.DeleteProduct(12);
+        var deactivated = await service.SetProductActive(12, false);
+        var inactiveProduct = await database.Context.Products.AsNoTracking().SingleAsync(p => p.ProductId == 12);
+        var activated = await service.SetProductActive(12, true);
+        var activeProduct = await database.Context.Products.AsNoTracking().SingleAsync(p => p.ProductId == 12);
 
-        // ExecuteUpdate bypasses EF's change tracker, so reload the persisted row
-        // without reusing the already-tracked entity created by the test setup.
-        var retainedProduct = await database.Context.Products.AsNoTracking()
-            .SingleAsync(p => p.ProductId == 12);
+        Assert.Equal(200, deactivated.Code);
+        Assert.False(inactiveProduct.IsActive);
+        Assert.Equal(200, activated.Code);
+        Assert.True(activeProduct.IsActive);
+        Assert.Equal(7, activeProduct.Count);
+    }
+
+    [Fact]
+    public async Task DeleteProduct_PermanentlyRemovesProductAndGalleryButPreservesOrderSnapshot()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.Add(new Product
+        {
+            ProductId = 12,
+            ProductName = "Historical product",
+            ProductDescription = "Snapshot must remain",
+            Price = 2500,
+            Count = 7,
+            IsActive = false,
+            ImageFolderPath = "Products/main.png"
+        });
+        database.Context.ProductGallerys.Add(new ProductGallery
+        {
+            ProductId = 12,
+            ImageFolderPath = new List<string> { "Products/main.png", "Products/extra.png" }
+        });
+        database.Context.Baskets.Add(new Basket
+        {
+            BasketId = 20,
+            Name = "Test",
+            LastName = "Customer",
+            Address = "Test address",
+            NationalCode = "0000000000",
+            ProductId = new[] { 12 },
+            Count = new[] { 1 },
+            Mobile = "09120000000",
+            Status = 0,
+            Ostan = "Tehran",
+            Titles = "Historical product",
+            LastCount = new[] { 7 },
+            BasketDate = "2026-12-04",
+            TotalPrice = 2500,
+            Items = new List<BasketItem>
+            {
+                new BasketItem
+                {
+                    BasketItemId = 30,
+                    ProductId = 12,
+                    ProductName = "Historical product",
+                    Quantity = 1,
+                    UnitPrice = 2500,
+                    ImageFolderPath = "Products/main.png"
+                }
+            }
+        });
+        await database.Context.SaveChangesAsync();
+
+        var result = await CreateService(database).DeleteProduct(12);
+
         Assert.Equal(200, result.Code);
-        Assert.False(retainedProduct.IsActive);
-        Assert.Equal(7, retainedProduct.Count);
+        Assert.False(await database.Context.Products.AnyAsync(p => p.ProductId == 12));
+        Assert.False(await database.Context.ProductGallerys.AnyAsync(g => g.ProductId == 12));
+        var historicalItem = await database.Context.BasketItems.AsNoTracking().SingleAsync(i => i.BasketItemId == 30);
+        Assert.Equal("Historical product", historicalItem.ProductName);
+        Assert.Equal(2500, historicalItem.UnitPrice);
     }
 
     [Fact]
