@@ -70,7 +70,7 @@
       <span>فروشگاه</span>
     </a>
     <a *ngFor="let menu of sidebarList" class="admin-toolbar-link" (click)="closeAfterClick()"
-      [routerLink]="menu.link" [class.active]="isAdminMenuActive(menu)"
+      [routerLink]="menu.link.split('#')[0]" [fragment]="menu.link.includes('#') ? menu.link.split('#')[1] : null" [class.active]="isAdminMenuActive(menu)"
       [attr.aria-current]="isAdminMenuActive(menu) ? 'page' : null">
       <i class="fa" [ngClass]="menu.icon" aria-hidden="true"></i>
       <span>{{menu.text}}</span>
