@@ -39,6 +39,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   txtPropertyList: any = [];
   textList: any = [];
   public album: any = [];
+  selectedQuantity = 1;
   productThumbCarouselOption: any = { navText: ['<i class="fa fa-chevron-left"></i>', '<i class="fa fa-chevron-right"></i>'], items: 3, dots: false, nav: false };
   categoryId: any;
   private routeSub?: Subscription;
@@ -77,6 +78,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     this.loader = true;
     this.notFound = false;
     this.productDetail = null;
+    this.selectedQuantity = 1;
     this.galleryImages = [];
     this.mainImage = '';
     this.changeDetectorRef.markForCheck();
@@ -139,20 +141,26 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     }
   }
 
+  changeQuantity(delta: number): void {
+    const stock = Math.max(0, Number(this.productDetail?.count) || 0);
+    this.selectedQuantity = Math.min(stock, Math.max(1, this.selectedQuantity + delta));
+  }
+
   addToCart() {
     if (!this.productDetail || this.productDetail.count < 1) {
       return;
     }
 
+    const availableStock = Math.max(0, Number(this.productDetail.count) || 0);
+    const quantity = Math.min(availableStock, Math.max(1, Number(this.selectedQuantity) || 1));
     try {
-      const availableStock = Number(this.productDetail.count) || 0;
-      const added = this.cartService.addProduct(this.productId, 1, availableStock);
+      const added = this.cartService.addProduct(this.productId, quantity, availableStock);
       if (!added) {
-        this.utilService.showNotify('تعداد درخواستی به سقف موجودی این محصول رسیده است.', 'warning');
+        this.utilService.showNotify('موجودی کافی برای تعداد انتخاب‌شده در سبد خرید وجود ندارد.', 'warning');
         return;
       }
 
-      this.utilService.showNotify(`محصول به سبد خریدت اضافه شد `, 'success');
+      this.utilService.showNotify(`${quantity} عدد از محصول به سبد خرید اضافه شد.`, 'success');
 
       if (this.productDetail.category != '13') {
         const swalWithBootstrapButtons: any = (swal as any).mixin({
@@ -196,9 +204,10 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
   getPropertyText() {
     const productName = this.escapeHtml(this.productDetail?.productName ?? '');
-    const price = this.escapeHtml(
-      (this.productDetail?.price ?? '').toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,')
-    );
+    const quantity = Math.max(1, Number(this.selectedQuantity) || 1);
+    const price = this.productDetail?.price == null
+      ? 'استعلام قیمت'
+      : this.escapeHtml((Number(this.productDetail.price) * quantity).toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,'));
     const details = (this.txtPropertyList || []).map(item =>
       `<p style="font-size:12px"><span style="font-weight:bold">${this.escapeHtml(item?.title)} : ${this.escapeHtml(item?.value)}</span></p>`
     ).join('');
@@ -207,8 +216,8 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
       '<div class="text-end">',
       '<p style="font-size:12px" class="sweetP">جزئیات سفارش به شرح زیر است</p>',
       `<p style="font-size:12px">کالا: <span style="font-weight:bold">${productName}</span></p>`,
-      '<p style="font-size:12px">به تعداد: <span style="font-weight:bold">۱ عدد</span></p>',
-      `<p style="font-size:12px">قیمت کلی: <span style="font-weight:bold">${price} ریال</span></p>`,
+      `<p style="font-size:12px">به تعداد: <span style="font-weight:bold">${quantity} عدد</span></p>`,
+      `<p style="font-size:12px">قیمت کلی: <span style="font-weight:bold">${price}${this.productDetail?.price == null ? '' : ' ریال'}</span></p>`,
       details,
       '</div>'
     ].join('');
