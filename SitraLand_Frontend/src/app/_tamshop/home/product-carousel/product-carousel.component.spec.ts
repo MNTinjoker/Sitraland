@@ -26,7 +26,7 @@ describe('ProductCarouselComponent', () => {
 
   it('passes the current stock limit to the cart service', () => {
     const cart = TestBed.inject(CartService);
-    vi.spyOn(cart, 'addProduct').and.returnValue(true);
+    vi.spyOn(cart, 'addProduct').mockReturnValue(true);
     vi.spyOn(TestBed.inject(UtilService), 'showNotify');
     component.allItemList = [{ productId: 8, count: 3 }];
 
