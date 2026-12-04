@@ -111,7 +111,11 @@ public class JwtSessionRevocationTests
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddIdentityCore<ApiUser>()
+        services.AddIdentityCore<ApiUser>(options =>
+            {
+                // Match the production Identity password policy.
+                options.Password.RequireNonAlphanumeric = false;
+            })
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<DatabaseContext>();
         services.AddSingleton(databaseContext);
