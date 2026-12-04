@@ -55,9 +55,9 @@
             <small *ngIf="validationErrors.mobile" id="mobileError" class="text-danger d-block mt-1">{{validationErrors.mobile}}</small>
           </div>
           <div class="col-lg-6 col-12">
-            <label class="form-label" for="nationalCode">کد ملی <span class="text-danger" aria-hidden="true">*</span></label>
+            <label class="form-label" for="nationalCode">کد ملی <span class="checkout-optional">اختیاری</span></label>
             <input type="text" class="form-control" id="nationalCode" name="nationalCode"
-              [(ngModel)]="userInfo.nationalCode" placeholder="کد ملی" required [attr.aria-invalid]="!!validationErrors.nationalCode" aria-describedby="nationalCodeError" OnlyNumber="true" maxlength="10" inputmode="numeric" />
+              [(ngModel)]="userInfo.nationalCode" placeholder="در صورت تمایل وارد کنید" [attr.aria-invalid]="!!validationErrors.nationalCode" aria-describedby="nationalCodeError" OnlyNumber="true" maxlength="10" inputmode="numeric" autocomplete="off" />
             <small *ngIf="validationErrors.nationalCode" id="nationalCodeError" class="text-danger d-block mt-1">{{validationErrors.nationalCode}}</small>
           </div>
           <div class="col-lg-6 col-12">
