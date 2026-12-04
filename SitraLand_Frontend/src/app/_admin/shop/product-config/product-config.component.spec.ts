@@ -61,10 +61,12 @@ describe('ProductConfigComponent', () => {
         imageFolderPath: 'Products/main.jpg'
       }]
     }) as any);
-    vi.spyOn(mainService, 'getProductGallery').mockReturnValue(of([
-      'Products/main.jpg',
-      'Products/other.jpg'
-    ]) as any);
+    vi.spyOn(mainService, 'getProductGallery').mockReturnValue(of({
+      data: [
+        'Products/main.jpg',
+        'Products/other.jpg'
+      ]
+    }) as any);
 
     await component.loadProductAndGallery();
 
