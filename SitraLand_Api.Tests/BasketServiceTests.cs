@@ -78,7 +78,7 @@ public class BasketServiceTests
     }
 
     [Fact]
-    public async Task SaveBasket_RejectsProductsWithoutPriceBeforeChangingInventory()
+    public async Task SaveBasket_AllowsProductsWithoutPriceAndReservesStock()
     {
         using var database = new TestDatabase();
         database.Context.Products.Add(new Product
@@ -94,10 +94,12 @@ public class BasketServiceTests
 
         var result = await new BasketService(database.Context).SaveBasket(CreateModel(new[] { 1 }, new[] { 2 }));
 
-        Assert.Equal(409, result.Code);
-        Assert.Contains("require a price", result.Message);
-        Assert.Empty(await database.Context.Baskets.ToListAsync());
-        Assert.Equal(5, await database.Context.Products.Select(p => p.Count).SingleAsync());
+        Assert.Equal(200, result.Code);
+        Assert.Equal(0L, result.Data);
+        var basket = await database.Context.Baskets.Include(x => x.Items).SingleAsync();
+        Assert.Equal(0L, basket.TotalPrice);
+        Assert.Null(Assert.Single(basket.Items).UnitPrice);
+        Assert.Equal(3, await database.Context.Products.Select(p => p.Count).SingleAsync());
     }
 
     [Fact]
