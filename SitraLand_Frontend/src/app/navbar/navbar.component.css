@@ -1257,3 +1257,65 @@ footer {
   .admin-toolbar-label { padding-inline-end:.65rem; font-size:.76rem; }
   .admin-toolbar-link,.admin-toolbar-home { min-height:40px; padding:.45rem .7rem; font-size:.78rem; }
 }
+
+
+/* Desktop admin navigation becomes a persistent right-hand workspace rail. */
+@media (min-width: 768px) {
+  .admin-toolbar {
+    position: fixed;
+    top: var(--sitra-nav-height, 60px);
+    right: 0;
+    bottom: 0;
+    width: 224px;
+    max-height: calc(100vh - var(--sitra-nav-height, 60px));
+    margin-top: 0;
+    padding: 1.25rem 0.9rem;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.45rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-bottom: 0;
+    border-left: 1px solid #e3eaec;
+    box-shadow: -8px 0 24px rgba(23,43,53,.045);
+  }
+  .admin-toolbar-label {
+    display: block;
+    padding: 0.3rem 0.5rem 1rem;
+    margin: 0 0 0.5rem;
+    border-inline-end: 0;
+    border-bottom: 1px solid #e3eaec;
+    font-size: 0.9rem;
+  }
+  .admin-toolbar-link,
+  .admin-toolbar-home {
+    width: 100%;
+    justify-content: flex-start;
+    min-height: 46px;
+    padding: 0.65rem 0.8rem;
+    border-radius: 12px;
+    text-align: right;
+  }
+  .admin-toolbar-link.active {
+    box-shadow: 0 5px 13px rgba(49,92,89,.16);
+  }
+}
+@media (max-width: 767px) {
+  .admin-toolbar {
+    position: sticky;
+    top: var(--sitra-nav-height, 60px);
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    max-height: none;
+    margin-top: var(--sitra-nav-height, 60px);
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-left: 0;
+    border-bottom: 1px solid #e3eaec;
+  }
+  .admin-toolbar-label { flex: 0 0 auto; border-bottom: 0; }
+}
