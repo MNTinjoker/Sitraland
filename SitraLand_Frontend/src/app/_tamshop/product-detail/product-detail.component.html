@@ -48,17 +48,19 @@
                 <span *ngIf="productDetail.count < 1" class="text-danger" role="status">ناموجود</span>
               </div>
               <div class="d-flex pb-3 mt-2 justify-content-between">
-                <p class="mb-0"> مبلغ </p>
+                <p class="mb-0">مبلغ</p>
                 <div class="d-flex justify-content-center">
-                  <p class="mb-0 h6 ms-1 tamCoin-number">{{productDetail.price | inputNumberSplit}}
-                    <small>ریال</small>
+                  <p *ngIf="productDetail.price != null; else detailPriceInquiry" class="mb-0 h6 ms-1 tamCoin-number">
+                    {{productDetail.price | inputNumberSplit}} <small>ریال</small>
                   </p>
+                  <ng-template #detailPriceInquiry><p class="mb-0 h6 text-primary">استعلام قیمت</p></ng-template>
                 </div>
               </div>
             </div>
             <div class="col-12 text-center pt-4 border-top">
-              <button (click)="addToCart()" class="btn btn-danger pointer" [disabled]="productDetail.count < 1">
-                افزودن به سبد خرید
+              <button (click)="addToCart()" class="btn btn-danger pointer"
+                [disabled]="productDetail.count < 1 || productDetail.price == null">
+                {{productDetail.price == null ? 'قیمت نیازمند استعلام است' : 'افزودن به سبد خرید'}}
               </button>
             </div>
           </div>

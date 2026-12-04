@@ -59,11 +59,13 @@
                 <h3 class="product-card-name">{{item.productName}}</h3>
                 <div class="product-card-footer">
                   <div class="product-card-price" [class.is-empty]="item.count == 0">
-                    {{item.price | inputNumberSplit}}
-                    <small>ریال</small>
+                    <ng-container *ngIf="item.price != null; else categoryPriceInquiry">
+                      {{item.price | inputNumberSplit}} <small>ریال</small>
+                    </ng-container>
+                    <ng-template #categoryPriceInquiry>استعلام قیمت</ng-template>
                   </div>
-                  <button class="product-card-add" type="button" [disabled]="item.count == 0"
-                    [title]="item.count == 0 ? 'ناموجود' : 'افزودن به سبد خرید'"
+                  <button class="product-card-add" type="button" [disabled]="item.count == 0 || item.price == null"
+                    [title]="item.price == null ? 'استعلام قیمت' : (item.count == 0 ? 'ناموجود' : 'افزودن به سبد خرید')"
                     (click)="addToCart(item.productId, $event)">
                     <i class="fa fa-cart-plus"></i>
                   </button>

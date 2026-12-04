@@ -98,6 +98,7 @@ export class ProductConfigComponent implements OnInit {
     } else {
       this.product.productId = -1;
       this.product.categorySelected = null;
+      this.product.price = null;
       this.product.isActive = false;
       this.title = "ساخت محصول";
     }

@@ -55,7 +55,10 @@
                 </td>
                 <td class="min-width">{{product.productName}}</td>
                 <td class="min-width">{{product.count}}</td>
-                <td class="min-width">{{product.price | inputNumberSplit}} ریال</td>
+                <td class="min-width">
+                  <ng-container *ngIf="product.price != null; else productPriceInquiry">{{product.price | inputNumberSplit}} ریال</ng-container>
+                  <ng-template #productPriceInquiry><span class="text-muted">استعلام قیمت</span></ng-template>
+                </td>
                 <td class="min-width">{{product.productDescription}}</td>
                 <td class="min-width">
                   <span class="product-status-badge" [class.active]="product.isActive" [class.inactive]="!product.isActive">
