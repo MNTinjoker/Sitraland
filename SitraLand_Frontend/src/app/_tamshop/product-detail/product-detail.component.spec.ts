@@ -64,7 +64,7 @@ describe('ProductDetailComponent', () => {
 
   it('adds the selected quantity without exceeding available stock', () => {
     const cart = TestBed.inject(CartService);
-    vi.spyOn(cart, 'addProduct').and.returnValue(true);
+    vi.spyOn(cart, 'addProduct').mockReturnValue(true);
     component.productId = 42;
     component.productDetail = { count: 5, category: '13', price: null };
     component.selectedQuantity = 3;
