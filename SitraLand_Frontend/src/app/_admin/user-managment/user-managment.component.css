@@ -126,3 +126,28 @@
   .appContainer .user-filter-row th { min-width:155px; }
   .appContainer .container-fluid.mt-2 { padding-inline:.25rem; }
 }
+
+
+/* User administration - directory, role editor and credential reset */
+:host .appContainer{max-width:1440px;padding:1.2rem clamp(.5rem,2vw,1.5rem) 3rem}
+:host .appContainer>.text-end>.row{padding:0!important}
+:host .admin-page-header{min-height:86px;padding:1.2rem 1.4rem;border:1px solid #e1eae8;border-radius:17px;background:linear-gradient(115deg,#fff,#f2f8f6);box-shadow:0 8px 24px rgba(23,43,53,.045)}
+:host .admin-page-header h4{font-size:1.25rem;font-weight:900;color:#203b3a!important}
+:host .container-fluid.mt-2>.row{margin:1rem 0!important;padding:1.25rem!important;border:1px solid #e1e9e8;border-radius:17px;background:#fff;box-shadow:0 7px 22px rgba(23,43,53,.04)}
+:host .container-fluid.mt-2>.row.bg-white{background:#fff!important}
+:host label{color:#405a58;font-weight:800}
+:host .form-control{min-height:43px;border-radius:10px;border-color:#dce6e4}
+:host .container-fluid.mt-2>.row h5{font-size:1rem;font-weight:900;color:#244542}
+:host .container-fluid.mt-2>.row .btn{min-height:40px;padding-inline:1rem;border-radius:10px;font-weight:800}
+:host .user-list-tabs{padding:.8rem;border:1px solid #e5ecea;border-radius:13px;background:#f8fbfa}
+:host .user-list-tabs .btn{min-height:42px;border:1px solid #d9e5e2!important;background:#fff!important;color:#49615d!important}
+:host .user-list-tabs .btn.active{background:#315c59!important;border-color:#315c59!important;color:#fff!important;box-shadow:0 5px 13px rgba(49,92,89,.15)}
+:host ::ng-deep .p-datatable{overflow:hidden;border:1px solid #e3ebe9;border-radius:14px}
+:host ::ng-deep .p-datatable .p-datatable-thead>tr:first-child>th{padding:.95rem .8rem;background:#f1f6f4;color:#36534f;border-color:#e5ecea;font-weight:900;font-size:.82rem}
+:host ::ng-deep .p-datatable .p-datatable-thead>tr.user-filter-row>th{padding:.55rem;background:#fafcfb;border-color:#edf1f0}
+:host ::ng-deep .p-datatable .p-datatable-tbody>tr>td{padding:.8rem;border-color:#edf1f0;color:#465b62;font-size:.85rem}
+:host ::ng-deep .p-datatable .p-datatable-tbody>tr:hover{background:#f8fbfa}
+:host ::ng-deep .p-paginator{padding:.75rem;background:#fafcfb;border-color:#edf1f0}
+:host .widthClassPrime{min-width:0}
+:host .widthClassPrime .btn{min-height:36px;border-radius:9px;background:#315c59;border-color:#315c59}
+@media(max-width:767px){:host .appContainer{padding:.6rem .35rem 5rem}:host .container-fluid.mt-2>.row{padding:.75rem!important}:host .user-list-tabs .btn{flex:1 1 calc(50% - .5rem)}:host .container-fluid.mt-2>.row .col-md-4{width:100%}}
