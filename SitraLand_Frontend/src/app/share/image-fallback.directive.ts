@@ -10,7 +10,7 @@ import { Directive, ElementRef, HostListener } from '@angular/core';
   selector: 'img[appImageFallback]'
 })
 export class ImageFallbackDirective {
-  private static readonly placeholder = 'assets/images/product-placeholder.svg';
+  private static readonly placeholder = '/assets/images/product-placeholder.svg';
 
   private applied = false;
 
