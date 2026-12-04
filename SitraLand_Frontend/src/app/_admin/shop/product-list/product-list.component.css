@@ -162,3 +162,9 @@
 :host ::ng-deep .products-table-wrap .p-paginator{background:#f4f8f6!important}
 :host ::ng-deep .products-table-wrap .p-datatable-tbody>tr>td:nth-child(3){font-weight:800;color:#294642}
 :host ::ng-deep .products-table-wrap .p-datatable-tbody>tr>td:nth-child(6){max-width:260px;white-space:normal;overflow-wrap:anywhere}
+
+/* Keep the three product lifecycle actions readable without dark button surfaces. */
+.products-table-wrap .button-box .btn-outline-warning { color:#8a6413; border-color:#e5c76d; background:#fffaf0; }
+.products-table-wrap .button-box .btn-outline-success { color:#176b3a; border-color:#a9d8b8; background:#f1faf4; }
+.products-table-wrap .button-box .btn-outline-danger { color:#a8323c; border-color:#e6b5b9; background:#fff6f6; }
+@media(max-width:767px){.products-table-wrap .button-box{width:290px}}
