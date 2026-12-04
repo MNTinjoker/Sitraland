@@ -103,6 +103,36 @@ public class BasketServiceTests
     }
 
     [Fact]
+    public async Task SaveBasket_MixedPricedAndUnpricedItemsKeepsFinalTotalAsUnknown()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.AddRange(
+            CreateProduct(1, "Priced item", 1200, 4),
+            new Product
+            {
+                ProductId = 2,
+                ProductName = "Price on request",
+                ProductDescription = "desc",
+                Price = null,
+                Count = 3,
+                IsActive = true
+            });
+        await database.Context.SaveChangesAsync();
+
+        var result = await new BasketService(database.Context).SaveBasket(
+            CreateModel(new[] { 1, 2 }, new[] { 1, 2 }));
+
+        Assert.Equal(200, result.Code);
+        Assert.Equal(0L, result.Data);
+        var basket = await database.Context.Baskets.Include(x => x.Items).SingleAsync();
+        Assert.Equal(0L, basket.TotalPrice);
+        Assert.Equal(1200, basket.Items.Single(x => x.ProductId == 1).UnitPrice);
+        Assert.Null(basket.Items.Single(x => x.ProductId == 2).UnitPrice);
+        var stock = await database.Context.Products.AsNoTracking().OrderBy(x => x.ProductId).Select(x => x.Count).ToListAsync();
+        Assert.Equal(new[] { 3, 1 }, stock);
+    }
+
+    [Fact]
     public async Task SaveBasket_RejectsTotalPriceOverflowBeforeChangingInventory()
     {
         using var database = new TestDatabase();
