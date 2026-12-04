@@ -43,8 +43,9 @@
           <div class="col-md-4 mb-3">
             <label for="newUserPassword">رمز عبور جدید</label>
             <input id="newUserPassword" type="password" class="form-control" [(ngModel)]="newPassword"
-              name="newUserPassword" autocomplete="new-password" minlength="6" maxlength="100">
+              name="newUserPassword" autocomplete="new-password" minlength="6" maxlength="100" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{6,100}" aria-describedby="adminPasswordPolicy">
           </div>
+          <div class="col-12"><small id="adminPasswordPolicy" class="text-muted">رمز باید حداقل ۶ کاراکتر و شامل حداقل یک حرف کوچک انگلیسی، یک حرف بزرگ انگلیسی و یک عدد باشد.</small></div>
           <div class="col-md-4 mb-3">
             <label for="confirmUserPassword">تکرار رمز عبور جدید</label>
             <input id="confirmUserPassword" type="password" class="form-control" [(ngModel)]="confirmPassword"
