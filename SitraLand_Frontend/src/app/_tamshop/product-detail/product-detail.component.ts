@@ -140,7 +140,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   }
 
   addToCart() {
-    if (!this.productDetail || this.productDetail.count < 1 || this.productDetail.price == null) {
+    if (!this.productDetail || this.productDetail.count < 1) {
       return;
     }
 
