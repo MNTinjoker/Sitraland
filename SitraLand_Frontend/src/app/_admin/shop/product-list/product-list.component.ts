@@ -98,12 +98,12 @@ export class ProductListComponent implements OnInit, OnDestroy {
 
   deleteProduct(id: any) {
     this.utilService.sweetAlert({
-      message: "از حذف اطمینان دارید؟"
+      message: "این محصول از فروشگاه غیرفعال می‌شود؛ اطلاعات و سوابق سفارش آن حفظ خواهد شد. ادامه می‌دهید؟"
     }).then(async check => {
       if (check.value) {
         try {
           await this.mainService.deleteProduct(id).toPromise();
-          this.utilService.showNotify('با موفقیت حذف شد', 'success')
+          this.utilService.showNotify('محصول با موفقیت غیرفعال شد', 'success')
           this.loadProducts(this.lastLazyEvent);
         } catch (error) {
           this.utilService.showNotify('خطایی پیش آمده', 'error')

@@ -215,29 +215,25 @@ namespace SitraLand_Api.Services.Implementations
             if (productId < 1)
             {
                 result.Message = "Invalid Body Request";
+                result.Code = (int)HttpStatusCode.BadRequest;
                 return result;
             }
 
-            var productExists = await _databaseContext.Products.AnyAsync(q => q.ProductId == productId);
-            if (!productExists)
+            // Products may be referenced by pending orders. Keep the product row and
+            // gallery so cancellation can still restore inventory and order history
+            // remains resolvable; inactive products are excluded from the storefront.
+            var affected = await _databaseContext.Products
+                .Where(q => q.ProductId == productId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(p => p.IsActive, false));
+
+            if (affected == 0)
             {
                 result.Message = "Submitted Data Is Invalid";
+                result.Code = (int)HttpStatusCode.NotFound;
                 return result;
             }
 
-            await using var transaction = await _databaseContext.Database.BeginTransactionAsync();
-
-            await _databaseContext.ProductGallerys
-                .Where(g => g.ProductId == productId)
-                .ExecuteDeleteAsync();
-
-            await _databaseContext.Products
-                .Where(q => q.ProductId == productId)
-                .ExecuteDeleteAsync();
-
-            await transaction.CommitAsync();
-
-            result.Message = "Success";
+            result.Message = "Product deactivated; historical order references retained";
             result.Data = 1;
             result.Code = (int)HttpStatusCode.OK;
             return result;
