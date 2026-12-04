@@ -42,6 +42,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   productThumbCarouselOption: any = { navText: ['<i class="fa fa-chevron-left"></i>', '<i class="fa fa-chevron-right"></i>'], items: 3, dots: false, nav: false };
   categoryId: any;
   private routeSub?: Subscription;
+  private productLoadRequestId = 0;
 
   ngOnInit() {
     this.propertyOption = {
@@ -52,6 +53,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     this.routeSub = this.activeRoute.paramMap.subscribe(async params => {
       const id = +(params.get('id') || 0);
       if (!id) {
+        this.productLoadRequestId++;
         this.productDetail = null;
         this.notFound = true;
         this.loader = false;
@@ -60,15 +62,18 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
       }
 
       this.productId = id;
-      await this.loadProduct();
+      await this.loadProduct(id);
     });
   }
 
   ngOnDestroy(): void {
+    this.productLoadRequestId++;
     this.routeSub?.unsubscribe();
   }
 
-  async loadProduct() {
+  async loadProduct(productId: number = this.productId) {
+    const requestId = ++this.productLoadRequestId;
+    this.productId = productId;
     this.loader = true;
     this.notFound = false;
     this.productDetail = null;
@@ -77,7 +82,12 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     this.changeDetectorRef.markForCheck();
 
     try {
-      const data: any = await this.mainService.getProduct(this.productId).toPromise();
+      const data: any = await this.mainService.getProduct(productId).toPromise();
+      // A route change may start a newer request before this response arrives.
+      if (requestId !== this.productLoadRequestId) {
+        return;
+      }
+
       this.productDetail = data?.['data'] ? data['data'][0] : null;
       this.categoryId = this.productDetail ? this.productDetail['categoryId'] : null;
 
@@ -86,13 +96,18 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
         return;
       }
 
-      await this.getProductGallery();
+      await this.getProductGallery(productId, requestId);
     } catch (error) {
+      if (requestId !== this.productLoadRequestId) {
+        return;
+      }
       this.utilService.showNotify('خطا در دریافت اطلاعات محصول', 'error');
       this.notFound = true;
     } finally {
-      this.loader = false;
-      this.changeDetectorRef.markForCheck();
+      if (requestId === this.productLoadRequestId) {
+        this.loader = false;
+        this.changeDetectorRef.markForCheck();
+      }
     }
   }
 
@@ -100,14 +115,17 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     this.loadProduct();
   }
 
-  async getProductGallery() {
+  async getProductGallery(productId: number = this.productId, requestId: number = this.productLoadRequestId) {
     this.galleryImages = [];
     if (this.productDetail && this.productDetail.imageFolderPath) {
       this.galleryImages.push(this.productDetail.imageFolderPath);
     }
 
     try {
-      let res = await this.mainService.getProductGallery(this.productId).toPromise();
+      let res = await this.mainService.getProductGallery(productId).toPromise();
+      if (requestId !== this.productLoadRequestId) {
+        return;
+      }
       (res?.['data'] || []).forEach((path: string) => {
         if (path && this.galleryImages.indexOf(path) === -1) {
           this.galleryImages.push(path);
@@ -117,7 +135,9 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
       // The gallery is optional; the main product image is still shown.
     }
 
-    this.mainImage = this.galleryImages.length > 0 ? this.galleryImages[0] : '';
+    if (requestId === this.productLoadRequestId) {
+      this.mainImage = this.galleryImages.length > 0 ? this.galleryImages[0] : '';
+    }
   }
 
   addToCart() {
