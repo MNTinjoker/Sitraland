@@ -618,7 +618,12 @@
   }
 
   .hero-content {
-    margin-inline-start: 0;
+    /* The desktop text column reserves 46% for the side-by-side image.
+       On mobile the image is stacked above, so release that reserved space. */
+    margin-inline: 0;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     padding: 1.2rem 1.1rem 1.4rem;
     max-width: none;
   }
