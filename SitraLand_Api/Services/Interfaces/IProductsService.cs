@@ -12,6 +12,7 @@ namespace SitraLand_Api.Services.Interfaces
         Task<ResponseGlobal> GetProductForAdmin(int productId);
         Task<ResponseGlobal> SaveProduct(SaveProductsDTO model);
         Task<ResponseGlobal> DeleteProduct(int productId);
+        Task<ResponseGlobal> SetProductActive(int productId, bool isActive);
         Task<ResponseGlobal> GetCategories();
         Task<ResponseGlobal> GetCategory(int categoryId, int page = 1, int pageSize = 16, string? search = null);
         Task<ResponseGlobal> SaveCategory(SaveCategoryDTO model);
