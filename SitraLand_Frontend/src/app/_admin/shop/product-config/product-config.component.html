@@ -20,15 +20,15 @@
           <input type="text" class="form-control" id="title" name="title" [(ngModel)]="product.title" placeholder="نام کامل محصول را وارد کنید">
         </div>
         <div class="col-lg-3 col-md-6 col-12">
-          <label class="sitra-label" for="price">قیمت محصول <span class="required-mark">*</span></label>
+          <label class="sitra-label" for="price">قیمت محصول <span class="optional-mark">اختیاری</span></label>
           <div class="price-field">
-            <input #price="ngModel" class="form-control" id="price" name="price" [ngModel]="priceDisplay"
-              (ngModelChange)="onPriceChange($event)" OnlyNumber="true" required min="1" inputmode="numeric"
-              placeholder="مثلاً 1,250,000" [class.is-invalid]="price.invalid && price.touched" aria-describedby="priceHint">
+            <input class="form-control" id="price" name="price" [ngModel]="priceDisplay"
+              (ngModelChange)="onPriceChange($event)" OnlyNumber="true" min="1" inputmode="numeric"
+              placeholder="مثلاً 1,250,000 — در صورت نامشخص بودن خالی بگذارید" aria-describedby="priceHint">
             <span>ریال</span>
           </div>
-          <p class="field-hint" id="priceHint" *ngIf="product.price > 0">{{product.price | inputNumberSplit}} ریال</p>
-          <p class="field-error" *ngIf="price.invalid && price.touched">قیمت محصول را وارد کنید.</p>
+          <p class="field-hint" id="priceHint" *ngIf="product.price != null && product.price > 0">{{product.price | inputNumberSplit}} ریال</p>
+          <p class="field-hint" *ngIf="product.price == null">بدون قیمت ثبت می‌شود و در فروشگاه با عنوان «استعلام قیمت» نمایش داده خواهد شد.</p>
         </div>
         <div class="col-lg-3 col-md-6 col-12">
           <label class="sitra-label" for="count">تعداد موجودی</label>
