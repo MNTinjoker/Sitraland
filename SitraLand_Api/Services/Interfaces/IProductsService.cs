@@ -9,6 +9,7 @@ namespace SitraLand_Api.Services.Interfaces
     {
         Task<ResponseGlobal> GetProducts(int page = 1, int pageSize = 10, string? search = null, string? sortField = null, string? sortOrder = null);
         Task<ResponseGlobal> GetProduct(int productId);
+        Task<ResponseGlobal> GetProductForAdmin(int productId);
         Task<ResponseGlobal> SaveProduct(SaveProductsDTO model);
         Task<ResponseGlobal> DeleteProduct(int productId);
         Task<ResponseGlobal> GetCategories();
