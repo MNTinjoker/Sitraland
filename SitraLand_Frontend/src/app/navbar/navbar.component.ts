@@ -278,6 +278,17 @@ export class NavbarComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
+  isAdminMenuActive(menu: imenu): boolean {
+    const currentUrl = this.router.url.split('?')[0];
+
+    // Product creation and editing belong to the products section as well.
+    if (menu.link === '/admin/product-list') {
+      return currentUrl === '/admin/product-list' || currentUrl.startsWith('/admin/product-config');
+    }
+
+    return currentUrl === menu.link;
+  }
+
   seeUserMenu() {
     const url = location.pathname.split("?")[0];
     // Always show admin navigation on admin routes for admin users.
