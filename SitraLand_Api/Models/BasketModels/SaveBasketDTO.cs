@@ -16,9 +16,8 @@ namespace SitraLand_Api.Models.BasketModels
         [StringLength(1000, MinimumLength = 5)]
         public string Address { get; set; }
 
-        [Required]
         [IranianNationalCode]
-        public string NationalCode { get; set; }
+        public string? NationalCode { get; set; }
 
         [Required]
         public Guid? RequestId { get; set; }
