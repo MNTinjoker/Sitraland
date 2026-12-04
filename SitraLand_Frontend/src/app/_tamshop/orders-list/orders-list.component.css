@@ -371,3 +371,15 @@
 :host ::ng-deep .orders-table-wrap .p-datatable-thead>tr:first-child>th{background:#eaf1ee!important;color:#294a45!important}
 :host ::ng-deep .orders-table-wrap .p-datatable-thead>tr:nth-child(2)>th{background:#f7faf8!important}
 :host ::ng-deep .orders-table-wrap .p-paginator{background:#f4f8f6!important}
+
+
+/* Account order list must clear the fixed navigation and remain usable on phones. */
+:host .appUserContainer.main { padding-top:calc(var(--sitra-nav-height,68px) + 1.2rem); }
+@media(max-width:767px) {
+ :host .appUserContainer.main { padding-top:calc(var(--sitra-nav-height,68px) + .7rem); }
+ :host .appUserContainer.main>.row>div:first-child { padding:.9rem 1rem; }
+ :host .orders-table-wrap { overflow-x:auto; overscroll-behavior-inline:contain; -webkit-overflow-scrolling:touch; }
+ :host ::ng-deep .orders-table-wrap .p-datatable-table { min-width:920px; }
+ :host ::ng-deep .orders-table-wrap .p-paginator { justify-content:center; flex-wrap:wrap; gap:.25rem; padding:.55rem .3rem; }
+ :host .orders-table-wrap .button-box .btn { margin:.15rem .1rem; }
+}
