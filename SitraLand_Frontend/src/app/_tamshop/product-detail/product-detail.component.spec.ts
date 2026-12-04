@@ -9,15 +9,22 @@ import { UtilService } from 'src/app/services/util.service';
 describe('ProductDetailComponent', () => {
   let component: ProductDetailComponent;
   let fixture: ComponentFixture<ProductDetailComponent>;
-  let mainService: jasmine.SpyObj<MainService>;
+  let mainService: any;
+  let galleryCalls: number[];
 
   beforeEach(async () => {
-    mainService = jasmine.createSpyObj<MainService>('MainService', ['getProduct', 'getProductGallery']);
-    mainService.getProductGallery.and.returnValue(of({ data: [] }) as any);
+    galleryCalls = [];
+    mainService = {
+      getProduct: () => of({ data: [] }),
+      getProductGallery: (id: number) => {
+        galleryCalls.push(id);
+        return of({ data: [] });
+      }
+    };
 
     configureTestBed(ProductDetailComponent, ProductDetailModule);
     TestBed.overrideProvider(MainService, { useValue: mainService });
-    TestBed.overrideProvider(UtilService, { useValue: jasmine.createSpyObj('UtilService', ['showNotify']) });
+    TestBed.overrideProvider(UtilService, { useValue: { showNotify: () => { } } });
     await TestBed.compileComponents();
   });
 
@@ -33,9 +40,9 @@ describe('ProductDetailComponent', () => {
 
   it('keeps the newest product when an older route request resolves last', async () => {
     const pending: { [id: number]: any } = {};
-    mainService.getProduct.and.callFake((id: number) => new Observable(observer => {
+    mainService.getProduct = (id: number) => new Observable<any>(observer => {
       pending[id] = observer;
-    }) as any);
+    });
 
     const olderRequest = component.loadProduct(1);
     const newerRequest = component.loadProduct(2);
@@ -51,6 +58,6 @@ describe('ProductDetailComponent', () => {
     expect(component.productId).toBe(2);
     expect(component.productDetail.productId).toBe(2);
     expect(component.productDetail.productName).toBe('محصول جدید');
-    expect(mainService.getProductGallery).toHaveBeenCalledWith(2);
+    expect(galleryCalls).toEqual([2]);
   });
 });
