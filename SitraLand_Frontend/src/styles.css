@@ -653,7 +653,7 @@ input[type='search'] {
   flex-wrap: wrap;
 }
 
-/* The floating button of the call and the whatsapp. */
+/* Floating phone contact button. */
 .sitra-float-contact {
   position: fixed;
   inset-inline-end: 1rem;
@@ -677,10 +677,6 @@ input[type='search'] {
 
 .sitra-float-contact .sitra-float-call {
   background: var(--sitra-primary);
-}
-
-.sitra-float-contact .sitra-float-whatsapp {
-  background: #25d366;
 }
 
 .sitra-float-contact img {
