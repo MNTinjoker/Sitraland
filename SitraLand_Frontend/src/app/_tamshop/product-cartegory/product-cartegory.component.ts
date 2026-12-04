@@ -180,7 +180,13 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
     }
 
     try {
-      this.cartService.addProduct(id, 1);
+      const product = this.productList.find((item: any) => Number(item.productId) === Number(id));
+      const availableStock = Number(product?.count) || 0;
+      const added = this.cartService.addProduct(id, 1, availableStock);
+      if (!added) {
+        this.utilService.showNotify('تعداد درخواستی به سقف موجودی این محصول رسیده است.', 'warning');
+        return;
+      }
       this.utilService.showNotify(`محصول به سبد خریدت اضافه شد `, 'success');
     } catch (error) {
       this.utilService.showNotify('خطا در افزودن به سبد خرید', 'error');
