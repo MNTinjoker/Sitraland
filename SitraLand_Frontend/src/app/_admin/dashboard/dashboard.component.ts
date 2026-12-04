@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { MainService } from 'src/app/services/main.service';
-import { UtilService } from 'src/app/services/util.service';
 
 @Component({
   standalone: false,
@@ -20,7 +19,6 @@ export class AdminDashboardComponent implements OnInit {
   constructor(
     private mainService: MainService,
     private router: Router,
-    private utilService: UtilService,
     private cdr: ChangeDetectorRef
   ) { }
 
