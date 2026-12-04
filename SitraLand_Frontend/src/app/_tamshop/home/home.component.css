@@ -661,3 +661,23 @@
   outline-offset: 3px;
   box-shadow: 0 0 0 5px rgba(20, 35, 40, 0.65);
 }
+
+
+/* Keep the home-page category strip usable on narrow screens. */
+@media (max-width: 767px) {
+  .container-category {
+    justify-content: flex-start;
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .option-category {
+    flex: 0 0 104px;
+    min-width: 104px;
+  }
+}
