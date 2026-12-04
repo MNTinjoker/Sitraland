@@ -146,25 +146,13 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     }
 
     try {
-      const orders = this.cartService.getOrders();
-      const index = orders.findIndex((x: any) => x.id == this.productId);
-      if (index !== -1) {
-        orders[index]['Number'] = (Number(orders[index]['Number']) || 0) + 1;
-        if (orders[index]['newCount'] != null) {
-          orders[index]['newCount'] = (Number(orders[index]['newCount']) || 0) - 1;
-        }
-      } else {
-        orders.push({
-          id: this.productId,
-          Number: 1,
-          newCount: (Number(this.productDetail.count) || 1) - 1,
-          propertyValue: this.propertyString,
-          purchaseLimit: this.productDetail.fldPurchaseLimit,
-          category: this.productDetail.category
-        });
+      const availableStock = Number(this.productDetail.count) || 0;
+      const added = this.cartService.addProduct(this.productId, 1, availableStock);
+      if (!added) {
+        this.utilService.showNotify('تعداد درخواستی به سقف موجودی این محصول رسیده است.', 'warning');
+        return;
       }
 
-      this.cartService.setOrders(orders);
       this.utilService.showNotify(`محصول به سبد خریدت اضافه شد `, 'success');
 
       if (this.productDetail.category != '13') {
