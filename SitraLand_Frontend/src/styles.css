@@ -1004,3 +1004,24 @@ body:has(.admin-toolbar) .p-paginator { padding:.8rem; border-top:1px solid var(
     padding-bottom: 5.5rem !important;
   }
 }
+
+
+/* Confirmation and modal surfaces share the same visual language as the admin workspace. */
+body:has(.admin-toolbar) .swal2-popup {
+  border:1px solid #e2e9ec;
+  border-radius:18px;
+  padding:1.5rem;
+  box-shadow:0 20px 60px rgba(23,43,53,.18);
+  font-family:inherit;
+}
+body:has(.admin-toolbar) .swal2-title { color:#172b35; font-size:1.2rem; font-weight:900; }
+body:has(.admin-toolbar) .swal2-html-container { color:#687b84; font-size:.9rem; line-height:1.8; }
+body:has(.admin-toolbar) .swal2-actions { gap:.6rem; }
+body:has(.admin-toolbar) .swal2-styled { min-height:40px; border-radius:10px; font-family:inherit; font-weight:800; }
+body:has(.admin-toolbar) .p-dialog { border:1px solid #e2e9ec; border-radius:16px; box-shadow:0 20px 60px rgba(23,43,53,.16); }
+body:has(.admin-toolbar) .p-dialog .p-dialog-header { background:#f7faf9; color:#203640; border-bottom:1px solid #e2e9ec; font-weight:900; }
+@media(max-width:767px) {
+  body:has(.admin-toolbar) .swal2-popup { width:calc(100% - 1.25rem); padding:1rem; border-radius:15px; }
+  body:has(.admin-toolbar) .swal2-actions { flex-wrap:wrap; }
+  body:has(.admin-toolbar) .swal2-styled { flex:1 1 40%; margin:.2rem; }
+}
