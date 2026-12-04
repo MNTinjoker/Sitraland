@@ -17,6 +17,7 @@ import {
 
 export const ValidFormat = ['jpg', 'jpeg', 'png', 'webp', 'ico'];
 const MaxImageFileBytes = 10 * 1024 * 1024;
+const MaxGalleryImagesPerBatch = 20;
 
 @Component({
   standalone: false,
@@ -352,7 +353,18 @@ export class ProductConfigComponent implements OnInit {
   }
 
   onSelect(event: { addedFiles: File[]; }) {
-    event.addedFiles.forEach(async (file: File) => {
+    const remainingSlots = MaxGalleryImagesPerBatch - this.customGalleryModel.length;
+    if (remainingSlots <= 0) {
+      this.utilService.showNotify('در هر نوبت حداکثر ۲۰ تصویر قابل ذخیره است.', 'warning');
+      return;
+    }
+
+    const selectedFiles = event.addedFiles.slice(0, remainingSlots);
+    if (selectedFiles.length < event.addedFiles.length) {
+      this.utilService.showNotify('در هر نوبت حداکثر ۲۰ تصویر قابل ذخیره است؛ فایل‌های اضافه انتخاب نشدند.', 'warning');
+    }
+
+    selectedFiles.forEach(async (file: File) => {
       const extension = file.name.split('.').pop()?.toLowerCase() || '';
       if (!ValidFormat.includes(extension)) {
         this.utilService.showNotify('فرمت تصویر باید JPG، PNG، WEBP یا ICO باشد.', 'error');
