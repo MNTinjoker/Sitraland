@@ -124,7 +124,7 @@ export class CheckoutShopComponent implements OnInit {
         product.orderCount = count;
         orderedIds.push(product.productId);
         numbers.push(count);
-        newCounts.push(order?.newCount);
+        newCounts.push(this.normalizeLastCount(order?.newCount));
         names.push(product.productName);
         total += (Number(product.price) || 0) * count;
         items += count;
@@ -229,16 +229,16 @@ export class CheckoutShopComponent implements OnInit {
       name: this.userInfo.name,
       lastName: this.userInfo.lastName,
       address: this.userInfo.address,
-      nationalCode: this.userInfo.nationalCode,
-      count: this.userInfo.count,
-      productId: this.userInfo.productId,
+      nationalCode: String(this.userInfo.nationalCode || '').trim() || null,
+      count: this.userInfo.count.map((value: any) => Number(value)),
+      productId: this.userInfo.productId.map((value: any) => Number(value)),
       mobile: this.userInfo.mobile,
       status: 0,
       basketCode: null,
-      tozihat: this.userInfo.orderDescription,
+      tozihat: String(this.userInfo.orderDescription || '').trim() || null,
       ostan: this.userInfo.State,
       titles: this.userInfo.productNames,
-      lastCount: this.userInfo.lastCount,
+      lastCount: (this.userInfo.lastCount || []).map((value: any) => this.normalizeLastCount(value)),
       basketDate: moment().format('jYYYY/jMM/jDD'),
       totalPrice: this.finalPrice
     };
@@ -260,7 +260,7 @@ export class CheckoutShopComponent implements OnInit {
       localStorage.removeItem("productFinalList");
       this.step = '3';
     } catch (error: any) {
-      this.utilService.showNotify(error?.error?.message || 'خطا در ثبت سفارش، دوباره تلاش کنید', 'error');
+      this.utilService.showNotify(this.getOrderErrorMessage(error), 'error');
     } finally {
       this.submit = false;
       this.buttonTxt = 'ثبت سفارش';
@@ -268,6 +268,30 @@ export class CheckoutShopComponent implements OnInit {
     }
   }
 
+
+  private normalizeLastCount(value: any): number {
+    const count = Number(value);
+    return Number.isSafeInteger(count) && count >= 0 ? count : 0;
+  }
+
+  private getOrderErrorMessage(error: any): string {
+    const payload = error?.error;
+    const fieldLabels: { [key: string]: string } = {
+      Name: 'نام', LastName: 'نام خانوادگی', Address: 'نشانی', NationalCode: 'کد ملی',
+      RequestId: 'شناسه درخواست', Count: 'تعداد کالا', ProductId: 'شناسه کالا',
+      Mobile: 'شماره همراه', Ostan: 'استان', Tozihat: 'توضیحات سفارش', LastCount: 'موجودی کالا'
+    };
+    if (payload?.errors && typeof payload.errors === 'object') {
+      const details = Object.entries(payload.errors)
+        .flatMap(([field, messages]: [string, any]) => {
+          const label = fieldLabels[field] || field;
+          const values = Array.isArray(messages) ? messages : [messages];
+          return values.filter(Boolean).map(message => label + ': ' + message);
+        });
+      if (details.length) return 'اطلاعات سفارش نیاز به اصلاح دارد: ' + details.join('؛ ');
+    }
+    return payload?.message || payload?.title || error?.message || 'خطا در ثبت سفارش، دوباره تلاش کنید';
+  }
 
   private async getOrderRequestId(model: any): Promise<string> {
     const fingerprintPayload = {
