@@ -1025,3 +1025,14 @@ body:has(.admin-toolbar) .p-dialog .p-dialog-header { background:#f7faf9; color:
   body:has(.admin-toolbar) .swal2-actions { flex-wrap:wrap; }
   body:has(.admin-toolbar) .swal2-styled { flex:1 1 40%; margin:.2rem; }
 }
+
+
+/* The desktop rail is fixed and therefore needs an explicit content offset
+   below the fixed storefront header. */
+@media (min-width: 1025px) {
+  body:has(.admin-toolbar) .appContainer,
+  body:has(.admin-toolbar) .appUserContainer,
+  body:has(.admin-toolbar) .admin-dashboard {
+    padding-top: calc(var(--sitra-nav-height, 60px) + 1.5rem) !important;
+  }
+}
