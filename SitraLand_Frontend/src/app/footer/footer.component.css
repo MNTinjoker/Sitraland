@@ -262,3 +262,11 @@
  .footer-contact-actions .footer-contact-btn { flex:1; }
  .footer-container .wrapper-footer { gap:.6rem; }
 }
+
+
+/* Bale messenger contact */
+.footer-container .footer-bale-handle { display:flex; align-items:center; gap:.45rem; margin-top:.7rem; color:#d5e7df; font-size:.9rem; font-weight:800; }
+.footer-container .footer-bale-handle a { color:#fff; text-decoration:none; direction:ltr; unicode-bidi:isolate; }
+.footer-container .footer-bale-handle a:hover { text-decoration:underline; }
+.footer-container .social-media { justify-content:flex-start; flex-wrap:wrap; }
+.footer-container .social { object-fit:contain; }
