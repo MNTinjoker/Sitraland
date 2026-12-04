@@ -92,8 +92,7 @@ export class ProductConfigComponent implements OnInit {
     this.getCategoriess();
     if (this.product.productId != -1) {
       this.title = "ویرایش محصول";
-      this.getProduct();
-      this.getProductImage();
+      void this.loadProductAndGallery();
     } else {
       this.product.productId = -1;
       this.product.categorySelected = null;
@@ -109,6 +108,13 @@ export class ProductConfigComponent implements OnInit {
       multiple: false,
       tags: false,
     };
+  }
+
+
+  // Load product metadata before its gallery so the main-image marker uses the current image path.
+  async loadProductAndGallery() {
+    await this.getProduct();
+    await this.getProductImage();
   }
 
 
