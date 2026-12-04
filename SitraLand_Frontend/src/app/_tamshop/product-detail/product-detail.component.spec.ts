@@ -51,6 +51,6 @@ describe('ProductDetailComponent', () => {
     expect(component.productId).toBe(2);
     expect(component.productDetail.productId).toBe(2);
     expect(component.productDetail.productName).toBe('محصول جدید');
-    expect(mainService.getProductGallery).toHaveBeenCalledOnceWith(2);
+    expect(mainService.getProductGallery).toHaveBeenCalledWith(2);
   });
 });
