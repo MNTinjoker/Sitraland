@@ -58,9 +58,8 @@
               </div>
             </div>
             <div class="col-12 text-center pt-4 border-top">
-              <button (click)="addToCart()" class="btn btn-danger pointer"
-                [disabled]="productDetail.count < 1 || productDetail.price == null">
-                {{productDetail.price == null ? 'قیمت نیازمند استعلام است' : 'افزودن به سبد خرید'}}
+              <button (click)="addToCart()" class="btn btn-danger pointer" [disabled]="productDetail.count < 1">
+                افزودن به سبد خرید
               </button>
             </div>
           </div>
