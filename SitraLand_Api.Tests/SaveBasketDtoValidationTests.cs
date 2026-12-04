@@ -34,7 +34,9 @@ public class SaveBasketDtoValidationTests
     [Fact]
     public void LastCountAcceptsNullElementsFromLegacyCheckoutClients()
     {
-        var model = JsonSerializer.Deserialize<SaveBasketDTO>("{\"lastCount\":[null, 3]}");
+        // ASP.NET Core uses web JSON defaults, including case-insensitive camelCase binding.
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var model = JsonSerializer.Deserialize<SaveBasketDTO>("{\"lastCount\":[null, 3]}", options);
 
         Assert.NotNull(model);
         Assert.Equal(new int?[] { null, 3 }, model!.LastCount);
