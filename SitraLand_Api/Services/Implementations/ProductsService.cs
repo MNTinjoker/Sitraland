@@ -33,7 +33,7 @@ namespace SitraLand_Api.Services.Implementations
             var result = new ResponseGlobal();
 
             var product = await _databaseContext.Products.AsNoTracking()
-                .Where(x => x.ProductId == productId && x.IsActive)
+                .Where(x => x.ProductId == productId && (includeInactive || x.IsActive))
                 .Select(p => new
                 {
                     p.Count,
