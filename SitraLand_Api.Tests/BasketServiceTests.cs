@@ -77,6 +77,24 @@ public class BasketServiceTests
         Assert.Equal(3, products[1].Count);
     }
 
+
+    [Fact]
+    public async Task SaveBasket_AllowsMissingNationalCodeAndStoresEmptySnapshot()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.Add(CreateProduct(1, "Product A", 1000, 5));
+        await database.Context.SaveChangesAsync();
+
+        var model = CreateModel(new[] { 1 }, new[] { 1 });
+        model.NationalCode = null;
+
+        var result = await new BasketService(database.Context).SaveBasket(model);
+
+        Assert.Equal(200, result.Code);
+        var basket = await database.Context.Baskets.SingleAsync();
+        Assert.Equal(string.Empty, basket.NationalCode);
+    }
+
     [Fact]
     public async Task SaveBasket_AllowsProductsWithoutPriceAndReservesStock()
     {
