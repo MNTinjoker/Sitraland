@@ -211,3 +211,21 @@
   color: #8a929a;
   font-size: 1.4rem;
 }
+
+
+/* Order details - shipment summary and item cards */
+:host .appUserContainer.main{padding:1.2rem 0 3rem}
+:host .container{max-width:1240px}
+:host .container>.d-flex:first-child{padding:1.1rem 1.3rem;border:1px solid #e1eae8;border-radius:16px;background:linear-gradient(115deg,#fff,#f2f8f6)}
+:host .title-style{font-size:1.05rem!important;font-weight:900;color:#244542}
+:host .main-box{padding:1.5rem!important;border:1px solid #e1e9e8;border-radius:18px;background:#fff;box-shadow:0 9px 26px rgba(23,43,53,.05)}
+:host .main-box>.row:first-child{padding:1rem;margin:0 0 1rem;border-radius:13px;background:#f4f8f7}
+:host .detail-title{color:#71817f;font-weight:700}
+:host .small-title{color:#263f3e;font-weight:800}
+:host .main-box hr{margin:1.3rem 0;border-color:#e7eeec;opacity:1}
+:host .main-box h6.title-style{margin-bottom:1rem}
+:host .main-box .border.rounded.p-3{border:1px solid #e4ecea!important;border-radius:14px!important;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+:host .main-box .border.rounded.p-3:hover{border-color:#c9dbd6!important;box-shadow:0 5px 16px rgba(23,43,53,.04)}
+:host .order-item-image,:host .order-item-image-placeholder{width:84px;height:84px;flex-basis:84px;border:1px solid #e7eeec}
+:host .container>.d-flex:first-child .btn{min-height:40px;border-radius:10px;font-weight:800}
+@media(max-width:767px){:host .appUserContainer.main{padding:.6rem 0 5rem}:host .main-box{padding:.85rem!important;border-radius:14px}:host .main-box>.row:first-child{padding:.7rem}:host .order-item-image,:host .order-item-image-placeholder{width:64px;height:64px;flex-basis:64px}}
