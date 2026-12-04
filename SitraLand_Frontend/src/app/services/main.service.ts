@@ -27,6 +27,8 @@ export class MainService {
     if (sortField) { params = params.set('sortField', sortField); params = params.set('sortOrder', sortOrder === '-1' ? 'desc' : 'asc'); }
     return this.http.get<any>(this.url + '/api/products/getProducts', { ...this.jsonHeaders, params });
   }
+  deactivateProduct(productId: any) { return this.http.post<any>(this.url + '/api/products/deactivateProduct/' + productId, {}, this.jsonHeaders); }
+  activateProduct(productId: any) { return this.http.post<any>(this.url + '/api/products/activateProduct/' + productId, {}, this.jsonHeaders); }
   deleteProduct(productId: any) { return this.http.delete<any>(this.url + '/api/products/deleteProduct/' + productId, this.jsonHeaders); }
   getCategory(categoryId: any, page: number = 1, pageSize: number = 16, search?: string) {
     let params = new HttpParams().set('page', page).set('pageSize', pageSize);
