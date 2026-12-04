@@ -47,7 +47,7 @@ namespace SitraLand_Api.Models.BasketModels
         public string Ostan { get; set; }
 
         public string Titles { get; set; }
-        public int[] LastCount { get; set; }
+        public int?[]? LastCount { get; set; }
         public string BasketDate { get; set; }
         public long TotalPrice { get; set; }
     }

@@ -22,7 +22,7 @@ public class BasketServiceTests
             Status = 0,
             Ostan = "Tehran",
             Titles = "client-supplied titles",
-            LastCount = new int[counts.Length],
+            LastCount = new int?[counts.Length],
             BasketDate = "1403/01/01",
             TotalPrice = 999_999
         };

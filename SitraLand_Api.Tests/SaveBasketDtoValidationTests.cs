@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
 using SitraLand_Api.Models.BasketModels;
 
 namespace SitraLand_Api.Tests;
@@ -25,10 +26,21 @@ public class SaveBasketDtoValidationTests
         Ostan = "Tehran",
         Status = 0,
         Titles = "Product",
-        LastCount = new[] { 5 },
+        LastCount = new int?[] { 5 },
         BasketDate = "1405/09/12",
         TotalPrice = 1000
     };
+
+    [Fact]
+    public void LastCountAcceptsNullElementsFromLegacyCheckoutClients()
+    {
+        // ASP.NET Core uses web JSON defaults, including case-insensitive camelCase binding.
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var model = JsonSerializer.Deserialize<SaveBasketDTO>("{\"lastCount\":[null, 3]}", options);
+
+        Assert.NotNull(model);
+        Assert.Equal(new int?[] { null, 3 }, model!.LastCount);
+    }
 
     [Fact]
     public void MissingRequestId_FailsValidation()

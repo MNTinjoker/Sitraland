@@ -79,3 +79,16 @@
  .basket-box { padding:.8rem; border-radius:15px; }
  .add-remove-box { min-width:96px; }
 }
+
+
+/* Keep cart rows readable regardless of the active global/PrimeNG theme. */
+:host ::ng-deep #basketShop .p-datatable-wrapper,
+:host ::ng-deep #basketShop .p-datatable-table { background:#fff!important; color:#38534d!important; color-scheme:light; }
+:host ::ng-deep #basketShop .p-datatable-tbody > tr,
+:host ::ng-deep #basketShop .p-datatable-tbody > tr > td { background:#fff!important; color:#38534d!important; }
+:host ::ng-deep #basketShop .p-datatable-tbody > tr:nth-child(even) > td { background:#fbfdfc!important; }
+:host ::ng-deep #basketShop .p-datatable-tbody > tr:hover > td { background:#f2f8f5!important; }
+:host ::ng-deep #basketShop .p-datatable-tbody > tr > td .tamCoin-number,
+:host ::ng-deep #basketShop .p-datatable-tbody > tr > td h6,
+:host ::ng-deep #basketShop .p-datatable-tbody > tr > td p { color:#38534d!important; }
+:host ::ng-deep #basketShop .p-datatable-tbody > tr > td .text-danger { color:#c62828!important; }
