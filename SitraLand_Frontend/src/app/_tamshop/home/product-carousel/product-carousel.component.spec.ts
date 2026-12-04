@@ -26,8 +26,8 @@ describe('ProductCarouselComponent', () => {
 
   it('passes the current stock limit to the cart service', () => {
     const cart = TestBed.inject(CartService);
-    spyOn(cart, 'addProduct').and.returnValue(true);
-    spyOn(TestBed.inject(UtilService), 'showNotify');
+    vi.spyOn(cart, 'addProduct').and.returnValue(true);
+    vi.spyOn(TestBed.inject(UtilService), 'showNotify');
     component.allItemList = [{ productId: 8, count: 3 }];
 
     component.addToCart(8);
@@ -37,8 +37,8 @@ describe('ProductCarouselComponent', () => {
 
   it('does not add an unavailable product', () => {
     const cart = TestBed.inject(CartService);
-    spyOn(cart, 'addProduct');
-    spyOn(TestBed.inject(UtilService), 'showNotify');
+    vi.spyOn(cart, 'addProduct');
+    vi.spyOn(TestBed.inject(UtilService), 'showNotify');
     component.allItemList = [{ productId: 8, count: 0 }];
 
     component.addToCart(8);
