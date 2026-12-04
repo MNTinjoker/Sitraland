@@ -24,7 +24,7 @@
             <!-- <p-select [options]="sortOptions" [(ngModel)]="sortKey" placeholder="مرتب‌سازی"
                 (onChange)="onSortChange()" styleClass="mb-2 md:mb-0"></p-select>
             </span> -->
-            <ul id='categoryHomeList' class="d-lg-flex px-0 mb-3 mt-1"
+            <ul id='categoryHomeList' class="category-filter-list d-lg-flex px-0 mb-3 mt-1" aria-label="فیلتر دسته‌بندی محصولات"
               [ngClass]="{'customCategoryHomeList': isCustomStyle}">
               <li *ngFor="let item of categoryHomeList" [attr.data-category-id]="item.categoryId">
                 <button type="button" class="category-filter-button"
