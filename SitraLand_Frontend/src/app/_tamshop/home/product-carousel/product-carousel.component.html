@@ -37,11 +37,13 @@
                     <h3 class="product-card-name">{{product.productName}}</h3>
                     <div class="product-card-footer">
                         <div class="product-card-price" [class.is-empty]="product.count == 0">
-                            {{product.price | inputNumberSplit}}
-                            <small>ریال</small>
+                            <ng-container *ngIf="product.price != null; else carouselPriceInquiry">
+                                {{product.price | inputNumberSplit}} <small>ریال</small>
+                            </ng-container>
+                            <ng-template #carouselPriceInquiry>استعلام قیمت</ng-template>
                         </div>
-                        <button class="product-card-add" type="button" [disabled]="product.count == 0"
-                            [title]="product.count == 0 ? 'ناموجود' : 'افزودن به سبد خرید'" [attr.aria-label]="'افزودن ' + product.productName + ' به سبد خرید'"
+                        <button class="product-card-add" type="button" [disabled]="product.count == 0 || product.price == null"
+                            [title]="product.price == null ? 'استعلام قیمت' : (product.count == 0 ? 'ناموجود' : 'افزودن به سبد خرید')" [attr.aria-label]="product.price == null ? 'قیمت ' + product.productName + ' نیازمند استعلام است' : 'افزودن ' + product.productName + ' به سبد خرید'"
                             (click)="addToCart(product.productId, $event)">
                             <i class="fa fa-cart-plus"></i>
                         </button>
