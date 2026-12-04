@@ -33,7 +33,14 @@ namespace SitraLand_Api.Controllers
         public async Task<IActionResult> GetProduct(int productId)
         {
             var result = await _productsService.GetProduct(productId);
+            return Ok(result);
+        }
 
+        [HttpGet("getProductForAdmin/{productId}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> GetProductForAdmin(int productId)
+        {
+            var result = await _productsService.GetProductForAdmin(productId);
             return Ok(result);
         }
 
