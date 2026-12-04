@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
 using SitraLand_Api.Models.BasketModels;
 
 namespace SitraLand_Api.Tests;
@@ -29,6 +30,15 @@ public class SaveBasketDtoValidationTests
         BasketDate = "1405/09/12",
         TotalPrice = 1000
     };
+
+    [Fact]
+    public void LastCountAcceptsNullElementsFromLegacyCheckoutClients()
+    {
+        var model = JsonSerializer.Deserialize<SaveBasketDTO>("{\\\"lastCount\\\":[null, 3]}");
+
+        Assert.NotNull(model);
+        Assert.Equal(new int?[] { null, 3 }, model!.LastCount);
+    }
 
     [Fact]
     public void MissingRequestId_FailsValidation()
