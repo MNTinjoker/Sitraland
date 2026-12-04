@@ -98,4 +98,50 @@ public class AccountRoleAssignmentTests
         Assert.Contains("Admin", roles);
         Assert.DoesNotContain("User", roles);
     }
+    [Fact]
+    public async Task AddRoleToUser_CannotRemoveLastAdministrator()
+    {
+        using var database = new TestDatabase();
+        var admin = new ApiUser
+        {
+            Id = Guid.NewGuid().ToString(),
+            UserName = "09120000002",
+            NormalizedUserName = "09120000002",
+            PhoneNumber = "09120000002"
+        };
+
+        database.Context.Users.Add(admin);
+        database.Context.UserRoles.Add(new IdentityUserRole<string>
+        {
+            UserId = admin.Id,
+            RoleId = "2"
+        });
+        await database.Context.SaveChangesAsync();
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddIdentityCore<ApiUser>()
+            .AddRoles<IdentityRole>()
+            .AddEntityFrameworkStores<DatabaseContext>();
+        services.AddSingleton(database.Context);
+
+        using var provider = services.BuildServiceProvider();
+        var userManager = provider.GetRequiredService<UserManager<ApiUser>>();
+        var accountService = new AccountService(userManager, null!, database.Context);
+
+        var response = await accountService.AddRoleToUser(new AddRoleToUserModel
+        {
+            UserName = admin.UserName,
+            Role = "User"
+        });
+
+        Assert.Equal(409, response.Code);
+
+        var persistedAdmin = await userManager.FindByNameAsync(admin.UserName);
+        Assert.NotNull(persistedAdmin);
+        var roles = await userManager.GetRolesAsync(persistedAdmin);
+        Assert.Contains("Admin", roles);
+        Assert.DoesNotContain("User", roles);
+    }
+
 }

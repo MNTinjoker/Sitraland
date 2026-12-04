@@ -130,8 +130,23 @@ namespace SitraLand_Api.Services.Implementations
             if (user == null)
                 return CreateResponse("کاربر موردنظر پیدا نشد.", HttpStatusCode.NotFound);
 
-            await using var transaction = await _databaseContext.Database.BeginTransactionAsync();
+            // Serialize role changes so two concurrent requests cannot demote the
+            // remaining administrators at the same time and lock the system out.
+            await using var transaction = await _databaseContext.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
             var currentRoles = await _userManager.GetRolesAsync(user);
+
+            var isCurrentlyAdmin = currentRoles.Any(r => string.Equals(r, "Admin", StringComparison.OrdinalIgnoreCase));
+            var isBecomingAdmin = string.Equals(role.Name, "Admin", StringComparison.OrdinalIgnoreCase);
+            if (isCurrentlyAdmin && !isBecomingAdmin)
+            {
+                var administrators = await _userManager.GetUsersInRoleAsync("Admin");
+                if (administrators.Count <= 1)
+                {
+                    await transaction.RollbackAsync();
+                    return CreateResponse("امکان حذف دسترسی آخرین مدیر سیستم وجود ندارد.", HttpStatusCode.Conflict);
+                }
+            }
+
             if (currentRoles.Count > 0)
             {
                 var removeResult = await _userManager.RemoveFromRolesAsync(user, currentRoles);

@@ -105,10 +105,18 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
 
   async resetUserPassword() {
     if (this.resettingPassword || !this.model.name) return;
-    if (this.newPassword.length < 6 || this.newPassword !== this.confirmPassword) {
-      this.utilService.showNotify('رمز جدید باید حداقل ۶ کاراکتر باشد و با تکرار آن یکسان باشد', 'error');
+    const passwordPolicy = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,100}$/;
+    if (!passwordPolicy.test(this.newPassword) || this.newPassword !== this.confirmPassword) {
+      this.utilService.showNotify('رمز باید حداقل ۶ کاراکتر و شامل حروف کوچک، حروف بزرگ و عدد باشد؛ تکرار رمز هم باید یکسان باشد.', 'error');
       return;
     }
+
+    const confirmation = await this.utilService.sweetAlert({
+      title: 'آیا از تغییر رمز عبور این کاربر مطمئن هستید؟',
+      message: 'رمز قبلی دیگر قابل استفاده نخواهد بود.'
+    });
+    if (!confirmation?.value) return;
+
     this.resettingPassword = true;
     try {
       const response: any = await this.mainService.adminResetPassword({
