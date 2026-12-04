@@ -1415,3 +1415,67 @@ footer {
     cursor: pointer !important;
   }
 }
+
+/* Sitraland storefront navigation - refined sticky glass header */
+:host { direction:rtl; }
+.navContainer {
+  height:68px!important;
+  background:rgba(255,255,255,.94)!important;
+  border-bottom:1px solid rgba(218,230,226,.9);
+  box-shadow:0 6px 24px rgba(27,57,51,.07)!important;
+  backdrop-filter:blur(16px)!important;
+  -webkit-backdrop-filter:blur(16px)!important;
+}
+.nav-inner {
+  width:min(100% - 2rem,1440px);
+  height:100%;
+  margin-inline:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1.25rem;
+}
+.nav-logo { max-height:48px; width:auto; object-fit:contain; }
+.navbar-search {
+  flex:1 1 520px;
+  max-width:620px;
+  min-width:180px;
+  display:flex;
+  align-items:center;
+  gap:.45rem;
+  padding:.3rem;
+  border:1px solid #e0eae6;
+  border-radius:14px;
+  background:#f6f9f7;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.navbar-search:focus-within { border-color:#6e948b; background:#fff; box-shadow:0 0 0 3px rgba(82,124,118,.1); }
+.navbar-search .form-control { min-height:40px; border:0!important; background:transparent!important; box-shadow:none!important; }
+.navbar-search .btn { min-width:42px; min-height:40px; border-radius:10px; background:#315c59; border-color:#315c59; }
+.nav-actions { display:flex; align-items:center; gap:.45rem; }
+.nav-action {
+  position:relative; min-width:64px; min-height:44px; padding:.35rem .65rem;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.12rem;
+  border:1px solid transparent; border-radius:12px; color:#36534f!important;
+  text-decoration:none; font-size:.77rem; font-weight:800; transition:background .16s ease,border-color .16s ease;
+}
+.nav-action:hover { background:#edf5f1; border-color:#dce9e4; }
+.nav-icon { width:21px; height:21px; object-fit:contain; }
+.nav-count { position:absolute; top:0; inset-inline-start:5px; min-width:18px; height:18px; padding:0 4px; display:grid; place-items:center; border-radius:20px; background:#c44100; color:#fff; font-size:10px; font-weight:900; }
+@media(min-width:768px) {
+  .navContainer { padding-inline:1rem; }
+}
+@media(max-width:767px) {
+  .navContainer { height:auto!important; min-height:66px; padding:.45rem .6rem!important; }
+  .nav-inner { width:100%; min-height:58px; flex-wrap:wrap; gap:.45rem .6rem; }
+  .nav-brand { order:1; flex:0 0 auto; }
+  .nav-logo { max-height:38px; max-width:112px; }
+  .nav-actions { order:2; margin-inline-start:auto; gap:.15rem; }
+  .nav-action { min-width:42px; min-height:42px; padding:.2rem .35rem; font-size:.65rem; }
+  .nav-icon { width:19px; height:19px; }
+  .navbar-search { order:3; flex:1 0 100%; max-width:none; min-width:0; }
+  .navbar-search .form-control { min-height:36px; font-size:.82rem; }
+  .bottom-tabs { box-shadow:0 -6px 24px rgba(27,57,51,.09)!important; border-top:1px solid #e4ece8!important; background:rgba(255,255,255,.97)!important; backdrop-filter:blur(14px); }
+  .bottom-tabs a { min-height:58px; color:#71817d!important; font-weight:700; }
+  .bottom-tabs a.active { color:#315c59!important; }
+}

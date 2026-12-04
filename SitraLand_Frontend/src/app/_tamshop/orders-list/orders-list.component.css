@@ -362,3 +362,12 @@
 :host .orders-table-wrap .form-control{min-height:38px;border-radius:9px;border-color:#dce6e4}
 :host .orders-table-wrap .button-box .btn{min-height:36px;border-radius:9px;font-weight:800}
 @media(max-width:767px){:host .appUserContainer.main{padding:.6rem .35rem 5rem}:host .filter-button-group{padding:.6rem}:host .filter-button-group .btn{flex:1 1 calc(50% - .45rem);padding-inline:.4rem;font-size:.78rem}:host .orders-table-wrap{margin:0;width:100%}}
+
+
+/* Order rows alternate between white and soft mint for quick scanning. */
+:host ::ng-deep .orders-table-wrap .p-datatable-tbody>tr:nth-child(odd)>td{background:#f1f6f4!important}
+:host ::ng-deep .orders-table-wrap .p-datatable-tbody>tr:nth-child(even)>td{background:#fff!important}
+:host ::ng-deep .orders-table-wrap .p-datatable-tbody>tr:hover>td{background:#e8f1ee!important}
+:host ::ng-deep .orders-table-wrap .p-datatable-thead>tr:first-child>th{background:#eaf1ee!important;color:#294a45!important}
+:host ::ng-deep .orders-table-wrap .p-datatable-thead>tr:nth-child(2)>th{background:#f7faf8!important}
+:host ::ng-deep .orders-table-wrap .p-paginator{background:#f4f8f6!important}

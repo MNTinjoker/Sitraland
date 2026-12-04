@@ -1,57 +1,32 @@
-<!-- <div class="appUserContainer">
-  <div class="col-lg-3 col-12 form-login px-2">
-    <form #myForm='ngForm' (ngSubmit)='singUp(myForm)'>
-      <div class="w-100">
-        <input #email='ngModel' type="text" placeholder="Email" id="email" name="email" [(ngModel)]="userDetail.email"
-          class="input-login user-input" [ngClass]="{'shaking-border': email.invalid && email.touched}" required>
-      </div>
-      <div class="w-100 mt-4">
-        <input #fullName='ngModel' type="text" placeholder="FullName" id="fullName" name="fullName"
-          [(ngModel)]="userDetail.fullName" class="input-login user-input"
-          [ngClass]="{'shaking-border': fullName.invalid && fullName.touched}" required>
-      </div>
-      <div class="w-100 mt-4">
-        <input #password='ngModel' type="password" placeholder="Password" id="password" name="password"
-          [(ngModel)]="userDetail.password" class="input-login lock-input"
-          [ngClass]="{'shaking-border': password.invalid && password.touched}" required>
-      </div>
-      <div class="w-100 mt-4">
-        <input #confirmPassword='ngModel' type="password" placeholder="Confirm Password" id="confirmPassword"
-          name="confirmPassword" [(ngModel)]="userDetail.confirmPassword" class="input-login lock-input"
-          [ngClass]="{'shaking-border': confirmPassword.invalid && confirmPassword.touched}" required>
-      </div>
-      <button class="btn btn-login w-100 mt-4"> signup </button>
-    </form>
-    <div class="d-flex justify-content-between">
-      <p class="text-light text-end mt-1 pointer" routerLink="/">login</p>
-    </div>
-  </div>
-</div> -->
-
-<div class="col-12">
-  <form class="login col-lg-4 col-12" #myForm='ngForm' (ngSubmit)='singUp(myForm)'>
+<div class="auth-page" dir="rtl">
+  <form class="login auth-card" #myForm='ngForm' (ngSubmit)='singUp(myForm)'>
     <img class="logo" [src]="logo" alt="SitraLand" appImageFallback>
-    <h6 class="my-4">ثبت نام</h6>
-    <input #fullName='ngModel' type="text" placeholder="نام و نام خانوادگی" id="fullName" name="fullName"
-      [(ngModel)]="userDetail.fullName" class="input-login user-input"
-      [ngClass]="{'shaking-border': fullName.invalid && fullName.touched}" required>
-    <div class="w-100 mt-4">
-      <input #mobile='ngModel' type="text" placeholder=" شماره همراه" id="mobile" name="mobile"
-        [(ngModel)]="userDetail.mobile" class="input-login lock-input"
-        [ngClass]="{'shaking-border': mobile.invalid && mobile.touched}" required maxlength="11" inputmode="numeric">
+    <span class="auth-eyebrow">عضویت در فروشگاه سیترالند</span>
+    <h1>ایجاد حساب کاربری</h1>
+    <p class="auth-description">اطلاعات زیر را برای ساخت حساب وارد کنید.</p>
+    <div class="auth-field">
+      <label for="fullName">نام و نام خانوادگی</label>
+      <input #fullName='ngModel' type="text" placeholder="نام و نام خانوادگی" id="fullName" name="fullName"
+        [(ngModel)]="userDetail.fullName" class="input-login user-input"
+        [ngClass]="{'shaking-border': fullName.invalid && fullName.touched}" required autocomplete="name">
     </div>
-    <div class="w-100 mt-4">
+    <div class="auth-field">
+      <label for="mobile">شماره همراه</label>
+      <input #mobile='ngModel' type="tel" placeholder="مثلاً 09123456789" id="mobile" name="mobile"
+        [(ngModel)]="userDetail.mobile" class="input-login lock-input"
+        [ngClass]="{'shaking-border': mobile.invalid && mobile.touched}" required maxlength="11" minlength="11"
+        inputmode="numeric" autocomplete="tel">
+    </div>
+    <div class="auth-field">
+      <label for="password">رمز عبور</label>
       <input #password='ngModel' type="password" placeholder="رمز عبور" id="password" name="password"
         [(ngModel)]="userDetail.password" class="input-login lock-input"
-        [ngClass]="{'shaking-border': password.invalid && password.touched}" required>
-      <small class="text-secondary d-block text-end mt-1">حداقل ۶ کاراکتر و ترکیبی از حروف بزرگ، کوچک و عدد</small>
+        [ngClass]="{'shaking-border': password.invalid && password.touched}" required autocomplete="new-password">
+      <small>حداقل ۶ کاراکتر و ترکیبی از حروف بزرگ، کوچک و عدد</small>
     </div>
-    <button class="btn btn-danger w-100 mt-3" type="submit" [disabled]="submitting">
-      {{ submitting ? 'در حال ثبت‌نام...' : 'ثبت‌نام' }}
+    <button class="btn btn-danger auth-submit" type="submit" [disabled]="submitting">
+      {{ submitting ? 'در حال ثبت‌نام...' : 'ایجاد حساب' }}
     </button>
-    <div class="mt-4 text-end">
-      <!-- <h6 href="#">Forgot password</h6> -->
-      <h6 class="text-secondary pointer" routerLink="/login">ورود</h6>
-    </div>
+    <div class="auth-switch">قبلاً ثبت‌نام کرده‌اید؟ <a routerLink="/login">وارد شوید</a></div>
   </form>
 </div>

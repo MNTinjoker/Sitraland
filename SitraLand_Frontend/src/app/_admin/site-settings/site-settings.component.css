@@ -32,3 +32,11 @@
 :host .appContainer .card-body .btn-primary{background:#315c59;border-color:#315c59}
 :host #categories{scroll-margin-top:100px}
 @media(max-width:767px){:host .appContainer{padding:.6rem .25rem 5rem}:host .appContainer .card-body{padding:.7rem}:host .appContainer .card-body>.row>div{padding-inline:.3rem}:host .appContainer .card-body>.row>div>div.border{padding:.75rem!important}}
+
+
+/* File inputs and preview panels follow the light admin form system. */
+:host .appContainer .card-body input[type=file]:focus{outline:0;border-color:#6b958d;box-shadow:0 0 0 3px rgba(67,116,108,.12)}
+:host .appContainer .card-body .btn-outline-secondary{background:#fff;color:#5e746e;border-color:#d6e2de}
+:host .appContainer .card-body .btn-outline-secondary:disabled{opacity:.5}
+:host .appContainer .card-body>.row>div:nth-child(odd)>div.border{background:#f8fbfa}
+:host .appContainer .card-body>.row>div:nth-child(even)>div.border{background:#fff}

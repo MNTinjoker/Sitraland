@@ -151,3 +151,14 @@
 :host .widthClassPrime{min-width:0}
 :host .widthClassPrime .btn{min-height:36px;border-radius:9px;background:#315c59;border-color:#315c59}
 @media(max-width:767px){:host .appContainer{padding:.6rem .35rem 5rem}:host .container-fluid.mt-2>.row{padding:.75rem!important}:host .user-list-tabs .btn{flex:1 1 calc(50% - .5rem)}:host .container-fluid.mt-2>.row .col-md-4{width:100%}}
+
+
+/* Consistent form field states and alternating directory rows. */
+:host .container-fluid.mt-2>.row:not(.bg-white) .form-control:disabled{background:#f1f5f4;color:#758681;border-color:#e1e9e6;opacity:1}
+:host .container-fluid.mt-2>.row .form-control:focus{border-color:#6b958d;box-shadow:0 0 0 3px rgba(67,116,108,.12)}
+:host ::ng-deep .p-datatable .p-datatable-tbody>tr:nth-child(odd)>td{background:#f1f6f4!important}
+:host ::ng-deep .p-datatable .p-datatable-tbody>tr:nth-child(even)>td{background:#fff!important}
+:host ::ng-deep .p-datatable .p-datatable-tbody>tr:hover>td{background:#e8f1ee!important}
+:host ::ng-deep .p-datatable .p-datatable-tbody>tr>td{transition:background-color .15s ease}
+:host .container-fluid.mt-2>.row h5{margin-bottom:.4rem}
+:host #adminPasswordPolicy{display:block;line-height:1.8}

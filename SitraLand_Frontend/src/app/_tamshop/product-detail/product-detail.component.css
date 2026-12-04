@@ -313,3 +313,39 @@ owl-carousel-o::ng-deep {
 /* ::ng-deep #modalGalleryBox .owl-carousel.owl-drag .owl-item {
   width: 100%;
 } */
+/* Product detail: editorial product presentation */
+:host { display:block; }
+.appUserContainer { padding-top:calc(var(--sitra-nav-height,68px) + 1.5rem); }
+:host .container { max-width:1280px; }
+.product-box {
+  display:flex; align-items:flex-start;
+  padding:clamp(1rem,2.5vw,2rem);
+  border:1px solid #e1eae6; border-radius:22px;
+  background:#fff; box-shadow:0 12px 36px rgba(23,55,49,.07)!important;
+}
+.product-box>.col-lg-5>img:first-child {
+  max-height:500px; object-fit:contain; padding:1rem;
+  border:1px solid #edf2ef; border-radius:17px;
+  background:linear-gradient(145deg,#fafcfb,#f0f5f2);
+}
+.product-title { color:#244743; font-size:1.5rem; font-weight:900; line-height:1.8; }
+.product-info { color:#667873!important; line-height:2.1; }
+.product-stock-row { padding:1rem .2rem!important; border-top:1px solid #edf1ef; border-bottom:1px solid #edf1ef; }
+.tamCoin-number { color:#315c59; font-size:1.35rem; font-weight:900; }
+.product-box .btn-danger {
+  min-height:48px; padding:.7rem 2.2rem; border:0; border-radius:12px!important;
+  background:#315c59; color:#fff; font-weight:900;
+  box-shadow:0 7px 17px rgba(49,92,89,.15);
+}
+.product-box .btn-danger:hover:not(:disabled) { background:#244743; }
+.product-box .btn-danger:disabled { background:#aebbb6; }
+.simple-carousel-container { padding:.8rem!important; border:1px solid #e5ece8; background:#f8faf9!important; }
+.thumb { width:64px!important; height:64px!important; object-fit:cover; border:2px solid transparent; border-radius:10px!important; }
+.thumb.product-gallery__carousel-item--active { border-color:#315c59!important; }
+@media(max-width:767px) {
+ .appUserContainer { padding-top:calc(var(--sitra-nav-height,68px) + 1rem); }
+ .product-box { padding:.8rem; border-radius:16px; }
+ .product-title { font-size:1.15rem; }
+ .product-box>.col-lg-5>img:first-child { max-height:340px; }
+ .product-box .btn-danger { width:100%; }
+}

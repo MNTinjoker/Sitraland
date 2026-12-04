@@ -686,3 +686,42 @@
     min-width: 104px;
   }
 }
+
+/* Home page refinements: clear content rhythm and category tiles */
+:host { display:block; }
+.appUserContainer { padding-top:calc(var(--sitra-nav-height,68px) + 1.4rem); }
+.appUserContainer > .text-end { width:min(100% - 2rem,1440px); margin-inline:auto; }
+.hero {
+  position:relative; min-height:350px; overflow:hidden;
+  border:1px solid rgba(214,229,223,.8); border-radius:24px;
+  background:linear-gradient(115deg,#244743,#315c59 65%,#47766d);
+  box-shadow:0 16px 38px rgba(28,66,57,.13);
+}
+.hero-title { font-size:clamp(1.65rem,3vw,2.55rem); letter-spacing:-.035em; }
+.hero-subtitle { max-width:540px; }
+.hero .btn-accent { background:#e9c878; color:#263f3a!important; font-weight:900; box-shadow:0 8px 18px rgba(10,25,22,.12); }
+.title-text { margin:2rem 0 1rem; color:#244743; font-size:1.22rem; font-weight:900; }
+.container-category {
+  display:flex; align-items:stretch; justify-content:center; flex-wrap:wrap; gap:.8rem;
+  padding:1.15rem; border:1px solid #e4ece8; border-radius:18px;
+  background:linear-gradient(135deg,#315c59,#244743)!important;
+  box-shadow:0 9px 26px rgba(28,66,57,.09)!important;
+}
+.option-category {
+  flex:1 1 118px; max-width:160px; min-height:124px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.45rem;
+  border:1px solid rgba(255,255,255,.17); border-radius:14px;
+  background:rgba(255,255,255,.08); color:#fff;
+  transition:transform .18s ease,background .18s ease,border-color .18s ease;
+}
+.option-category:hover { transform:translateY(-3px); background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.32); }
+.img-category { width:64px; height:64px; object-fit:contain; }
+.option-category span { font-size:.82rem; font-weight:800; line-height:1.6; text-align:center; }
+@media(max-width:767px) {
+ .appUserContainer { padding-top:calc(var(--sitra-nav-height,68px) + 1rem); }
+ .appUserContainer > .text-end { width:calc(100% - 1rem); }
+ .hero { border-radius:17px; }
+ .container-category { justify-content:flex-start; flex-wrap:nowrap; overflow-x:auto; }
+ .option-category { flex:0 0 108px; min-width:108px; min-height:112px; }
+ .img-category { width:56px; height:56px; }
+}

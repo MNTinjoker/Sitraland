@@ -150,3 +150,15 @@
 .products-table-wrap .form-control{border-radius:9px;border-color:#dce6e4}
 .products-table-wrap .button-box .btn{min-height:36px;border-radius:9px;font-weight:800}
 @media(max-width:767px){.appContainer.bg-white>.text-end>.container-fluid{padding-inline:.25rem}.toolbar.admin-page-header{padding:1rem!important;border-radius:14px}.toolbar.admin-page-header h5{font-size:1.05rem}}
+
+
+/* Alternating catalog rows: readable light surfaces instead of a dark table. */
+:host ::ng-deep .products-table-wrap .p-datatable-tbody>tr:nth-child(odd)>td{background:#f1f6f4!important}
+:host ::ng-deep .products-table-wrap .p-datatable-tbody>tr:nth-child(even)>td{background:#fff!important}
+:host ::ng-deep .products-table-wrap .p-datatable-tbody>tr:hover>td{background:#e8f1ee!important}
+:host ::ng-deep .products-table-wrap .p-datatable-tbody>tr>td{transition:background-color .15s ease}
+:host ::ng-deep .products-table-wrap .p-datatable-thead>tr:first-child>th{background:#eaf1ee!important;color:#294a45!important}
+:host ::ng-deep .products-table-wrap .p-datatable-thead>tr:nth-child(2)>th{background:#f7faf8!important}
+:host ::ng-deep .products-table-wrap .p-paginator{background:#f4f8f6!important}
+:host ::ng-deep .products-table-wrap .p-datatable-tbody>tr>td:nth-child(3){font-weight:800;color:#294642}
+:host ::ng-deep .products-table-wrap .p-datatable-tbody>tr>td:nth-child(6){max-width:260px;white-space:normal;overflow-wrap:anywhere}

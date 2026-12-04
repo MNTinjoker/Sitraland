@@ -55,3 +55,27 @@
   .w-150{
     width: 150px;
   }
+/* Basket: modern cart and order summary */
+:host { display:block; }
+.appUserContainer { padding-top:calc(var(--sitra-nav-height,68px) + 1.4rem); }
+:host .container { max-width:1320px; }
+.basket-box {
+  padding:clamp(1rem,2.2vw,1.6rem);
+  border:1px solid #e1eae6; border-radius:20px;
+  background:#fff; box-shadow:0 10px 30px rgba(23,55,49,.06)!important;
+}
+.basket-box h5 { color:#244743; font-size:1.25rem; font-weight:900; }
+.basket-box>div:first-child { align-items:center; padding-bottom:1rem; border-bottom:1px solid #edf1ef; }
+:host ::ng-deep #basketShop .p-datatable { overflow:hidden; border:1px solid #e5ece8; border-radius:14px; }
+:host ::ng-deep #basketShop .p-datatable-thead>tr>th { padding:.9rem .65rem; background:#f1f6f3!important; color:#36534f; border-color:#e6eeea!important; font-weight:900; }
+:host ::ng-deep #basketShop .p-datatable-tbody>tr>td { padding:.9rem .65rem; border-color:#edf2ef!important; color:#4e625c; vertical-align:middle; }
+:host ::ng-deep #basketShop .p-datatable-tbody>tr:hover { background:#f8fbf9; }
+:host ::ng-deep #basketShop .p-paginator { background:#fafcfb; border-color:#e8efeb; }
+.add-remove-box { width:auto; min-width:112px; max-width:150px; border:1px solid #e1eae6; border-radius:11px; background:#f7faf8; }
+.add-remove-box .btn { min-width:30px; min-height:30px; border:0; border-radius:8px!important; color:#315c59; }
+.basket-box .btn-link { font-weight:800; text-decoration:none; }
+@media(max-width:767px) {
+ .appUserContainer { padding-top:calc(var(--sitra-nav-height,68px) + 1rem); }
+ .basket-box { padding:.8rem; border-radius:15px; }
+ .add-remove-box { min-width:96px; }
+}
