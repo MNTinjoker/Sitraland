@@ -63,8 +63,9 @@
               <small *ngIf="item.isLegacy" class="text-muted d-block">قیمت تاریخی این قلم در اطلاعات قدیمی سفارش ذخیره نشده است.</small>
             </div>
           </div>
-          <div class="text-end" *ngIf="item.unitPrice != null || item.lineTotal != null">
+          <div class="text-end">
             <p *ngIf="item.unitPrice != null" class="small-title mb-1">قیمت واحد: {{item.unitPrice | inputNumberSplit}} ریال</p>
+            <p *ngIf="item.unitPrice == null" class="small-title mb-1 text-primary">استعلام قیمت</p>
             <p *ngIf="item.lineTotal != null" class="detail-title mb-0">جمع این قلم: {{item.lineTotal | inputNumberSplit}} ریال</p>
           </div>
         </div>
@@ -73,9 +74,12 @@
       <hr>
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
         <span class="detail-title">مبلغ کل اقلام سفارش</span>
-        <strong class="small-title">{{ordersDetail.totalPrice | inputNumberSplit}} ریال</strong>
+        <strong class="small-title">
+          <ng-container *ngIf="!hasUnpricedItems; else orderTotalInquiry">{{ordersDetail.totalPrice | inputNumberSplit}} ریال</ng-container>
+          <ng-template #orderTotalInquiry>استعلام قیمت</ng-template>
+        </strong>
       </div>
-      <p class="text-muted mt-2 mb-0">هزینه و روش ارسال پس از بررسی سفارش با پشتیبانی هماهنگ می‌شود؛ مبلغ نمایش‌داده‌شده شامل هزینه ارسال نیست.</p>
+      <p class="text-muted mt-2 mb-0">برای استعلام قیمت کالاهای بدون قیمت با شماره ۰۹۱۲۶۳۴۰۹۱۴ تماس بگیرید. پرداخت فقط به‌صورت کارت‌به‌کارت انجام می‌شود.</p>
     </div>
   </div>
 </div>
