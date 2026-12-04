@@ -279,9 +279,26 @@ namespace SitraLand_Api.Services.Implementations
             _databaseContext.Products.Remove(product);
             await _databaseContext.SaveChangesAsync();
 
+            var retainedImagePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var remainingMainImages = await _databaseContext.Products.AsNoTracking()
+                .Where(p => p.ImageFolderPath != null)
+                .Select(p => p.ImageFolderPath!)
+                .ToListAsync();
+            var remainingGalleryImages = await _databaseContext.ProductGallerys.AsNoTracking()
+                .Select(g => g.ImageFolderPath)
+                .ToListAsync();
+            retainedImagePaths.UnionWith(remainingMainImages);
+            foreach (var paths in remainingGalleryImages)
+            {
+                if (paths != null) retainedImagePaths.UnionWith(paths.Where(path => !string.IsNullOrWhiteSpace(path)));
+            }
+
             foreach (var imagePath in imagePaths.Distinct(StringComparer.OrdinalIgnoreCase))
             {
-                TryDeleteImageFile(imagePath);
+                if (!retainedImagePaths.Contains(imagePath))
+                {
+                    TryDeleteImageFile(imagePath);
+                }
             }
 
             result.Message = "Product permanently deleted";
