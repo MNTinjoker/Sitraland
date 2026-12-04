@@ -83,7 +83,6 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
     try {
       const data: any = await this.mainService.getProduct(productId).toPromise();
-      // A route change may start a newer request before this response arrives.
       if (requestId !== this.productLoadRequestId) {
         return;
       }
@@ -122,7 +121,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     }
 
     try {
-      let res = await this.mainService.getProductGallery(productId).toPromise();
+      const res = await this.mainService.getProductGallery(productId).toPromise();
       if (requestId !== this.productLoadRequestId) {
         return;
       }
@@ -182,27 +181,37 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     }
   }
 
+  private escapeHtml(value: any): string {
+    return String(value ?? '').replace(/[&<>"']/g, character => {
+      const entities: { [key: string]: string } = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      };
+      return entities[character];
+    });
+  }
+
   getPropertyText() {
-    let textList = [
+    const productName = this.escapeHtml(this.productDetail?.productName ?? '');
+    const price = this.escapeHtml(
+      (this.productDetail?.price ?? '').toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,')
+    );
+    const details = (this.txtPropertyList || []).map(item =>
+      `<p style="font-size:12px"><span style="font-weight:bold">${this.escapeHtml(item?.title)} : ${this.escapeHtml(item?.value)}</span></p>`
+    ).join('');
+
+    return [
       '<div class="text-end">',
-      '<p  style="font-size:12px" class="sweetP">جزئیات سفارش به شرح زیر است</p>',
-      `<p style="font-size:12px" > کالا : <span style="font-weight:bold" > ${this.productDetail.productName} </span></p >`,
-      `<p style="font-size:12px" > به تعداد: <span  style="font-weight:bold">۱ عدد </span></p >`,
-      `<p style="font-size:12px" > قیمت کلی: <span  style="font-weight:bold"> ${(this.productDetail.price).toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,')} ریال </span></p >`
-    ]
-    this.txtPropertyList.forEach(item => {
-      textList.push(`<p style="font-size:12px"> <span style="font-weight:bold">  ${item.title} : ${item.value}</span></p>`)
-    });
-    textList.push('</div>');
-    let finalText = '';
-    textList.forEach(txt => finalText += txt)
-    this.textList.push(finalText);
-    let textArray = this.textList
-    let text = '';
-    textArray.forEach(element => {
-      text += element
-    });
-    return text;
+      '<p style="font-size:12px" class="sweetP">جزئیات سفارش به شرح زیر است</p>',
+      `<p style="font-size:12px">کالا: <span style="font-weight:bold">${productName}</span></p>`,
+      '<p style="font-size:12px">به تعداد: <span style="font-weight:bold">۱ عدد</span></p>',
+      `<p style="font-size:12px">قیمت کلی: <span style="font-weight:bold">${price} ریال</span></p>`,
+      details,
+      '</div>'
+    ].join('');
   }
 
   open(src): void {
@@ -225,7 +234,6 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
     this._lightbox.open(this.album, startIndex, { showZoom: true, showImageNumberLabel: true, alwaysShowNavOnTouchDevices: true, centerVertically: false });
   }
-
 
   close(): void {
     this._lightbox.close();
