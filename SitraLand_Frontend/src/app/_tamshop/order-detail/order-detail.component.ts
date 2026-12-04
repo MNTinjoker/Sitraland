@@ -33,7 +33,7 @@ export class OrderDetailComponent implements OnInit {
   loadError = false;
 
   get hasUnpricedItems(): boolean {
-    return this.ordersDetailList.some((item: any) => item.unitPrice == null);
+    return this.ordersDetailList.some((item: any) => !item.isLegacy && item.unitPrice == null);
   }
 
   async ngOnInit() {
