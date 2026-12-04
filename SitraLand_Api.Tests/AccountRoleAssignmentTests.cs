@@ -83,6 +83,7 @@ public class AccountRoleAssignmentTests
         using var provider = services.BuildServiceProvider();
         var userManager = provider.GetRequiredService<UserManager<ApiUser>>();
         var accountService = new AccountService(userManager, null!, database.Context);
+        var originalSecurityStamp = await userManager.GetSecurityStampAsync(user);
 
         var response = await accountService.AddRoleToUser(new AddRoleToUserModel
         {
@@ -97,6 +98,7 @@ public class AccountRoleAssignmentTests
         var roles = await userManager.GetRolesAsync(persistedUser);
         Assert.Contains("Admin", roles);
         Assert.DoesNotContain("User", roles);
+        Assert.NotEqual(originalSecurityStamp, await userManager.GetSecurityStampAsync(persistedUser));
     }
     [Fact]
     public async Task AddRoleToUser_CannotRemoveLastAdministrator()

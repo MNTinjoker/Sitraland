@@ -164,6 +164,14 @@ namespace SitraLand_Api.Services.Implementations
                 return new ResponseGlobal { Message = "امکان به‌روزرسانی نقش کاربر وجود ندارد.", Code = (int)HttpStatusCode.Conflict, Data = addResult.Errors };
             }
 
+            // Invalidate every JWT issued before this role change.
+            var stampResult = await _userManager.UpdateSecurityStampAsync(user);
+            if (!stampResult.Succeeded)
+            {
+                await transaction.RollbackAsync();
+                return new ResponseGlobal { Message = "امکان به‌روزرسانی نشست‌های امنیتی کاربر وجود ندارد.", Code = (int)HttpStatusCode.Conflict, Data = stampResult.Errors };
+            }
+
             await transaction.CommitAsync();
             LogSecurityAudit("UserRoleChanged", user);
             return CreateResponse("Success", HttpStatusCode.OK);

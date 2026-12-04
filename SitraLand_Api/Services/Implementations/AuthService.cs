@@ -54,6 +54,12 @@ namespace SitraLand_Api.Services.Implementations
             };
             var roles = await _userManager.GetRolesAsync(_user);
             foreach (var role in roles) claims.Add(new Claim(ClaimTypes.Role, role));
+
+            // Bind newly issued sessions to the user's current Identity security stamp.
+            var securityStamp = await _userManager.GetSecurityStampAsync(_user);
+            if (!string.IsNullOrWhiteSpace(securityStamp))
+                claims.Add(new Claim(new IdentityOptions().ClaimsIdentity.SecurityStampClaimType, securityStamp));
+
             return claims;
         }
 

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using System.Security.Claims;
 using SitraLand_Api.Data;
 using System.Text;
 
@@ -39,7 +40,57 @@ namespace SitraLand_Api
             {
                 o.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 o.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            }).AddJwtBearer(o => { o.TokenValidationParameters = CreateTokenValidationParameters(key); });
+            }).AddJwtBearer(o =>
+            {
+                o.TokenValidationParameters = CreateTokenValidationParameters(key);
+                o.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = async context =>
+                    {
+                        var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApiUser>>();
+                        if (context.Principal == null ||
+                            !await IsTokenCurrentAsync(context.Principal, userManager))
+                        {
+                            context.Fail("The account session is no longer valid.");
+                        }
+                    }
+                };
+            });
+        }
+
+        internal static async Task<bool> IsTokenCurrentAsync(
+            ClaimsPrincipal principal,
+            UserManager<ApiUser> userManager)
+        {
+            var userId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userId))
+                return false;
+
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null)
+                return false;
+
+            // Always compare role claims with the current database roles. This also
+            // protects legacy tokens that predate security-stamp claims.
+            var tokenRoles = principal.FindAll(ClaimTypes.Role)
+                .Select(claim => claim.Value)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var currentRoles = (await userManager.GetRolesAsync(user))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            if (!tokenRoles.SetEquals(currentRoles))
+                return false;
+
+            // Legacy tokens without a stamp remain valid until expiry for compatibility.
+            // New tokens carry the stamp and are revoked after password or role changes.
+            var stampClaimType = new IdentityOptions().ClaimsIdentity.SecurityStampClaimType;
+            var tokenStamp = principal.FindFirst(stampClaimType)?.Value;
+            if (string.IsNullOrWhiteSpace(tokenStamp))
+                return true;
+
+            var currentStamp = await userManager.GetSecurityStampAsync(user);
+            return !string.IsNullOrWhiteSpace(currentStamp) &&
+                   string.Equals(tokenStamp, currentStamp, StringComparison.Ordinal);
         }
 
         internal static TokenValidationParameters CreateTokenValidationParameters(string key)
