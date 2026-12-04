@@ -32,6 +32,10 @@ export class OrderDetailComponent implements OnInit {
   loading = false;
   loadError = false;
 
+  get hasUnpricedItems(): boolean {
+    return this.ordersDetailList.some((item: any) => item.unitPrice == null);
+  }
+
   async ngOnInit() {
     this.orderId = this.activeRoute.snapshot.paramMap.get('id');
     await this.getOrderDetails();
