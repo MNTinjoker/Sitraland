@@ -1,209 +1,134 @@
-<div class="appUserContainer main">
-  <div class="container">
-    <div class="row">
-      <div class="col-12 text-center mt-2">
-        <div class="mt-3">
-          <div class="d-flex justify-content-around">
-            <span>
-              <img src="../../../assets/images/add-order-icon.svg" alt="">
-              <p>ثبت سفارش</p>
-            </span>
-            <span>
-              <img *ngIf="step == '1'" src="../../../assets/images/signpost.png" alt="">
-              <img *ngIf="step != '1'" src="../../../assets/images/add-address-icon.png" alt="">
-              <p [ngClass]="{'text-black': step == '2' || step == '3', 'text-gray' : step == '1' }" class="font-12">ثبت
-                آدرس
-              </p>
-            </span>
-            <span class="text-gray">
-              <img *ngIf="step == '3'" src="../../../assets/images/final-order-icon.png" alt="">
-              <img *ngIf="step != '3'" src="../../../assets/images/clipboard-tick.png" alt="">
-              <p [ngClass]="{'text-black': step == '3', 'text-gray' : step !== '3' }">تکمیل سفارش</p>
-            </span>
-          </div>
-          <div class="progress mt-1">
-            <div class="progress-bar progress-bar-striped bg-danger"
-              [ngClass]="{'1' : 'first-step', '2' : 'second-step', '3' : 'third-step'}[step]" role="progressbar"
-              [attr.aria-valuenow]="step === '1' ? 33 : (step === '2' ? 66 : 100)" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuetext]="step === '1' ? 'ثبت آدرس' : (step === '2' ? 'بررسی سفارش' : 'تکمیل سفارش')"></div>
-          </div>
+<main class="appUserContainer checkout-page">
+  <div class="checkout-container">
+    <header class="checkout-heading">
+      <div>
+        <span class="checkout-eyebrow">SITRALAND · ثبت سفارش</span>
+        <h1>تکمیل سفارش شما</h1>
+        <p>چند قدم کوتاه تا ثبت درخواست خرید قطعات موردنیازتان</p>
+      </div>
+      <div class="checkout-secure-note"><i class="fa fa-shield"></i><span>اطلاعات شما محرمانه می‌ماند</span></div>
+    </header>
+
+    <nav class="checkout-steps" aria-label="مراحل ثبت سفارش">
+      <div class="checkout-step" [class.current]="step == '1'" [class.completed]="step != '1'">
+        <span class="checkout-step-number"><i *ngIf="step != '1'" class="fa fa-check"></i><ng-container *ngIf="step == '1'">۱</ng-container></span>
+        <span><strong>اطلاعات تحویل</strong><small>مشخصات و نشانی</small></span>
+      </div>
+      <span class="checkout-step-line" [class.passed]="step == '2' || step == '3'"></span>
+      <div class="checkout-step" [class.current]="step == '2'" [class.completed]="step == '3'">
+        <span class="checkout-step-number"><i *ngIf="step == '3'" class="fa fa-check"></i><ng-container *ngIf="step != '3'">۲</ng-container></span>
+        <span><strong>بازبینی سفارش</strong><small>بررسی نهایی اطلاعات</small></span>
+      </div>
+      <span class="checkout-step-line" [class.passed]="step == '3'"></span>
+      <div class="checkout-step" [class.current]="step == '3'">
+        <span class="checkout-step-number">۳</span>
+        <span><strong>ثبت نهایی</strong><small>دریافت کد پیگیری</small></span>
+      </div>
+    </nav>
+
+    <section *ngIf="step == '1'" class="checkout-card">
+      <div class="checkout-card-heading">
+        <span class="checkout-heading-icon"><i class="fa fa-user-circle"></i></span>
+        <div><h2>اطلاعات تحویل سفارش</h2><p>لطفاً اطلاعات تماس و نشانی را با دقت وارد کنید.</p></div>
+      </div>
+      <div class="checkout-form-grid">
+        <div class="checkout-field">
+          <label for="name">نام <b>*</b></label>
+          <input type="text" class="form-control" id="name" name="name" [(ngModel)]="userInfo.name" placeholder="نام شما" required [attr.aria-invalid]="!!validationErrors.name" aria-describedby="nameError" autocomplete="given-name" PersianAlpha="true" />
+          <small *ngIf="validationErrors.name" id="nameError" class="checkout-error">{{validationErrors.name}}</small>
+        </div>
+        <div class="checkout-field">
+          <label for="lastName">نام خانوادگی <b>*</b></label>
+          <input type="text" class="form-control" id="lastName" name="lastName" [(ngModel)]="userInfo.lastName" placeholder="نام خانوادگی شما" required [attr.aria-invalid]="!!validationErrors.lastName" aria-describedby="lastNameError" autocomplete="family-name" PersianAlpha="true" />
+          <small *ngIf="validationErrors.lastName" id="lastNameError" class="checkout-error">{{validationErrors.lastName}}</small>
+        </div>
+        <div class="checkout-field">
+          <label for="mobile">شماره همراه <b>*</b></label>
+          <input type="tel" class="form-control" id="mobile" name="mobile" [(ngModel)]="userInfo.mobile" placeholder="مثلاً 09123456789" required [attr.aria-invalid]="!!validationErrors.mobile" aria-describedby="mobileError" OnlyNumber="true" maxlength="11" inputmode="numeric" autocomplete="tel" />
+          <small *ngIf="validationErrors.mobile" id="mobileError" class="checkout-error">{{validationErrors.mobile}}</small>
+        </div>
+        <div class="checkout-field">
+          <label for="nationalCode">کد ملی <span class="checkout-optional">اختیاری</span></label>
+          <input type="text" class="form-control" id="nationalCode" name="nationalCode" [(ngModel)]="userInfo.nationalCode" placeholder="در صورت تمایل وارد کنید" [attr.aria-invalid]="!!validationErrors.nationalCode" aria-describedby="nationalCodeError" OnlyNumber="true" maxlength="10" inputmode="numeric" autocomplete="off" />
+          <small *ngIf="validationErrors.nationalCode" id="nationalCodeError" class="checkout-error">{{validationErrors.nationalCode}}</small>
+        </div>
+        <div class="checkout-field">
+          <label for="State">استان <b>*</b></label>
+          <input type="text" class="form-control" id="State" name="State" [(ngModel)]="userInfo.State" placeholder="استان محل تحویل" required [attr.aria-invalid]="!!validationErrors.State" aria-describedby="stateError" autocomplete="address-level1" PersianAlpha="true" />
+          <small *ngIf="validationErrors.State" id="stateError" class="checkout-error">{{validationErrors.State}}</small>
+        </div>
+        <div class="checkout-field checkout-field-wide">
+          <label for="address">نشانی کامل محل تحویل <b>*</b></label>
+          <textarea class="form-control checkout-address" id="address" name="address" [(ngModel)]="userInfo.address" placeholder="شهر، خیابان، کوچه، پلاک و واحد را وارد کنید" required [attr.aria-invalid]="!!validationErrors.address" aria-describedby="addressError" autocomplete="street-address" PersianAlpha="true"></textarea>
+          <small *ngIf="validationErrors.address" id="addressError" class="checkout-error">{{validationErrors.address}}</small>
+        </div>
+        <div class="checkout-field checkout-field-wide">
+          <label for="orderDescription">توضیحات سفارش <span class="checkout-optional">اختیاری</span></label>
+          <textarea id="orderDescription" name="orderDescription" class="form-control checkout-address checkout-description" [(ngModel)]="userInfo.orderDescription" placeholder="اگر نکته‌ای درباره قطعه، خودرو یا زمان تحویل دارید بنویسید"></textarea>
         </div>
       </div>
-    </div>
-    <div class="row mt-3">
-      <div *ngIf="step == '1'" class="col-12 mt-2 p-4 border-box shadow ">
-        <h6>
-          آدرس تحویل سفارش
-        </h6>
-        <hr>
-        <div class="row">
-          <div class="col-lg-6 col-12">
-            <label class="form-label" for="name">نام <span class="text-danger" aria-hidden="true">*</span></label>
-            <input type="text" class="form-control" id="name" name="name" [(ngModel)]="userInfo.name" placeholder="نام" required [attr.aria-invalid]="!!validationErrors.name" aria-describedby="nameError"
-              PersianAlpha="true" />
-            <small *ngIf="validationErrors.name" id="nameError" class="text-danger d-block mt-1">{{validationErrors.name}}</small>
-          </div>
-          <div class="col-lg-6 col-12">
-            <label class="form-label" for="lastName">نام خانوادگی <span class="text-danger" aria-hidden="true">*</span></label>
-            <input type="text" class="form-control" id="lastName" name="lastName" [(ngModel)]="userInfo.lastName"
-              placeholder="نام خانوادگی" required [attr.aria-invalid]="!!validationErrors.lastName" aria-describedby="lastNameError" PersianAlpha="true" />
-            <small *ngIf="validationErrors.lastName" id="lastNameError" class="text-danger d-block mt-1">{{validationErrors.lastName}}</small>
-          </div>
-          <div class="col-lg-6 col-12">
-            <label class="form-label" for="mobile">تلفن همراه <span class="text-danger" aria-hidden="true">*</span></label>
-            <input type="text" class="form-control" id="mobile" name="mobile" [(ngModel)]="userInfo.mobile"
-              placeholder="تلفن همراه" required [attr.aria-invalid]="!!validationErrors.mobile" aria-describedby="mobileError" OnlyNumber="true" maxlength="11" inputmode="numeric" autocomplete="tel" />
-            <small *ngIf="validationErrors.mobile" id="mobileError" class="text-danger d-block mt-1">{{validationErrors.mobile}}</small>
-          </div>
-          <div class="col-lg-6 col-12">
-            <label class="form-label" for="nationalCode">کد ملی <span class="checkout-optional">اختیاری</span></label>
-            <input type="text" class="form-control" id="nationalCode" name="nationalCode"
-              [(ngModel)]="userInfo.nationalCode" placeholder="در صورت تمایل وارد کنید" [attr.aria-invalid]="!!validationErrors.nationalCode" aria-describedby="nationalCodeError" OnlyNumber="true" maxlength="10" inputmode="numeric" autocomplete="off" />
-            <small *ngIf="validationErrors.nationalCode" id="nationalCodeError" class="text-danger d-block mt-1">{{validationErrors.nationalCode}}</small>
-          </div>
-          <div class="col-lg-6 col-12">
-            <label class="form-label" for="State">استان <span class="text-danger" aria-hidden="true">*</span></label>
-            <input type="text" class="form-control" id="State" name="State" [(ngModel)]="userInfo.State"
-              placeholder="استان" required [attr.aria-invalid]="!!validationErrors.State" aria-describedby="stateError" PersianAlpha="true" />
-            <small *ngIf="validationErrors.State" id="stateError" class="text-danger d-block mt-1">{{validationErrors.State}}</small>
-          </div>
-          <div class="col-lg-6 col-12">
-            <label class="form-label" for="address">آدرس محل سکونت <span class="text-danger" aria-hidden="true">*</span></label>
-            <input type="text" class=" form-control" id="address" name="address" [(ngModel)]="userInfo.address"
-              placeholder="آدرس محل سکونت" required [attr.aria-invalid]="!!validationErrors.address" aria-describedby="addressError" PersianAlpha="true" />
-            <small *ngIf="validationErrors.address" id="addressError" class="text-danger d-block mt-1">{{validationErrors.address}}</small>
-          </div>
-          <div class=" col-lg-6 col-12">
-            <label class="form-label" for="orderDescription">توضیحات سفارش (اختیاری)</label>
-            <textarea id="orderDescription" name="orderDescription" class="h-100 my-2 form-control" [(ngModel)]="userInfo.orderDescription"
-              placeholder="توضیحات تکمیلی درباره سفارش"></textarea>
-          </div>
-        </div>
+      <div class="checkout-hint"><i class="fa fa-info-circle"></i><span>موارد ستاره‌دار برای ثبت سفارش ضروری هستند. وارد کردن کد ملی الزامی نیست.</span></div>
+    </section>
+
+    <section *ngIf="step == '2'" class="checkout-card">
+      <div class="checkout-card-heading">
+        <span class="checkout-heading-icon"><i class="fa fa-clipboard-check"></i></span>
+        <div><h2>بازبینی و تأیید سفارش</h2><p>پیش از ثبت نهایی، اقلام و اطلاعات تحویل را بررسی کنید.</p></div>
       </div>
-      <div *ngIf="step == '2'" class="col-12 mt-2 p-2 border-box shadow">
-        <h6>
-          خلاصه سفارش
-        </h6>
-        <p class="text-gray">
-          کالاهای شما به آدرس زیر ارسال می‌شوند. لطفاً اطلاعات را پیش از ثبت نهایی بررسی کنید.
-        </p>
-        <hr>
-        <div class="row">
-          <div class="col-md-6 col-12 pt-1 border-box-left">
-            <span class="text-black font-Weight-500" alt="">
-              سبد خرید: </span>
-            <div class="row me-2" *ngFor="let item of cartDetail">
-              <div class="row my-2 w-100 align-items-center">
-                <div class="col-3">
-                  <img width="50" [src]="server + item.imageFolderPath" alt="" appImageFallback>
-                </div>
-                <div class="col-9">
-                  <p class="mb-1 text-justify">{{item.productName}}</p>
-                  <small class="text-gray">تعداد: {{item.orderCount}} ×
-                    <ng-container *ngIf="item.price != null; else checkoutPriceInquiry">{{item.price | inputNumberSplit}} ریال</ng-container>
-                    <ng-template #checkoutPriceInquiry>استعلام قیمت</ng-template>
-                  </small>
-                </div>
-              </div>
-              <!-- <div class="w-100" *ngIf="item.propertyList">
-                <table class="table table-bordered" *ngIf="item.propertyList.length>0">
-                  <thead>
-                    <tr>
-                      <th scope="col">ویژگی</th>
-                      <th scope="col">مقدار</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr *ngFor="let elem of item.propertyList">
-                      <td>{{elem.title}}</td>
-                      <td>{{elem.value}}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div> -->
+      <div class="checkout-review-grid">
+        <div class="checkout-review-products">
+          <h3>اقلام سبد خرید <span>{{cartDetail.length}} محصول</span></h3>
+          <article class="checkout-product" *ngFor="let item of cartDetail">
+            <img [src]="server + item.imageFolderPath" [alt]="item.productName" appImageFallback>
+            <div class="checkout-product-info"><strong>{{item.productName}}</strong><small>تعداد: {{item.orderCount}}</small></div>
+            <div class="checkout-product-price">
+              <ng-container *ngIf="item.price != null; else checkoutPriceInquiry">{{item.price | inputNumberSplit}} ریال</ng-container>
+              <ng-template #checkoutPriceInquiry>استعلام قیمت</ng-template>
             </div>
-          </div>
-          <div class="col-md-6 col-12 pt-1">
-            <div>
-              <div class="d-flex flex-row justify-content-between">
-                <p class="mb-0">تعداد اقلام: {{totalItems}}</p>
-              </div>
-              <div class="d-flex flex-row justify-content-between mt-2">
-                <p class="mb-0"> جمع مبلغ کالاها (بدون هزینه ارسال):</p>
-                <div class="d-flex justify-content-center">
-                  <p class="mb-0 h6 ms-1 tamCoin-number">
-                    <ng-container *ngIf="!hasUnpricedItems; else checkoutTotalInquiry">{{finalPrice | inputNumberSplit}} <small>ریال</small></ng-container>
-                    <ng-template #checkoutTotalInquiry>استعلام قیمت</ng-template>
-                  </p>
-                </div>
-              </div>
-              <span class="text-black font-Weight-500 mt-3" alt="">
-                آدرس تحویل : </span>
-              <p class="mt-3">
-                {{userInfo.address}}</p>
-              <p class="text-gray"> تحویل گیرنده : <span class="text-black font-Weight-500">{{receiverName}}</span>
-              </p>
-              <p class="text-muted mt-2">برای استعلام قیمت کالاهای بدون قیمت با شماره ۰۹۱۲۶۳۴۰۹۱۴ تماس بگیرید. پرداخت فقط به‌صورت کارت‌به‌کارت انجام می‌شود.</p>
-            </div>
-          </div>
+          </article>
+          <div class="checkout-total-row"><span>جمع مبلغ کالاها</span><strong><ng-container *ngIf="!hasUnpricedItems; else checkoutTotalInquiry">{{finalPrice | inputNumberSplit}} ریال</ng-container><ng-template #checkoutTotalInquiry>استعلام قیمت</ng-template></strong></div>
         </div>
+        <aside class="checkout-delivery-card">
+          <h3><i class="fa fa-map-marker-alt"></i> اطلاعات تحویل</h3>
+          <p class="checkout-recipient">{{receiverName}}</p>
+          <p>{{userInfo.mobile}}</p>
+          <p>{{userInfo.State}}، {{userInfo.address}}</p>
+          <p *ngIf="userInfo.nationalCode">کد ملی: {{userInfo.nationalCode}}</p>
+          <button type="button" class="checkout-edit-link" (click)="backToFirstStep()"><i class="fa fa-pencil-alt"></i> ویرایش اطلاعات</button>
+        </aside>
       </div>
-      <div *ngIf="step == '3'" class="col-12 mt-2 p-2 border-box text-center shadow">
-        <img src="../../../assets/images/final-order-icon.png" alt="">
-        <h6>سفارش شما با موفقیت تکمیل شد!</h6>
-        <p class="text-green">شماره سفارش جهت پیگیری:
-          <span>{{orderTrackingId}}</span>
-        </p>
-        <p class="text-muted">برای استعلام قیمت کالاهای بدون قیمت با شماره ۰۹۱۲۶۳۴۰۹۱۴ تماس بگیرید. پرداخت فقط به‌صورت کارت‌به‌کارت انجام می‌شود.</p>
-        <p class="btn btn-outline-danger pointer" (click)="gotoTamShop()">بازگشت به صفحه اصلی </p>
-      </div>
-      <div class="col-12 mt-2 p-1 my-4">
-        <div class="pb-2"></div>
-        <div class="d-flex justify-content-between" *ngIf="step == '1'">
-          <button class="btn btn-outline-danger font-12 text-start pointer" (click)="gotoBasket()">بازگشت به سبد
-            خرید</button>
-          <button class="btn btn-success px-4 " (click)="confirmAddressModal()">تایید
-            آدرس تحویل</button>
-        </div>
-        <div class="d-flex justify-content-between" *ngIf="step == '2'">
-          <button class="btn btn-outline-danger font-12 text-start pointer" (click)="backToFirstStep()"> بازگشت به صفحه
-            آدرس تحویل
-          </button>
-          <button class="btn btn-success button-radius" (click)="finalApproval()" [disabled]="submit">
-            {{buttonTxt}}
-            <i *ngIf="submit" class="fa fa-spinner fa-spin ms-1"></i>
-          </button>
-        </div>
-      </div>
-    </div>
+      <div class="checkout-hint"><i class="fa fa-info-circle"></i><span>برای استعلام قیمت کالاهای بدون قیمت با شماره ۰۹۱۲۶۳۴۰۹۱۴ تماس بگیرید. پرداخت سفارش‌ها فقط به‌صورت کارت‌به‌کارت انجام می‌شود.</span></div>
+    </section>
+
+    <section *ngIf="step == '3'" class="checkout-card checkout-success">
+      <div class="checkout-success-icon"><i class="fa fa-check"></i></div>
+      <span class="checkout-eyebrow">درخواست شما ثبت شد</span>
+      <h2>سفارش شما با موفقیت تکمیل شد</h2>
+      <p>کد زیر را برای پیگیری سفارش نزد خود نگه دارید.</p>
+      <div class="checkout-tracking-code"><small>شماره پیگیری سفارش</small><strong>{{orderTrackingId}}</strong></div>
+      <p class="checkout-success-note">برای استعلام قیمت کالاهای بدون قیمت با شماره ۰۹۱۲۶۳۴۰۹۱۴ تماس بگیرید. پرداخت فقط به‌صورت کارت‌به‌کارت انجام می‌شود.</p>
+      <button type="button" class="btn checkout-primary-button" (click)="gotoTamShop()">بازگشت به فروشگاه <i class="fa fa-arrow-left me-2"></i></button>
+    </section>
+
+    <footer class="checkout-actions" *ngIf="step != '3'">
+      <button type="button" class="btn checkout-back-button" *ngIf="step == '1'" (click)="gotoBasket()"><i class="fa fa-arrow-right ms-2"></i>بازگشت به سبد خرید</button>
+      <button type="button" class="btn checkout-back-button" *ngIf="step == '2'" (click)="backToFirstStep()"><i class="fa fa-arrow-right ms-2"></i>ویرایش اطلاعات</button>
+      <button type="button" class="btn checkout-primary-button" *ngIf="step == '1'" (click)="confirmAddressModal()">ادامه و بررسی سفارش<i class="fa fa-arrow-left me-2"></i></button>
+      <button type="button" class="btn checkout-primary-button" *ngIf="step == '2'" (click)="finalApproval()" [disabled]="submit">{{buttonTxt}}<i *ngIf="submit" class="fa fa-spinner fa-spin me-2"></i><i *ngIf="!submit" class="fa fa-check me-2"></i></button>
+    </footer>
   </div>
-</div>
+</main>
 
-
-
-
-<p-dialog id="confirmAddressModal" [showHeader]="false" [(visible)]="showConfirmAddress"
-  [ngClass]="{'modalShadow': showConfirmAddress}" [closeOnEscape]="false">
-  <div class="modal-body">
-    <div class="swal2-icon swal2-warning swal2-animate-warning-icon" style="display: flex;"></div>
-    <div class="col-12 text-center">
-      <div>
-        <p class="bold font-16 mb-4">سفارش به آدرس زیر ارسال می‌شود. برای جلوگیری از اشتباه، لطفاً آدرس و نام تحویل‌گیرنده را بررسی کنید.
-        </p>
-        <p>
-          {{userInfo.address}}
-        </p>
-      </div>
-      <div>
-        <p>تحویل گیرنده : {{receiverName}}</p>
-      </div>
-      <p class="bold mt-4">آیا تایید می کنی ؟</p>
-    </div>
-    <hr>
-    <div class="col-12 text-center">
-      <button class="btn btn-success mx-2 py-2 button-accordion" (click)="confirmAddress()">بله
-        انجام بده </button>
-      <button class="btn btn-danger mx-2 py-2 button-accordion" (click)="cancelConfirmAddress()">منصرف
-        شدم</button>
+<p-dialog id="confirmAddressModal" [showHeader]="false" [(visible)]="showConfirmAddress" [ngClass]="{'modalShadow': showConfirmAddress}" [closeOnEscape]="false">
+  <div class="checkout-confirm-modal">
+    <div class="checkout-confirm-icon"><i class="fa fa-map-marker-alt"></i></div>
+    <h3>تأیید نشانی تحویل</h3>
+    <p>سفارش به نشانی زیر ارسال می‌شود. لطفاً نام تحویل‌گیرنده و آدرس را بررسی کنید.</p>
+    <strong>{{receiverName}}</strong>
+    <div class="checkout-confirm-address">{{userInfo.address}}</div>
+    <div class="checkout-confirm-actions">
+      <button type="button" class="btn checkout-primary-button" (click)="confirmAddress()">بله، تأیید می‌کنم</button>
+      <button type="button" class="btn checkout-back-button" (click)="cancelConfirmAddress()">بازگشت و ویرایش</button>
     </div>
   </div>
 </p-dialog>
