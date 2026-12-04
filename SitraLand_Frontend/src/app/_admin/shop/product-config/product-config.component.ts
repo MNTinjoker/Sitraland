@@ -11,7 +11,8 @@ import {
   EditorConfig,
   Essentials,
   Italic,
-  Link
+  Link,
+  Paragraph
 } from 'ckeditor5';
 
 
@@ -75,6 +76,7 @@ export class ProductConfigComponent implements OnInit {
     licenseKey: 'GPL',
     plugins: [
       Essentials,
+      Paragraph,
       Bold,
       Italic,
       Link
