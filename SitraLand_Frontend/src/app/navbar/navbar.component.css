@@ -1260,7 +1260,7 @@ footer {
 
 
 /* Desktop admin navigation becomes a persistent right-hand workspace rail. */
-@media (min-width: 768px) {
+@media (min-width: 1025px) {
   .admin-toolbar {
     position: fixed;
     top: var(--sitra-nav-height, 60px);
@@ -1301,7 +1301,7 @@ footer {
     box-shadow: 0 5px 13px rgba(49,92,89,.16);
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 1024px) {
   .admin-toolbar {
     position: sticky;
     top: var(--sitra-nav-height, 60px);
