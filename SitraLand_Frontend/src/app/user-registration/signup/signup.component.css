@@ -1,134 +1,22 @@
-
-.btn-login {
-  background-color: #FFFFFF;
-  color: #2148C0;
-  border-radius: 8px;
-  padding: 0.5rem;
-}
-
-.logo{
-  width: 10rem;
-}
-
-
-.login {
-  margin: 5rem auto;
-  padding: 40px 50px;
-  /* max-width: 400px; */
-  border-radius: 5px;
-  background: #fff;
-  box-shadow: 0px 0px 1px 2px #666;
-  text-align: center;
-}
-  .login input {
-    width: 100%;
-    display: block;
-    box-sizing: border-box;
-    margin: 10px 0;
-    padding: 14px 12px;
-    font-size: 16px;
-    border-radius: 2px; 
-  }
-
-.login input[type=text],
-.login input[type=password] {
-  border: 1px solid #c0c0c0;
-  transition: .2s;
-}
-
-.login input[type=text]:hover {
-  border-color: #F44336;
-  outline: none;
-  transition: all .2s ease-in-out;
-} 
-
-.login input[type=submit] {
-  border: none;
-  background: #EF5350;
-  color: white;
-  font-weight: bold;  
-  transition: 0.2s;
-  margin: 20px 0px;
-}
-
-.login input[type=submit]:hover {
-  background: #F44336;  
-}
-
-  .login h2 {
-    margin: 20px 0 0; 
-    color: #EF5350;
-    font-size: 28px;
-  }
-
-.login p {
-  margin-bottom: 40px;
-}
-
-.links {
-  display: table;
-  width: 100%;  
-  box-sizing: border-box;
-  border-top: 1px solid #c0c0c0;
-  margin-bottom: 10px;
-}
-
-.links a {
-  display: table-cell;
-  padding-top: 10px;
-}
-
-.links a:first-child {
-  text-align: left;
-}
-
-.links a:last-child {
-  text-align: right;
-}
-
-  .login h2,
-  .login p,
-  .login a {
-    text-align: center;    
-  }
-
-.login a {
-  text-decoration: none;  
-  font-size: .8em;
-}
-
-.login a:visited {
-  color: inherit;
-}
-
-.login a:hover {
-  text-decoration: underline;
-}
-
-
-@keyframes shake {
-  0% {
-    border-color: #FFFFFF;
-  }
-
-  25% {
-    border-color: #f00;
-  }
-
-  50% {
-    border-color: #FFFFFF;
-  }
-
-  75% {
-    border-color: #f00;
-  }
-
-  100% {
-    border-color: #FFFFFF;
-  }
-}
-
-.shaking-border {
-  border: 2px solid #f00;
-  animation: shake 1.5s infinite;
-}
+:host{display:block}
+.auth-page{display:flex;justify-content:center;align-items:flex-start;min-height:calc(100vh - var(--sitra-nav-height,68px));padding:clamp(2rem,6vw,5rem) 1rem 4rem;background:radial-gradient(circle at 15% 15%,rgba(89,145,135,.11),transparent 30%),linear-gradient(145deg,#f8fbf9,#eef5f2)}
+.auth-card{width:min(100%,480px);margin:0 auto;padding:clamp(1.4rem,4vw,2.6rem);border:1px solid #e0eae6;border-radius:22px;background:#fff;box-shadow:0 16px 42px rgba(27,56,58,.08);text-align:right}
+.auth-card .logo{display:block;width:9rem;max-width:60%;height:auto;object-fit:contain;margin:0 auto 1.25rem}
+.auth-eyebrow{display:block;margin-bottom:.5rem;color:#66857d;font-size:.78rem;font-weight:800;text-align:center}
+.auth-card h1{margin:0;color:#203b3a;font-size:1.45rem;font-weight:900;text-align:center}
+.auth-description{margin:.65rem 0 1.7rem;color:#81918c;font-size:.84rem;line-height:1.9;text-align:center}
+.auth-field{margin-top:1.1rem}
+.auth-field label{display:block;margin-bottom:.5rem;color:#405d57;font-size:.84rem;font-weight:800}
+.auth-card input.input-login{display:block;width:100%;min-height:48px;margin:0;padding:.75rem .9rem;border:1px solid #dce6e3;border-radius:11px;background:#fff;color:#203b3a;font-size:.92rem;direction:rtl;text-align:right;box-sizing:border-box;transition:border-color .18s,box-shadow .18s}
+.auth-card input.input-login::placeholder{color:#a1aeaa}
+.auth-card input.input-login:focus{outline:0;border-color:#6b958d;box-shadow:0 0 0 3px rgba(67,116,108,.12)}
+.auth-card .auth-field small{display:block;margin-top:.5rem;color:#879792;font-size:.74rem;line-height:1.8}
+.auth-submit{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:1.6rem;border:0;border-radius:11px!important;background:#315c59!important;color:#fff;font-size:.9rem;font-weight:900}
+.auth-submit:hover:not(:disabled){background:#254c48!important}
+.auth-submit:disabled{opacity:.65;cursor:wait}
+.auth-switch{margin-top:1.35rem;color:#7e8d88;font-size:.82rem;text-align:center}
+.auth-switch a{color:#315c59;font-weight:900;text-decoration:none}
+.auth-switch a:hover{text-decoration:underline}
+.shaking-border{border-color:#cf7772!important;box-shadow:0 0 0 3px rgba(207,119,114,.1)}
+@media(max-width:576px){.auth-page{min-height:calc(100vh - var(--sitra-nav-height,60px));padding:1.3rem .65rem 5rem}.auth-card{border-radius:17px;padding:1.3rem}.auth-card h1{font-size:1.2rem}}
+@media(prefers-reduced-motion:reduce){.auth-card *{transition:none!important}}
