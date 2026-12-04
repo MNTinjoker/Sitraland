@@ -96,18 +96,47 @@ export class ProductListComponent implements OnInit, OnDestroy {
     this.router.navigate(['/admin/product-config/' + id]);
   }
 
+  deactivateProduct(id: any) {
+    this.utilService.sweetAlert({
+      message: "محصول فقط از دید مشتریان پنهان می‌شود و اطلاعات، تصاویر و سوابق سفارش آن باقی می‌ماند. ادامه می‌دهید؟"
+    }).then(async check => {
+      if (!check.value) return;
+      try {
+        await this.mainService.deactivateProduct(id).toPromise();
+        this.utilService.showNotify('محصول غیرفعال شد و از فروشگاه پنهان شد', 'success');
+        this.loadProducts(this.lastLazyEvent);
+      } catch (error) {
+        this.utilService.showNotify('غیرفعال‌سازی محصول انجام نشد', 'error');
+      }
+    });
+  }
+
+  activateProduct(id: any) {
+    this.utilService.sweetAlert({
+      message: "محصول دوباره برای مشتریان در فروشگاه نمایش داده می‌شود. ادامه می‌دهید؟"
+    }).then(async check => {
+      if (!check.value) return;
+      try {
+        await this.mainService.activateProduct(id).toPromise();
+        this.utilService.showNotify('محصول دوباره فعال و در فروشگاه نمایش داده می‌شود', 'success');
+        this.loadProducts(this.lastLazyEvent);
+      } catch (error) {
+        this.utilService.showNotify('فعال‌سازی محصول انجام نشد', 'error');
+      }
+    });
+  }
+
   deleteProduct(id: any) {
     this.utilService.sweetAlert({
-      message: "این محصول از فروشگاه غیرفعال می‌شود؛ اطلاعات و سوابق سفارش آن حفظ خواهد شد. ادامه می‌دهید؟"
+      message: "این عملیات محصول و تصاویر آن را برای همیشه حذف می‌کند و قابل بازگشت نیست. اطلاعات ثبت‌شده در سوابق سفارش مشتریان حفظ می‌شود. آیا از حذف دائمی مطمئن هستید؟"
     }).then(async check => {
-      if (check.value) {
-        try {
-          await this.mainService.deleteProduct(id).toPromise();
-          this.utilService.showNotify('محصول با موفقیت غیرفعال شد', 'success')
-          this.loadProducts(this.lastLazyEvent);
-        } catch (error) {
-          this.utilService.showNotify('خطایی پیش آمده', 'error')
-        }
+      if (!check.value) return;
+      try {
+        await this.mainService.deleteProduct(id).toPromise();
+        this.utilService.showNotify('محصول به‌صورت دائمی حذف شد', 'success');
+        this.loadProducts(this.lastLazyEvent);
+      } catch (error) {
+        this.utilService.showNotify('حذف دائمی محصول انجام نشد', 'error');
       }
     });
   }
