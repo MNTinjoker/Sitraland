@@ -5,7 +5,7 @@
         public int ProductId { get; set; }
         public string ProductName { get; set; }
         public string ProductDescription { get; set; }
-        public int Price { get; set; }
+        public int? Price { get; set; }
         public int Count { get; set; }
         public bool IsActive { get; set; }
         public string? ExtraDetails { get; set; }
