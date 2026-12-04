@@ -369,3 +369,14 @@
  :host .ticketBox,:host .border-box { padding:.75rem; }
  :host .btn { max-width:100%; }
 }
+
+
+/* Checkout form consistency: visible focus, invalid fields and alternating summary rows. */
+:host .form-control{min-height:44px;border:1px solid #dce6e3;border-radius:10px;padding:.65rem .85rem;color:#203b3a}
+:host .form-control:focus{border-color:#6b958d;outline:0;box-shadow:0 0 0 3px rgba(67,116,108,.12)}
+:host .form-control[aria-invalid="true"]{border-color:#cf7772;background:#fffafa}
+:host .form-control::placeholder{color:#a1aeaa}
+:host .border-box .row.my-2:nth-child(odd){padding:.55rem;border-radius:10px;background:#f2f7f5}
+:host .border-box .row.my-2:nth-child(even){padding:.55rem;border-radius:10px;background:#fff}
+:host .border-box h6{color:#294642;font-weight:900}
+@media(max-width:767px){:host .form-control{min-height:42px}:host .border-box .row.my-2{margin-inline:0!important}}
