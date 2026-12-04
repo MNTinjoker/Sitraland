@@ -33,3 +33,26 @@
 @media(max-width:900px) { .metrics-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .shortcut-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .admin-dashboard { width:calc(100% - 1rem); padding:1rem 0 5.5rem; } .dashboard-welcome { align-items:stretch; flex-direction:column; padding:1.15rem; border-radius:15px; } .refresh-button { width:100%; } .dashboard-section { margin-top:1.4rem; } .section-heading { align-items:flex-start; flex-direction:column; gap:.3rem; } .metrics-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; } .metric-card { min-height:112px; align-items:flex-start; flex-direction:column; gap:.6rem; padding:.85rem; border-radius:14px; } .metric-icon { width:38px; height:38px; flex-basis:38px; border-radius:12px; font-size:1rem; } .metric-card strong { font-size:1.35rem; } .metric-label { font-size:.75rem; } .metric-card small { font-size:.65rem; } .shortcut-grid { grid-template-columns:1fr; gap:.6rem; } .shortcut-card { min-height:112px; padding:.9rem; } }
 @media(prefers-reduced-motion:reduce) { .shortcut-card { transition:none; } .shortcut-card:hover { transform:none; } }
+
+
+/* Refined executive dashboard */
+.admin-dashboard{max-width:1480px;padding:2rem clamp(1rem,2.4vw,2.25rem) 3.5rem}
+.dashboard-welcome{position:relative;overflow:hidden;min-height:180px;padding:2rem 2.2rem;border:1px solid #dce8e5;border-radius:22px;background:radial-gradient(circle at 8% 15%,rgba(89,145,135,.13),transparent 30%),linear-gradient(120deg,#fff 0%,#f0f7f5 100%);box-shadow:0 14px 36px rgba(27,56,58,.06)}
+.dashboard-welcome:after{content:"";position:absolute;inset-inline-start:-35px;bottom:-105px;width:230px;height:230px;border:1px solid rgba(67,116,108,.13);border-radius:50%;box-shadow:0 0 0 22px rgba(67,116,108,.035),0 0 0 48px rgba(67,116,108,.025);pointer-events:none}
+.dashboard-welcome h1{font-size:clamp(1.55rem,2.5vw,2.25rem);color:#183b3a}
+.dashboard-eyebrow{display:inline-flex;padding:.35rem .7rem;border-radius:999px;background:#e6f0ed;letter-spacing:.08em}
+.refresh-button{position:relative;z-index:1;min-height:46px;padding-inline:1.2rem;border-radius:12px;background:#315c59;color:#fff;border-color:#315c59;box-shadow:0 6px 16px rgba(49,92,89,.15)}
+.refresh-button:hover:not(:disabled){background:#254c49}
+.dashboard-section{margin-top:2.35rem}
+.section-heading{margin-bottom:1.15rem}
+.section-heading h2{font-size:1.2rem}
+.metrics-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}
+.metric-card{position:relative;min-height:140px;padding:1.35rem;border-radius:18px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.metric-card:hover{transform:translateY(-3px);border-color:#c5d9d4;box-shadow:0 12px 28px rgba(23,43,53,.075)}
+.metric-icon{width:52px;height:52px;flex-basis:52px;border-radius:16px;font-size:1.3rem}
+.metric-card strong{font-size:1.9rem}
+.shortcut-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.shortcut-card{min-height:158px;padding:1.25rem;border-radius:17px}
+.shortcut-card>span{width:42px;height:42px;border-radius:13px;font-size:1.05rem}
+@media(max-width:900px){.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shortcut-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.admin-dashboard{padding:1rem .5rem 5.5rem}.dashboard-welcome{min-height:0;padding:1.25rem;border-radius:17px}.metrics-grid{gap:.65rem}.metric-card{min-height:120px;padding:.9rem}.shortcut-grid{grid-template-columns:1fr}.shortcut-card{min-height:126px}}
