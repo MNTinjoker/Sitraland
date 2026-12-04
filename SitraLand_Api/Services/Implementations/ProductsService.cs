@@ -212,32 +212,79 @@ namespace SitraLand_Api.Services.Implementations
             return result;
         }
 
-        public async Task<ResponseGlobal> DeleteProduct(int productId)
+        public async Task<ResponseGlobal> SetProductActive(int productId, bool isActive)
         {
             var result = new ResponseGlobal();
-
             if (productId < 1)
             {
-                result.Message = "Invalid Body Request";
+                result.Message = "Invalid product id";
                 result.Code = (int)HttpStatusCode.BadRequest;
                 return result;
             }
 
-            // Products may be referenced by pending orders. Keep the product row and
-            // gallery so cancellation can still restore inventory and order history
-            // remains resolvable; inactive products are excluded from the storefront.
             var affected = await _databaseContext.Products
-                .Where(q => q.ProductId == productId)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(p => p.IsActive, false));
+                .Where(p => p.ProductId == productId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(p => p.IsActive, isActive));
 
             if (affected == 0)
             {
-                result.Message = "Submitted Data Is Invalid";
+                result.Message = "Product not found";
                 result.Code = (int)HttpStatusCode.NotFound;
                 return result;
             }
 
-            result.Message = "Product deactivated; historical order references retained";
+            result.Message = isActive ? "Product activated" : "Product deactivated";
+            result.Data = 1;
+            result.Code = (int)HttpStatusCode.OK;
+            return result;
+        }
+
+        public async Task<ResponseGlobal> DeleteProduct(int productId)
+        {
+            var result = new ResponseGlobal();
+            if (productId < 1)
+            {
+                result.Message = "Invalid product id";
+                result.Code = (int)HttpStatusCode.BadRequest;
+                return result;
+            }
+
+            var product = await _databaseContext.Products
+                .FirstOrDefaultAsync(p => p.ProductId == productId);
+            if (product == null)
+            {
+                result.Message = "Product not found";
+                result.Code = (int)HttpStatusCode.NotFound;
+                return result;
+            }
+
+            var gallery = await _databaseContext.ProductGallerys
+                .FirstOrDefaultAsync(g => g.ProductId == productId);
+            var imagePaths = new List<string>();
+            if (!string.IsNullOrWhiteSpace(product.ImageFolderPath))
+            {
+                imagePaths.Add(product.ImageFolderPath);
+            }
+            if (gallery?.ImageFolderPath != null)
+            {
+                imagePaths.AddRange(gallery.ImageFolderPath.Where(path => !string.IsNullOrWhiteSpace(path)));
+            }
+
+            // BasketItem stores a historical product-name, quantity and price snapshot.
+            // There is intentionally no product FK, so old order details survive this hard delete.
+            if (gallery != null)
+            {
+                _databaseContext.ProductGallerys.Remove(gallery);
+            }
+            _databaseContext.Products.Remove(product);
+            await _databaseContext.SaveChangesAsync();
+
+            foreach (var imagePath in imagePaths.Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                TryDeleteImageFile(imagePath);
+            }
+
+            result.Message = "Product permanently deleted";
             result.Data = 1;
             result.Code = (int)HttpStatusCode.OK;
             return result;
