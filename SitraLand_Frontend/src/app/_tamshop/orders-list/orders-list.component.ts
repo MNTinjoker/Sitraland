@@ -131,8 +131,9 @@ export class OrdersListComponent implements OnInit, OnDestroy {
     }
   }
 
-  async sendOrderConfirm(id) {
-    if (this.isSending(id)) {
+  async sendOrderConfirm(id, orderId = id) {
+    // Use the basket ID as the shared lock key so send/cancel cannot run concurrently.
+    if (this.isSending(orderId)) {
       return;
     }
 
@@ -141,7 +142,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.sendingIds.add(id);
+    this.sendingIds.add(orderId);
     this.changeDetectorRef.markForCheck();
     try {
       await this.mainService.sendOrderConfirm(id).toPromise();
@@ -150,7 +151,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
     } catch (error: any) {
       this.utilService.showNotify(error?.error?.message || 'خطایی پیش آمده', 'error');
     } finally {
-      this.sendingIds.delete(id);
+      this.sendingIds.delete(orderId);
       this.changeDetectorRef.markForCheck();
     }
   }
