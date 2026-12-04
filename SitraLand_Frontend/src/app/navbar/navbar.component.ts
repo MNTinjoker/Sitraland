@@ -290,6 +290,9 @@ export class NavbarComponent implements OnInit, OnDestroy, AfterViewInit {
     if (menu.link === '/admin/site-settings#categories') {
       return currentUrl === '/admin/site-settings' && currentFragment === 'categories';
     }
+    if (menu.link === '/admin/site-settings') {
+      return currentUrl === '/admin/site-settings' && !currentFragment;
+    }
     return currentUrl === menu.link.split('#')[0] && (!menu.link.includes('#') || currentFragment === menu.link.split('#')[1]);
   }
 
