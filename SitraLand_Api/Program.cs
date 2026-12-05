@@ -123,7 +123,8 @@ var app = builder.Build();
 app.UseMiddleware<ApiExceptionHandlerMiddleware>();
 
 // Production browser security headers are applied by IIS through the generated
-// web.config so they also cover static files and IIS-generated responses.
+// web.config inside the application's location-scoped system.webServer section,
+// covering static files, API responses, and IIS-generated responses.
 
 // Apply pending migrations on startup so deployed schema stays in sync.
 using (var scope = app.Services.CreateScope())

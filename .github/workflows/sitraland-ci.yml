@@ -9,6 +9,7 @@ on:
       - 'SitraLand_Api/**'
       - 'SitraLand_Api.Tests/**'
       - 'SitraLand_Frontend/**'
+      - '.github/workflows/sitraland-ci.yml'
 
   workflow_dispatch:
 
@@ -172,9 +173,12 @@ jobs:
           # IIS is the outermost production response layer on Plesk. Apply
           # browser security headers here so they cover Angular/static files,
           # API responses, and IIS-generated errors consistently.
-          protocol = server.find("httpProtocol")
+          # Scope response headers to the ASP.NET Core application location itself.
+          # Plesk's generated config may wrap the app in <location path=".">;
+          # root-level settings can be overridden by that location scope.
+          protocol = location_server.find("httpProtocol")
           if protocol is None:
-              protocol = ET.SubElement(server, "httpProtocol")
+              protocol = ET.SubElement(location_server, "httpProtocol")
 
           custom_headers = protocol.find("customHeaders")
           if custom_headers is None:
@@ -276,7 +280,7 @@ jobs:
           if final_root.find("./system.webServer/httpErrors") is None:
               raise SystemExit("Plesk HTTP errors configuration missing")
 
-          final_headers = final_root.findall("./system.webServer/httpProtocol/customHeaders/add")
+          final_headers = final_root.findall("./location/system.webServer/httpProtocol/customHeaders/add")
           actual_headers = {item.get("name"): item.get("value") for item in final_headers}
           for name, value in security_headers.items():
               if actual_headers.get(name) != value:
@@ -455,6 +459,78 @@ jobs:
 
           print("Production application is online.")
           PY
+
+      - name: Verify live production security headers
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          verify_headers() {
+            local url="$1"
+            local response_headers
+            response_headers="$(mktemp)"
+
+            echo "Checking HTTPS response headers: $url"
+            curl --silent --show-error --fail --location \
+              --retry 5 --retry-all-errors --retry-delay 5 \
+              --connect-timeout 15 --max-time 45 \
+              --dump-header "$response_headers" --output /dev/null "$url"
+
+            python3 - "$response_headers" "$url" <<'PY'
+          import sys
+          from pathlib import Path
+
+          header_file, url = sys.argv[1], sys.argv[2]
+          expected = {
+              "strict-transport-security": "max-age=31536000",
+              "x-content-type-options": "nosniff",
+              "x-frame-options": "DENY",
+              "referrer-policy": "strict-origin-when-cross-origin",
+              "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          }
+
+          response_blocks = []
+          current = {}
+          status = None
+          for line in Path(header_file).read_text(encoding="iso-8859-1").splitlines():
+              if line.startswith("HTTP/"):
+                  if status is not None:
+                      response_blocks.append((status, current))
+                  status = line
+                  current = {}
+              elif ":" in line and status is not None:
+                  name, value = line.split(":", 1)
+                  current.setdefault(name.strip().lower(), []).append(value.strip())
+
+          if status is not None:
+              response_blocks.append((status, current))
+          if not response_blocks:
+              raise SystemExit(f"No HTTP response headers received from {url}")
+
+          final_status, headers = response_blocks[-1]
+          if not (" 200 " in final_status or final_status.endswith(" 200")):
+              raise SystemExit(f"Unexpected final HTTP status for {url}: {final_status}")
+
+          missing = []
+          for name, value in expected.items():
+              actual = headers.get(name, [])
+              if value not in actual:
+                  missing.append(f"{name}: expected '{value}', received {actual or 'MISSING'}")
+
+          if missing:
+              print(f"Security header verification failed for {url} ({final_status})")
+              for item in missing:
+                  print(f"::error::{item}")
+              raise SystemExit(1)
+
+          print(f"All five security headers verified on {url} ({final_status}).")
+          PY
+            rm -f "$response_headers"
+          }
+
+          verify_headers "https://www.sitraland.com/"
+          verify_headers "https://www.sitraland.com/api/SiteSettings/getSettings"
+          echo "Live production security-header verification passed."
 
       - name: Report deployment failure
         if: failure() && steps.put_app_offline.outcome == 'success'
