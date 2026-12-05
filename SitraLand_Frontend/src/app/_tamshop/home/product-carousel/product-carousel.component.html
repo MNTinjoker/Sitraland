@@ -17,7 +17,8 @@
         [responsiveOptions]="responsiveCarouselOptions">
         <ng-template #item let-product>
             <article class="product-card" [class.product-card--empty]="product.count == 0"
-                (click)="goToProductDetail(product.productId)">
+                role="link" tabindex="0" [attr.aria-label]="'مشاهده جزئیات ' + product.productName"
+                (click)="goToProductDetail(product.productId)" (keydown.enter)="goToProductDetail(product.productId)">
                 <div class="product-card-media" [class.is-empty]="product.count == 0">
                     <img [src]="server + product.imageFolderPath" [alt]="product.productName" loading="lazy" decoding="async" appImageFallback>
                     <span class="badge rounded-pill stock-badge" [class.bg-success]="product.count > 0"

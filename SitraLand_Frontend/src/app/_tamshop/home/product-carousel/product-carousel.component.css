@@ -143,3 +143,16 @@
  .carousel-box { max-width:210px; min-height:285px; }
  .img-owl-carousel-o { height:145px!important; }
 }
+
+
+
+/* SitraLand product carousel — industrial blue */
+.container-carousel,.simple-carousel-container { border-color:#e1e9ed!important; background:#fff!important; box-shadow:0 7px 24px rgba(35,73,92,.05)!important; }
+.title-text { color:#23495c!important; font-weight:900; }
+.carousel-box { border-color:#e1e9ed!important; box-shadow:0 5px 18px rgba(35,73,92,.06)!important; }
+.carousel-box:hover { box-shadow:0 12px 25px rgba(35,73,92,.12)!important; }
+.img-owl-carousel-o { background:#f3f7f9!important; }
+.name-owl-carousel-o { color:#20323d!important; }
+:host ::ng-deep .p-carousel .p-carousel-prev,:host ::ng-deep .p-carousel .p-carousel-next { border-color:#d6e1e7!important; color:#356b82!important; }
+:host ::ng-deep .p-carousel .p-carousel-prev:hover,:host ::ng-deep .p-carousel .p-carousel-next:hover { background:#356b82!important; color:#fff!important; }
+

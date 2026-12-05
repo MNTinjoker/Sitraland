@@ -107,3 +107,25 @@
  :host ::ng-deep .basket-table-wrap .p-paginator { justify-content:center; flex-wrap:wrap; gap:.2rem; }
  .basket-box .btn-danger { min-height:46px; font-weight:900; }
 }
+
+
+
+/* SitraLand basket — industrial blue */
+:host { --basket-brand:#356b82; --basket-dark:#23495c; --basket-soft:#e8f1f5; --basket-line:#e1e9ed; }
+.basket-box { border:1px solid var(--basket-line)!important; box-shadow:0 10px 30px rgba(35,73,92,.065)!important; }
+.basket-box h5,.basket-box h6 { color:var(--basket-dark)!important; }
+:host ::ng-deep #basketShop .p-datatable { border-color:var(--basket-line)!important; }
+:host ::ng-deep #basketShop .p-datatable-thead>tr>th { background:#edf3f6!important; color:#294858!important; border-color:#e1e9ed!important; }
+:host ::ng-deep #basketShop .p-datatable-tbody>tr>td { border-color:#e8eef1!important; }
+:host ::ng-deep #basketShop .p-datatable-tbody>tr:nth-child(even)>td { background:#f9fbfc!important; }
+:host ::ng-deep #basketShop .p-datatable-tbody>tr:hover>td { background:#f0f6f8!important; }
+:host ::ng-deep #basketShop .p-paginator { border-color:var(--basket-line)!important; }
+:host ::ng-deep #basketShop .p-paginator .p-paginator-page.p-highlight { background:var(--basket-brand)!important; border-color:var(--basket-brand)!important; color:#fff!important; }
+.add-remove-box { border-color:var(--basket-line)!important; background:#f6f9fa!important; }
+.add-remove-box .btn { color:var(--basket-dark)!important; background:var(--basket-soft)!important; }
+.basket-box .btn-danger { min-height:46px; border:0!important; border-radius:11px!important; background:linear-gradient(135deg,var(--basket-brand),var(--basket-dark))!important; color:#fff!important; font-weight:900; }
+.basket-box .btn-danger:hover:not(:disabled) { background:var(--basket-dark)!important; }
+.basket-box .btn-link { color:#a44848!important; }
+.basket-scroll-hint { color:#71818a!important; }
+.basket-box .btn:focus-visible,.add-remove-box button:focus-visible { outline-color:rgba(53,107,130,.35)!important; }
+
