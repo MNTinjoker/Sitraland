@@ -86,3 +86,25 @@
  :host ::ng-deep .p-dialog .p-dialog-content{padding:.75rem}
 }
 @media(prefers-reduced-motion:reduce){.product-editor *{transition:none!important}}
+
+/* Industrial-blue product editor */
+:host{color:#20323d}
+.editor-heading{border-color:#dfe8ed;background:linear-gradient(120deg,#fff 15%,#edf4f7)}
+.editor-eyebrow,.field-hint{color:#587887}
+.editor-heading h2{color:#20323d}
+.editor-heading-icon,.section-icon{background:#e8f1f5;color:#356b82}
+.editor-section,.editor-footer{border-color:#e1e9ed}
+.section-heading h3,.sitra-label{color:#31596b}
+.product-editor .form-control:focus{border-color:#6b9caf;box-shadow:0 0 0 3px rgba(53,107,130,.13)}
+.active-toggle{border-color:#dce7ec;background:#f5f9fb}
+.active-toggle .form-check-input:checked{background-color:#356b82;border-color:#356b82}
+:host ::ng-deep .category-field .select2-selection{border-color:#d5e2e8!important}
+:host ::ng-deep .specifications-field .ck.ck-toolbar{border-color:#d5e2e8;background:#f5f9fb}
+:host ::ng-deep .specifications-field .ck.ck-editor__main>.ck-editor__editable{border-color:#d5e2e8;color:#20323d}
+.btn-gallery,.upload-button.secondary{border-color:#d5e2e8;background:#e8f1f5;color:#315f74}
+.upload-panel,.image-preview-panel{border-color:#b9d0dc;background:linear-gradient(145deg,#fbfdfe,#f0f6f9)}
+.upload-icon{color:#5d91a6}
+.upload-button,.save-product-button{background:#356b82;border-color:#356b82;color:#fff}
+.upload-button:hover,.save-product-button:hover:not(:disabled){background:#23495c}
+.gallery th{background:#e8f1f5;color:#31596b}
+:host ::ng-deep .p-dialog .p-dialog-header{background:#f4f8fa;border-color:#e1e9ed}

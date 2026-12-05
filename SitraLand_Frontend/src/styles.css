@@ -1563,3 +1563,71 @@ button, [role="button"], a, input, select, textarea, [tabindex]:not([tabindex="-
     transition-duration: .01ms !important;
   }
 }
+
+/* ==========================================================================
+   Admin design system v2 - industrial blue, consistent across workspaces.
+   Scoped to authenticated admin shell so storefront styling remains unchanged.
+   ========================================================================== */
+:root{
+ --sitra-admin-primary:#356b82;
+ --sitra-admin-primary-dark:#23495c;
+ --sitra-admin-primary-soft:#e8f1f5;
+ --sitra-admin-accent:#78a9bb;
+ --sitra-admin-ink:#20323d;
+ --sitra-admin-muted:#687984;
+ --sitra-admin-border:#e1e9ed;
+ --sitra-admin-surface:#fff;
+ --sitra-admin-page:#f4f7f9;
+}
+body:has(.admin-toolbar){background:var(--sitra-admin-page)}
+body:has(.admin-toolbar) .admin-page-header{
+ border:1px solid var(--sitra-admin-border)!important;
+ border-radius:17px!important;
+ background:linear-gradient(115deg,#fff,#f1f6f9)!important;
+ box-shadow:0 8px 24px rgba(32,50,61,.045)!important;
+ color:var(--sitra-admin-ink);
+}
+body:has(.admin-toolbar) .admin-page-header :is(h1,h2,h3,h4,h5,h6){color:var(--sitra-admin-ink)!important}
+body:has(.admin-toolbar) :is(.admin-page-header,.admin-dashboard,.product-editor,.appContainer,.appUserContainer){color:var(--sitra-admin-ink)}
+body:has(.admin-toolbar) :is(.btn-primary,.btn-success,.admin-page-header .btn-primary){
+ background:var(--sitra-admin-primary);border-color:var(--sitra-admin-primary);color:#fff
+}
+body:has(.admin-toolbar) :is(.btn-primary,.btn-success,.admin-page-header .btn-primary):hover:not(:disabled){
+ background:var(--sitra-admin-primary-dark);border-color:var(--sitra-admin-primary-dark)
+}
+body:has(.admin-toolbar) :is(.form-control,.form-select,input,select,textarea){
+ border-color:#d8e4e9
+}
+body:has(.admin-toolbar) :is(.form-control,.form-select,input,select,textarea):focus{
+ border-color:var(--sitra-admin-accent);box-shadow:0 0 0 3px rgba(53,107,130,.13)
+}
+body:has(.admin-toolbar) :is(.card,.settings-panel,.setting-card,.products-table-wrap,.orders-table-wrap){
+ border-color:var(--sitra-admin-border)
+}
+body:has(.admin-toolbar) :is(.card-header,.p-datatable .p-datatable-thead>tr>th){
+ background:#eaf2f6;color:#31596b;border-color:#dfe8ed
+}
+body:has(.admin-toolbar) :is(.p-datatable .p-datatable-tbody>tr>td){border-color:#e8eef1;color:#465b65}
+body:has(.admin-toolbar) .p-datatable .p-datatable-tbody>tr:hover>td{background:#f1f6f9}
+body:has(.admin-toolbar) .p-paginator{background:#f7fafb;border-color:#e8eef1}
+body:has(.admin-toolbar) :is(.user-list-tabs,.filter-button-group){
+ border-color:var(--sitra-admin-border);background:#fff
+}
+body:has(.admin-toolbar) .user-list-tabs .btn.active,
+body:has(.admin-toolbar) .filter-button-group .btn.active{
+ background:var(--sitra-admin-primary)!important;border-color:var(--sitra-admin-primary)!important;color:#fff!important
+}
+body:has(.admin-toolbar) :is(.upload-panel,.image-preview-panel,.setting-preview,.category-preview){
+ border-color:#b9d0dc;background:#f5f9fb
+}
+body:has(.admin-toolbar) :is(.swal2-popup,.p-dialog){border-color:var(--sitra-admin-border);border-radius:16px}
+body:has(.admin-toolbar) .p-dialog .p-dialog-header{background:#f4f8fa;color:var(--sitra-admin-ink);border-color:var(--sitra-admin-border)}
+body:has(.admin-toolbar) :is(a,button,input,select,textarea,[tabindex]):focus-visible{
+ outline:2px solid var(--sitra-admin-primary);outline-offset:3px
+}
+@media(max-width:767px){
+ body:has(.admin-toolbar) :is(.appContainer,.appUserContainer,.admin-dashboard){width:calc(100% - 1rem)!important;margin-inline:auto!important}
+ body:has(.admin-toolbar) .admin-page-header{align-items:stretch;gap:.75rem}
+ body:has(.admin-toolbar) .admin-page-header>:is(button,.btn){width:100%}
+ body:has(.admin-toolbar) :is(.products-table-wrap,.orders-table-wrap){overflow-x:auto;overscroll-behavior-inline:contain}
+}

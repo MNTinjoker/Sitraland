@@ -383,3 +383,18 @@
  :host ::ng-deep .orders-table-wrap .p-paginator { justify-content:center; flex-wrap:wrap; gap:.25rem; padding:.55rem .3rem; }
  :host .orders-table-wrap .button-box .btn { margin:.15rem .1rem; }
 }
+
+/* Industrial-blue order management */
+:host .appUserContainer.main>.row>div:first-child{border-color:#dfe8ed;background:linear-gradient(115deg,#fff,#f1f6f9)}
+:host .appUserContainer.main>.row>div:first-child h6{color:#20323d}
+:host .filter-button-group{border-color:#e1e9ed;background:#fff}
+:host .filter-button-group .btn{border-color:#d8e4e9!important;color:#536b78!important}
+:host .filter-button-group .btn.active{background:#356b82!important;border-color:#356b82!important;color:#fff!important;box-shadow:0 5px 13px rgba(53,107,130,.16)}
+:host .orders-table-wrap{border-color:#e1e9ed}
+:host ::ng-deep .orders-table-wrap .p-datatable-thead>tr:first-child>th{background:#eaf2f6!important;color:#31596b!important;border-color:#dfe8ed}
+:host ::ng-deep .orders-table-wrap .p-datatable-thead>tr:nth-child(2)>th{background:#f7fafb!important;border-color:#e8eef1}
+:host ::ng-deep .orders-table-wrap .p-datatable-tbody>tr>td{border-color:#e8eef1;color:#465b65}
+:host ::ng-deep .orders-table-wrap .p-datatable-tbody>tr:nth-child(odd)>td{background:#f6f9fb!important}
+:host ::ng-deep .orders-table-wrap .p-datatable-tbody>tr:hover>td{background:#eaf2f6!important}
+:host ::ng-deep .orders-table-wrap .p-paginator{background:#f7fafb!important;border-color:#e8eef1}
+:host .orders-table-wrap .form-control{border-color:#d8e4e9}

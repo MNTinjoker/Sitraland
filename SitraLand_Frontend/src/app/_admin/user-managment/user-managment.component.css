@@ -186,3 +186,16 @@
  :host .user-list-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
  :host .user-list-tabs .btn{width:100%;min-width:0}
 }
+
+/* Industrial-blue user management */
+:host{display:block;color:#20323d}
+.admin-page-header{border-color:#dfe8ed!important;background:linear-gradient(115deg,#fff,#f1f6f9)!important;border-radius:17px}
+.admin-page-header h5,.admin-page-header h4{color:#20323d}
+.user-list-tabs{border:1px solid #e1e9ed;border-radius:14px;background:#fff}
+.user-list-tabs .btn.active{background:#356b82!important;border-color:#356b82!important;color:#fff!important}
+.user-filter-row{padding:.8rem;border:1px solid #e1e9ed;border-radius:13px;background:#f7fafb}
+.user-list-empty,.user-list-loading{border-color:#e1e9ed;color:#687984}
+:host ::ng-deep .p-datatable .p-datatable-thead>tr>th{background:#eaf2f6;color:#31596b;border-color:#dfe8ed}
+:host ::ng-deep .p-datatable .p-datatable-tbody>tr>td{border-color:#e8eef1;color:#465b65}
+:host ::ng-deep .p-datatable .p-datatable-tbody>tr:hover>td{background:#f1f6f9}
+:host ::ng-deep .p-paginator{background:#f7fafb;border-color:#e8eef1}
