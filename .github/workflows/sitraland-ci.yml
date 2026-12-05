@@ -169,6 +169,31 @@ jobs:
               server = ET.Element("system.webServer")
               root.insert(0, server)
 
+          # IIS is the outermost production response layer on Plesk. Apply
+          # browser security headers here so they cover Angular/static files,
+          # API responses, and IIS-generated errors consistently.
+          protocol = server.find("httpProtocol")
+          if protocol is None:
+              protocol = ET.SubElement(server, "httpProtocol")
+
+          custom_headers = protocol.find("customHeaders")
+          if custom_headers is None:
+              custom_headers = ET.SubElement(protocol, "customHeaders")
+
+          security_headers = {
+              "Strict-Transport-Security": "max-age=31536000",
+              "X-Content-Type-Options": "nosniff",
+              "X-Frame-Options": "DENY",
+              "Referrer-Policy": "strict-origin-when-cross-origin",
+              "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+          }
+
+          for name, value in security_headers.items():
+              for existing in list(custom_headers):
+                  if existing.get("name", "").lower() == name.lower():
+                      custom_headers.remove(existing)
+              ET.SubElement(custom_headers, "add", {"name": name, "value": value})
+
           old_errors = server.find("httpErrors")
           if old_errors is not None:
               server.remove(old_errors)
@@ -250,6 +275,12 @@ jobs:
 
           if final_root.find("./system.webServer/httpErrors") is None:
               raise SystemExit("Plesk HTTP errors configuration missing")
+
+          final_headers = final_root.findall("./system.webServer/httpProtocol/customHeaders/add")
+          actual_headers = {item.get("name"): item.get("value") for item in final_headers}
+          for name, value in security_headers.items():
+              if actual_headers.get(name) != value:
+                  raise SystemExit(f"Missing or incorrect IIS security header: {name}")
 
           if final_root.find("./system.web/compilation") is None:
               raise SystemExit("Plesk compilation configuration missing")
