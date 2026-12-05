@@ -495,3 +495,49 @@
  .checkout-actions { gap:.45rem; }
  :host .checkout-actions .btn { padding:.55rem .55rem; font-size:.7rem; }
 }
+
+
+
+/* SitraLand checkout — industrial blue */
+:host { --checkout-ink:#20323d; --checkout-muted:#687984; --checkout-line:#e1e9ed; --checkout-soft:#f4f7f9; --checkout-brand:#356b82; --checkout-brand-dark:#23495c; }
+.checkout-page { background:linear-gradient(180deg,#eff5f8 0,#f7f9fa 390px,#f7f9fa 100%)!important; }
+.checkout-eyebrow { color:#5f879a!important; }
+.checkout-heading h1 { color:var(--checkout-ink)!important; }
+.checkout-heading p { color:var(--checkout-muted)!important; }
+.checkout-secure-note { border-color:var(--checkout-line)!important; color:#4e7182!important; }
+.checkout-steps,.checkout-card { border-color:var(--checkout-line)!important; box-shadow:0 8px 26px rgba(35,73,92,.05)!important; }
+.checkout-step.current .checkout-step-number,.checkout-step.completed .checkout-step-number { background:var(--checkout-brand)!important; color:#fff!important; }
+.checkout-step.current strong,.checkout-step.completed strong { color:var(--checkout-brand-dark)!important; }
+.checkout-step-line.passed { background:var(--checkout-brand)!important; }
+.checkout-heading-icon { background:var(--checkout-soft)!important; color:var(--checkout-brand)!important; }
+.checkout-card-heading h2,.checkout-review-products h3,.checkout-delivery-card h3 { color:var(--checkout-brand-dark)!important; }
+.checkout-field label { color:#405662!important; }
+.checkout-field label b { color:#b54747!important; }
+.checkout-field .form-control { border-color:#d6e1e7!important; border-radius:11px!important; color:var(--checkout-ink)!important; background:#fff!important; }
+.checkout-field .form-control:focus { border-color:var(--checkout-brand)!important; box-shadow:0 0 0 3px rgba(53,107,130,.12)!important; }
+.checkout-field .form-control[aria-invalid="true"] { border-color:#cf7772!important; background:#fffafa!important; }
+.checkout-optional { color:#72828b!important; background:#edf3f6!important; }
+.checkout-hint { border-color:#dce8ee!important; background:#f2f7f9!important; color:#536e7b!important; }
+.checkout-product { border-color:var(--checkout-line)!important; }
+.checkout-product-info strong { color:var(--checkout-ink)!important; }
+.checkout-product-price,.checkout-total-row strong { color:var(--checkout-brand-dark)!important; }
+.checkout-delivery-card { border-color:var(--checkout-line)!important; background:#f7fafb!important; }
+.checkout-edit-link { color:var(--checkout-brand)!important; }
+.checkout-primary-button { background:linear-gradient(135deg,var(--checkout-brand),var(--checkout-brand-dark))!important; border-color:var(--checkout-brand)!important; color:#fff!important; }
+.checkout-primary-button:hover:not(:disabled) { background:var(--checkout-brand-dark)!important; }
+.checkout-back-button { border-color:#cbd9e0!important; color:var(--checkout-brand-dark)!important; background:#fff!important; }
+.checkout-success-icon { background:#e8f4ec!important; color:#287a55!important; }
+.checkout-tracking-code { border-color:#cbdde5!important; background:#f2f7f9!important; }
+.checkout-tracking-code strong { color:var(--checkout-brand-dark)!important; }
+:host ::ng-deep .p-radiobutton .p-radiobutton-box.p-highlight { border-color:var(--checkout-brand)!important; background:var(--checkout-brand)!important; }
+:host ::ng-deep .p-dialog .p-dialog-header { background:#edf3f6!important; color:var(--checkout-brand-dark)!important; }
+:host ::ng-deep .p-dialog .p-dialog-content { color:var(--checkout-ink)!important; }
+@media(max-width:767px) {
+ .checkout-page { padding-inline:.75rem!important; }
+ .checkout-steps { padding:.8rem .65rem!important; gap:.3rem!important; }
+ .checkout-step { gap:.35rem!important; }
+ .checkout-step strong { font-size:.7rem!important; }
+ .checkout-step small { font-size:.6rem!important; }
+ .checkout-step-number { width:30px!important; height:30px!important; flex-basis:30px!important; }
+}
+
