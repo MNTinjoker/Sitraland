@@ -202,7 +202,7 @@ namespace SitraLand_Api.Services.Implementations
                     .SetProperty(x => x.ExtraDetails, model.ExtraDetails)
                     .SetProperty(x => x.IsActive, model.IsActive)
                     .SetProperty(x => x.Price, model.Price)
-                    .SetProperty(x => x.ImageFolderPath, model.RemoveMainImage ? (string?)null : x.ImageFolderPath));
+                    .SetProperty(x => x.ImageFolderPath, x => model.RemoveMainImage ? (string?)null : x.ImageFolderPath));
 
             if (affected == 0)
             {
