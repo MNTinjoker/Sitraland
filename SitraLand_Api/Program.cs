@@ -101,23 +101,10 @@ builder.Services.AddSpaStaticFiles(configurations =>
     configurations.RootPath = "ClientApp/dist";
 });
 
-// Only explicitly configured origins may call the API from another host.
-// The live site is served on www.sitraland.com, the apex domain redirects to it.
-// The configured origins are added to the defaults, so a stale configuration
-// file cannot lock the site out again.
-var defaultOrigins = new[]
-{
-    "https://www.sitraland.com",
-    "http://www.sitraland.com",
-    "https://sitraland.com",
-    "http://sitraland.com",
-    "http://localhost:4200",
-    "https://localhost:4200"
-};
-
+// Only HTTPS origins may call the production API. Local HTTP origins are
+// permitted only in Development so a stale production setting cannot weaken CORS.
 var configuredOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
-var allowedOrigins = defaultOrigins.Concat(configuredOrigins).Distinct().ToArray();
-
+var allowedOrigins = SecurityConfiguration.BuildAllowedOrigins(configuredOrigins, builder.Environment.IsDevelopment());
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
@@ -134,6 +121,23 @@ var app = builder.Build();
 
 // Keep internal exception details in server logs; API clients receive a safe response.
 app.UseMiddleware<ApiExceptionHandlerMiddleware>();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+
+// Apply browser security headers consistently, including API error responses.
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        SecurityConfiguration.ApplySecurityHeaders(context.Response.Headers);
+        return Task.CompletedTask;
+    });
+
+    await next();
+});
 
 // Apply pending migrations on startup so deployed schema stays in sync.
 using (var scope = app.Services.CreateScope())
