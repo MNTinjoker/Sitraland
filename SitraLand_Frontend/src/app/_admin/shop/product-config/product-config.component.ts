@@ -60,6 +60,7 @@ export class ProductConfigComponent implements OnInit {
   mainImagePath: string = '';
   savingGallery = false;
   processingMainImage = false;
+  clearMainImageRequested = false;
   pendingGalleryConversions = 0;
   OptionNgSelected: any;
   OptionNgSelected2: any;
@@ -148,6 +149,29 @@ export class ProductConfigComponent implements OnInit {
     this.fileType = '';
     this.fileToUpload = null;
     this.product.Base64 = '';
+    this.clearMainImageRequested = false;
+    this.notShow = true;
+  }
+
+  async clearMainImage() {
+    if (!this.editMode || !this.mainImagePath || this.clearMainImageRequested) return;
+    const confirm = await this.utilService.sweetAlert({ message: 'تصویر اصلی این محصول از نمایش حذف شود؟' });
+    if (!confirm || !confirm.value) return;
+
+    this.clearMainImageRequested = true;
+    this.product.Filename = '';
+    this.product.Base64 = '';
+    this.fileToUpload = null;
+    this.fileType = '';
+    this.notShow = true;
+    this.changeDetectorRef.markForCheck();
+  }
+
+  restoreMainImage() {
+    this.clearMainImageRequested = false;
+    this.product.Filename = this.mainImagePath || '';
+    this.product.Base64 = '';
+    this.fileToUpload = null;
     this.notShow = true;
   }
 
@@ -179,6 +203,7 @@ export class ProductConfigComponent implements OnInit {
       this.fileToUpload.Name = encoded;
       this.product.Filename = file.name;
       this.product.Base64 = encoded;
+      this.clearMainImageRequested = false;
       this.fileType = file.type;
       this.notShow = true;
     } catch {
@@ -240,6 +265,7 @@ export class ProductConfigComponent implements OnInit {
       isActive: this.product.isActive ? 1 : 0,
       image: hasNewMainImage ? this.product.Base64 : null,
       imageName: imageName,
+      removeMainImage: this.clearMainImageRequested && !hasNewMainImage,
       // categoryId: this.product.categorySelected ? this.product.categorySelected.join(',') : '',
       categoryId: this.product.categorySelected,
       extraDetails: this.product.extraDetail,
@@ -294,6 +320,7 @@ export class ProductConfigComponent implements OnInit {
         this.product.description = info['productDescription'];
         this.product.extraDetail = info['extraDetails'];
         this.mainImagePath = info['imageFolderPath'] || '';
+        this.clearMainImageRequested = false;
         this.product.Filename = this.mainImagePath;
         this.product.Base64 = '';
         this.notShow = true;

@@ -108,3 +108,8 @@
 .upload-button:hover,.save-product-button:hover:not(:disabled){background:#23495c}
 .gallery th{background:#e8f1f5;color:#31596b}
 :host ::ng-deep .p-dialog .p-dialog-header{background:#f4f8fa;border-color:#e1e9ed}
+
+
+/* Explicit main-image removal state in the product editor. */
+.main-image-removal-note{width:100%;margin:.35rem 0 0;color:#a34c45;font-size:.78rem;text-align:center}
+.restore-image-button{padding:.35rem .65rem;border:1px solid #d8e4e9;border-radius:8px;background:#f4f8fa;color:#356b82}
