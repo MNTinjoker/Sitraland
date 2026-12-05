@@ -283,6 +283,27 @@ public class ProductsServiceTests
     }
 
     [Fact]
+    public async Task GetCategory_SortsByPriceAscendingWithStableProductIdTieBreak()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.AddRange(
+            new Product { ProductId = 1, ProductName = "Expensive", ProductDescription = "desc", Price = 3000, Count = 2, IsActive = true },
+            new Product { ProductId = 2, ProductName = "Cheapest", ProductDescription = "desc", Price = 1000, Count = 2, IsActive = true },
+            new Product { ProductId = 3, ProductName = "Middle", ProductDescription = "desc", Price = 2000, Count = 2, IsActive = true },
+            new Product { ProductId = 4, ProductName = "Same price, lower id", ProductDescription = "desc", Price = 2000, Count = 2, IsActive = true },
+            new Product { ProductId = 5, ProductName = "Price on request", ProductDescription = "desc", Price = null, Count = 2, IsActive = true });
+        await database.Context.SaveChangesAsync();
+
+        var result = await CreateService(database).GetCategory(-1, sortField: "price", sortOrder: "asc");
+        var ids = ((System.Collections.IEnumerable)result.Data!)
+            .Cast<object>()
+            .Select(product => (int)product.GetType().GetProperty("ProductId")!.GetValue(product)!)
+            .ToArray();
+
+        Assert.Equal(new[] { 2, 4, 3, 1, 5 }, ids);
+    }
+
+    [Fact]
     public async Task GetProduct_DoesNotReturnInactiveProducts()
     {
         using var database = new TestDatabase();

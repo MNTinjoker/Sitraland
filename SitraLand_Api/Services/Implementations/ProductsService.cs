@@ -319,7 +319,7 @@ namespace SitraLand_Api.Services.Implementations
             return result;
         }
 
-        public async Task<ResponseGlobal> GetCategory(int categoryId, int page = 1, int pageSize = 16, string? search = null)
+        public async Task<ResponseGlobal> GetCategory(int categoryId, int page = 1, int pageSize = 16, string? search = null, string? sortField = null, string? sortOrder = null)
         {
             var result = new ResponseGlobal();
 
@@ -340,11 +340,22 @@ namespace SitraLand_Api.Services.Implementations
 
             var totalCount = await query.CountAsync();
 
+            // Sorting is deliberately whitelisted so client input can never become
+            // a dynamic SQL expression. ProductId provides stable ordering for ties.
+            query = (sortField?.ToLowerInvariant(), sortOrder?.ToLowerInvariant()) switch
+            {
+                ("productname", "desc") => query.OrderByDescending(p => p.ProductName).ThenByDescending(p => p.ProductId),
+                ("productname", _) => query.OrderBy(p => p.ProductName).ThenByDescending(p => p.ProductId),
+                ("price", "desc") => query.OrderBy(p => p.Price == null).ThenByDescending(p => p.Price).ThenByDescending(p => p.ProductId),
+                ("price", _) => query.OrderBy(p => p.Price == null).ThenBy(p => p.Price).ThenByDescending(p => p.ProductId),
+                ("count", "asc") => query.OrderBy(p => p.Count).ThenByDescending(p => p.ProductId),
+                ("count", _) => query.OrderByDescending(p => p.Count).ThenByDescending(p => p.ProductId),
+                _ => query.OrderByDescending(p => p.Count).ThenByDescending(p => p.ProductId)
+            };
+
             // Only the fields the list needs, the description of the editor is heavy
             // and is loaded on the product page alone.
             var products = await query
-                .OrderByDescending(p => p.Count)
-                .ThenByDescending(p => p.ProductId)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .Select(p => new

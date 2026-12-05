@@ -30,9 +30,11 @@ export class MainService {
   deactivateProduct(productId: any) { return this.http.post<any>(this.url + '/api/products/deactivateProduct/' + productId, {}, this.jsonHeaders); }
   activateProduct(productId: any) { return this.http.post<any>(this.url + '/api/products/activateProduct/' + productId, {}, this.jsonHeaders); }
   deleteProduct(productId: any) { return this.http.post<any>(this.url + '/api/products/deleteProduct/' + productId, {}, this.jsonHeaders); }
-  getCategory(categoryId: any, page: number = 1, pageSize: number = 16, search?: string) {
+  getCategory(categoryId: any, page: number = 1, pageSize: number = 16, search?: string, sortField?: string, sortOrder?: string) {
     let params = new HttpParams().set('page', page).set('pageSize', pageSize);
     if (search) params = params.set('search', search);
+    if (sortField) params = params.set('sortField', sortField);
+    if (sortOrder) params = params.set('sortOrder', sortOrder);
     return this.http.get<any>(this.url + '/api/products/getCategory/' + categoryId, { params, ...this.jsonHeaders });
   }
   getProduct(productId: any) { return this.http.get<any>(this.url + '/api/products/getProduct/' + productId, this.jsonHeaders); }

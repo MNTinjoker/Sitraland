@@ -102,10 +102,9 @@ namespace SitraLand_Api.Controllers
         }
 
         [HttpGet("getCategory/{categoryId}")]
-        public async Task<IActionResult> GetCategory(int categoryId, int page = 1, int pageSize = 16, string? search = null)
-{
-    var result = await _productsService.GetCategory(categoryId, page, pageSize, search);
-
+        public async Task<IActionResult> GetCategory(int categoryId, int page = 1, int pageSize = 16, string? search = null, string? sortField = null, string? sortOrder = null)
+        {
+            var result = await _productsService.GetCategory(categoryId, page, pageSize, search, sortField, sortOrder);
             return Ok(result);
         }
 
