@@ -14,24 +14,24 @@
     </div>
 
     <ng-container *ngIf="!loading">
-      <div class="card mb-4">
-        <div class="card-header bg-light"><strong>لوگوها و بنر اصلی</strong></div>
+      <div class="card mb-4 settings-panel">
+        <div class="card-header"><strong><i class="fa fa-image ms-2" aria-hidden="true"></i>لوگوها و بنر اصلی</strong></div>
         <div class="card-body">
           <div class="row">
             <div class="col-lg-4 col-md-6 col-12 mb-4" *ngFor="let item of brandingItems">
-              <div class="border rounded p-3 h-100 text-end">
+              <div class="setting-card h-100 text-end">
                 <h6 class="mb-1">{{item.label}}</h6>
                 <p class="text-muted small mb-2">{{item.hint}}</p>
-                <div class="text-center mb-2" style="min-height:120px; display:flex; align-items:center; justify-content:center; background:#f7f9f9; border-radius:8px;">
-                  <img *ngIf="settingImageUrl(item.key)" [src]="settingImageUrl(item.key)" alt="" style="max-width:100%; max-height:140px; object-fit:contain;">
+                <div class="setting-preview branding-preview mb-3">
+                  <img *ngIf="settingImageUrl(item.key)" [src]="settingImageUrl(item.key)" alt="" class="setting-image">
                   <span *ngIf="!settingImageUrl(item.key)" class="text-muted small">پیش‌فرض</span>
                 </div>
-                <input type="file" class="form-control mb-2" accept=".jpg,.jpeg,.png,.webp,.ico,image/jpeg,image/png,image/webp,image/x-icon" (change)="onFileChange($event, item.key)">
-                <div class="d-flex gap-2 flex-wrap">
-                  <button class="btn btn-primary btn-sm" (click)="saveBranding(item.key)" [disabled]="savingKey === item.key || !selected[item.key]">
+                <input type="file" class="form-control setting-file-input mb-3" accept=".jpg,.jpeg,.png,.webp,.ico,image/jpeg,image/png,image/webp,image/x-icon" (change)="onFileChange($event, item.key)">
+                <div class="setting-actions d-flex gap-2 flex-wrap">
+                  <button class="btn btn-primary" (click)="saveBranding(item.key)" [disabled]="savingKey === item.key || !selected[item.key]">
                     {{ savingKey === item.key ? 'در حال ذخیره...' : 'ذخیره تصویر' }}
                   </button>
-                  <button class="btn btn-outline-secondary btn-sm" (click)="clearBranding(item.key)" [disabled]="savingKey === item.key || !settings[item.key]">
+                  <button class="btn btn-outline-secondary" (click)="clearBranding(item.key)" [disabled]="savingKey === item.key || !settings[item.key]">
                     بازگشت به پیش‌فرض
                   </button>
                 </div>
@@ -41,19 +41,19 @@
         </div>
       </div>
 
-      <div class="card mb-4" id="categories">
-        <div class="card-header bg-light"><strong>تصاویر دسته‌بندی‌ها</strong></div>
+      <div class="card mb-4 settings-panel" id="categories">
+        <div class="card-header"><strong><i class="fa fa-th-large ms-2" aria-hidden="true"></i>تصاویر دسته‌بندی‌ها</strong></div>
         <div class="card-body">
           <div class="row" *ngIf="categories.length > 0">
             <div class="col-lg-3 col-md-4 col-6 mb-4" *ngFor="let cat of categories">
               <div class="border rounded p-3 h-100 text-end">
                 <h6 class="mb-2">{{cat.categoryTitle}}</h6>
-                <div class="text-center mb-2" style="min-height:100px; display:flex; align-items:center; justify-content:center; background:#f7f9f9; border-radius:8px;">
-                  <img *ngIf="categoryImageUrl(cat)" [src]="categoryImageUrl(cat)" alt="" style="max-width:100%; max-height:110px; object-fit:contain;">
+                <div class="setting-preview category-preview mb-3">
+                  <img *ngIf="categoryImageUrl(cat)" [src]="categoryImageUrl(cat)" alt="" class="setting-image">
                   <span *ngIf="!categoryImageUrl(cat)" class="text-muted small">بدون تصویر اختصاصی</span>
                 </div>
                 <input type="file" class="form-control mb-2" accept=".jpg,.jpeg,.png,.webp,.ico,image/jpeg,image/png,image/webp,image/x-icon" (change)="onFileChange($event, 'cat_' + cat.categoryId)">
-                <button class="btn btn-primary btn-sm w-100" (click)="saveCategoryImage(cat)" [disabled]="savingKey === ('cat_' + cat.categoryId) || !selected['cat_' + cat.categoryId]">
+                <button class="btn btn-primary w-100" (click)="saveCategoryImage(cat)" [disabled]="savingKey === ('cat_' + cat.categoryId) || !selected['cat_' + cat.categoryId]">
                   {{ savingKey === ('cat_' + cat.categoryId) ? 'در حال ذخیره...' : 'ذخیره تصویر دسته' }}
                 </button>
               </div>
