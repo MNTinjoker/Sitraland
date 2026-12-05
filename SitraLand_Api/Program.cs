@@ -122,22 +122,8 @@ var app = builder.Build();
 // Keep internal exception details in server logs; API clients receive a safe response.
 app.UseMiddleware<ApiExceptionHandlerMiddleware>();
 
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHsts();
-}
-
-// Apply browser security headers consistently, including API error responses.
-app.Use(async (context, next) =>
-{
-    context.Response.OnStarting(() =>
-    {
-        SecurityConfiguration.ApplySecurityHeaders(context.Response.Headers);
-        return Task.CompletedTask;
-    });
-
-    await next();
-});
+// Production browser security headers are applied by IIS through the generated
+// web.config so they also cover static files and IIS-generated responses.
 
 // Apply pending migrations on startup so deployed schema stays in sync.
 using (var scope = app.Services.CreateScope())
