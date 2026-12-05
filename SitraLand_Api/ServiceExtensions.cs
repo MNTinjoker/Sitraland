@@ -36,13 +36,19 @@ namespace SitraLand_Api
         {
             var jwtSettings = configuration.GetSection("Jwt");
             var key = jwtSettings.GetSection("Key").Value;
+            var issuer = string.IsNullOrWhiteSpace(jwtSettings["Issuer"])
+                ? SitraLand_Api.Services.Implementations.AuthService.DefaultIssuer
+                : jwtSettings["Issuer"]!;
+            var audience = string.IsNullOrWhiteSpace(jwtSettings["Audience"])
+                ? SitraLand_Api.Services.Implementations.AuthService.DefaultAudience
+                : jwtSettings["Audience"]!;
             services.AddAuthentication(o =>
             {
                 o.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 o.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
             }).AddJwtBearer(o =>
             {
-                o.TokenValidationParameters = CreateTokenValidationParameters(key);
+                o.TokenValidationParameters = CreateTokenValidationParameters(key, issuer, audience);
                 o.Events = new JwtBearerEvents
                 {
                     OnTokenValidated = async context =>
@@ -93,14 +99,48 @@ namespace SitraLand_Api
                    string.Equals(tokenStamp, currentStamp, StringComparison.Ordinal);
         }
 
-        internal static TokenValidationParameters CreateTokenValidationParameters(string key)
+        internal static TokenValidationParameters CreateTokenValidationParameters(
+            string key,
+            string? issuer = null,
+            string? audience = null)
         {
+            var expectedIssuer = string.IsNullOrWhiteSpace(issuer)
+                ? SitraLand_Api.Services.Implementations.AuthService.DefaultIssuer
+                : issuer.Trim();
+            var expectedAudience = string.IsNullOrWhiteSpace(audience)
+                ? SitraLand_Api.Services.Implementations.AuthService.DefaultAudience
+                : audience.Trim();
+
             return new TokenValidationParameters
             {
-                ValidateIssuer = false,
-                ValidateAudience = false,
+                ValidateIssuer = true,
+                ValidIssuer = expectedIssuer,
+                // Existing installations may still have unexpired tokens issued before
+                // issuer/audience claims were configured. Keep those legacy tokens valid,
+                // but reject any token that supplies a different issuer.
+                IssuerValidator = (tokenIssuer, _, _) =>
+                {
+                    if (string.IsNullOrWhiteSpace(tokenIssuer))
+                        return expectedIssuer;
+
+                    if (!string.Equals(tokenIssuer, expectedIssuer, StringComparison.Ordinal))
+                        throw new SecurityTokenInvalidIssuerException("The token issuer is not trusted.");
+
+                    return tokenIssuer;
+                },
+                ValidateAudience = true,
+                ValidAudience = expectedAudience,
+                // Legacy tokens without an aud claim remain compatible until expiry.
+                // When an audience is present, it must match this API exactly.
+                AudienceValidator = (tokenAudiences, _, _) =>
+                {
+                    var suppliedAudiences = tokenAudiences?.ToArray() ?? Array.Empty<string>();
+                    return suppliedAudiences.Length == 0 ||
+                           suppliedAudiences.Contains(expectedAudience, StringComparer.Ordinal);
+                },
                 ValidateLifetime = true,
                 ValidateIssuerSigningKey = true,
+                RequireExpirationTime = true,
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key))
             };
         }

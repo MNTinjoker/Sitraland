@@ -63,8 +63,8 @@ public class JwtCompatibilityTests
         var serializedToken = new JwtSecurityTokenHandler().WriteToken(legacyToken);
         var validationParameters = ServiceExtensions.CreateTokenValidationParameters(SigningKey);
 
-        Assert.False(validationParameters.ValidateIssuer);
-        Assert.False(validationParameters.ValidateAudience);
+        Assert.True(validationParameters.ValidateIssuer);
+        Assert.True(validationParameters.ValidateAudience);
         Assert.True(validationParameters.ValidateLifetime);
         Assert.True(validationParameters.ValidateIssuerSigningKey);
 
@@ -75,6 +75,59 @@ public class JwtCompatibilityTests
 
         Assert.True(principal.Identity?.IsAuthenticated);
         Assert.Equal("legacy-user", principal.Identity?.Name);
+    }
+
+    [Fact]
+    public void TokenValidation_RejectsAnUntrustedIssuer()
+    {
+        var token = new JwtSecurityToken(
+            issuer: "https://attacker.example.test",
+            audience: "https://api.example.test",
+            claims: [new Claim(ClaimTypes.Name, "test-user")],
+            expires: DateTime.UtcNow.AddMinutes(5),
+            signingCredentials: CreateSigningCredentials());
+        var serializedToken = new JwtSecurityTokenHandler().WriteToken(token);
+        var parameters = ServiceExtensions.CreateTokenValidationParameters(
+            SigningKey, "https://issuer.example.test", "https://api.example.test");
+
+        Assert.Throws<SecurityTokenInvalidIssuerException>(() =>
+            new JwtSecurityTokenHandler().ValidateToken(serializedToken, parameters, out _));
+    }
+
+    [Fact]
+    public void TokenValidation_RejectsAnUntrustedAudience()
+    {
+        var token = new JwtSecurityToken(
+            issuer: "https://issuer.example.test",
+            audience: "https://attacker.example.test",
+            claims: [new Claim(ClaimTypes.Name, "test-user")],
+            expires: DateTime.UtcNow.AddMinutes(5),
+            signingCredentials: CreateSigningCredentials());
+        var serializedToken = new JwtSecurityTokenHandler().WriteToken(token);
+        var parameters = ServiceExtensions.CreateTokenValidationParameters(
+            SigningKey, "https://issuer.example.test", "https://api.example.test");
+
+        Assert.Throws<SecurityTokenInvalidAudienceException>(() =>
+            new JwtSecurityTokenHandler().ValidateToken(serializedToken, parameters, out _));
+    }
+
+    [Fact]
+    public void TokenValidation_AcceptsTheConfiguredIssuerAndAudience()
+    {
+        var token = new JwtSecurityToken(
+            issuer: "https://issuer.example.test",
+            audience: "https://api.example.test",
+            claims: [new Claim(ClaimTypes.Name, "test-user")],
+            expires: DateTime.UtcNow.AddMinutes(5),
+            signingCredentials: CreateSigningCredentials());
+        var serializedToken = new JwtSecurityTokenHandler().WriteToken(token);
+        var parameters = ServiceExtensions.CreateTokenValidationParameters(
+            SigningKey, "https://issuer.example.test", "https://api.example.test");
+
+        var principal = new JwtSecurityTokenHandler().ValidateToken(serializedToken, parameters, out _);
+
+        Assert.True(principal.Identity?.IsAuthenticated);
+        Assert.Equal("test-user", principal.Identity?.Name);
     }
 
     private static SigningCredentials CreateSigningCredentials()
