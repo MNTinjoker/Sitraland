@@ -63,8 +63,8 @@ public class JwtCompatibilityTests
         var serializedToken = new JwtSecurityTokenHandler().WriteToken(legacyToken);
         var validationParameters = ServiceExtensions.CreateTokenValidationParameters(SigningKey);
 
-        Assert.False(validationParameters.ValidateIssuer);
-        Assert.False(validationParameters.ValidateAudience);
+        Assert.True(validationParameters.ValidateIssuer);
+        Assert.True(validationParameters.ValidateAudience);
         Assert.True(validationParameters.ValidateLifetime);
         Assert.True(validationParameters.ValidateIssuerSigningKey);
 
