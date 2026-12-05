@@ -229,3 +229,17 @@
 :host .order-item-image,:host .order-item-image-placeholder{width:84px;height:84px;flex-basis:84px;border:1px solid #e7eeec}
 :host .container>.d-flex:first-child .btn{min-height:40px;border-radius:10px;font-weight:800}
 @media(max-width:767px){:host .appUserContainer.main{padding:.6rem 0 5rem}:host .main-box{padding:.85rem!important;border-radius:14px}:host .main-box>.row:first-child{padding:.7rem}:host .order-item-image,:host .order-item-image-placeholder{width:64px;height:64px;flex-basis:64px}}
+
+
+/* Keep order details below the fixed storefront header on every viewport. */
+:host .appUserContainer.main { padding-top:calc(var(--sitra-nav-height,68px) + 1.2rem); }
+@media(max-width:767px) {
+ :host .appUserContainer.main { padding-top:calc(var(--sitra-nav-height,68px) + .75rem); }
+ :host .container>.d-flex:first-child { align-items:flex-start!important; gap:.65rem; }
+ :host .container>.d-flex:first-child .btn { max-width:58%; white-space:normal; line-height:1.6; }
+ :host .main-box .d-flex.justify-content-between { align-items:flex-start!important; }
+ :host .main-box .border.rounded.p-3 { padding:.7rem!important; }
+ :host .main-box .border.rounded.p-3>.d-flex { align-items:flex-start!important; gap:.55rem!important; }
+ :host .main-box .border.rounded.p-3>.d-flex>div:last-child { min-width:0; }
+ :host .main-box .border.rounded.p-3 .text-end { max-width:42%; overflow-wrap:anywhere; }
+}

@@ -25,6 +25,8 @@
                             <span *ngIf="unavailableItemsCount > 0">{{unavailableItemsCount}} کالا دیگر در دسترس نیست؛ آن‌ها را از سبد حذف کنید.</span>
                             <span *ngIf="stockIssueCount > 0">{{stockIssueCount}} کالا موجودی کافی برای تعداد انتخاب‌شده ندارند؛ تعداد را کاهش دهید یا کالا را حذف کنید.</span>
                         </div>
+                        <p class="basket-scroll-hint">برای مشاهده همه ستون‌ها، جدول را به طرفین حرکت دهید.</p>
+                        <div class="basket-table-wrap" role="region" aria-label="اقلام سبد خرید؛ قابل پیمایش افقی" tabindex="0">
                         <p-table #dt id="basketShop" [showGridlines]="true" [first]="0" [rows]="10"
                             [paginator]="true" [value]="cartDetail">
                             <ng-template #header>
@@ -87,6 +89,7 @@
                                 </tr>
                             </ng-template>
                         </p-table>
+                        </div>
                     </div>
                 </div>
                 <div *ngIf="cartDetail.length > 0" class="col-12 px-2 col-lg-3 mb-3 basket-box">
