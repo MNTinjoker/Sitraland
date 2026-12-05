@@ -178,7 +178,7 @@ jobs:
           # root-level settings can be overridden by that location scope.
           protocol = location_server.find("httpProtocol")
           if protocol is None:
-              protocol = ET.SubElement(server, "httpProtocol")
+              protocol = ET.SubElement(location_server, "httpProtocol")
 
           custom_headers = protocol.find("customHeaders")
           if custom_headers is None:
