@@ -1322,3 +1322,244 @@ body:has(.admin-toolbar) .ck.ck-toolbar {
   form:not(.unstyled-form) *,
   .login * { transition:none!important; animation:none!important; }
 }
+
+
+/* ==========================================================================
+   Phase 4 - responsive consistency and accessibility hardening
+   Shared layout safeguards for storefront, account and admin routes.
+   Presentation-only rules; Angular behavior and API contracts are unchanged.
+   ========================================================================== */
+:root {
+  --sitra-nav-height: 68px;
+  --sitra-content-gutter: clamp(.75rem, 2.2vw, 1.5rem);
+  --sitra-focus-ring: 0 0 0 3px rgba(76, 105, 102, .24);
+}
+
+html {
+  min-width: 320px;
+  scroll-padding-top: calc(var(--sitra-nav-height) + 1rem);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  overflow-x: clip;
+  overflow-wrap: anywhere;
+  color: var(--sitra-neutral-900, #1f2933) !important;
+}
+
+img, video, canvas, svg {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button, [role="button"], a, input, select, textarea, [tabindex]:not([tabindex="-1"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(a, button, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--sitra-primary, #4c6966);
+  outline-offset: 3px;
+  box-shadow: var(--sitra-focus-ring);
+}
+
+:where(.appContainer, .appUserContainer, .admin-dashboard, .container, .container-fluid, .row, [class*="col-"]) {
+  min-width: 0;
+}
+
+:where(.appContainer, .appUserContainer, .admin-dashboard) :where(h1, h2, h3, h4, h5, h6, p, label, small, span) {
+  overflow-wrap: anywhere;
+}
+
+:where(.appContainer, .appUserContainer) :where(table, .p-datatable, .table-responsive) {
+  max-width: 100%;
+}
+
+:where(.appContainer, .appUserContainer) .table-responsive,
+:where(.appContainer, .appUserContainer) .p-datatable-wrapper {
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+:where(.appContainer, .appUserContainer) :where(.btn, button, .p-button) {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:where(.appContainer, .appUserContainer) :where(.p-dialog, .modal-content, .swal2-popup) {
+  max-width: calc(100vw - 1.5rem);
+}
+
+:where(.appContainer, .appUserContainer) .p-dialog .p-dialog-content {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+:where(.appContainer, .appUserContainer) :where(.form-control, .form-select, input, select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+
+:where(.appContainer, .appUserContainer) .input-group {
+  min-width: 0;
+}
+
+:where(.appContainer, .appUserContainer) .input-group > * {
+  min-width: 0;
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .appContainer, .appUserContainer {
+    width: calc(100% - 2rem) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+  }
+
+  .metrics-grid, .shortcut-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body:has(.admin-toolbar) .appContainer,
+  body:has(.admin-toolbar) .appUserContainer,
+  body:has(.admin-toolbar) .admin-dashboard {
+    width: calc(100% - 2rem) !important;
+    margin-inline: auto !important;
+  }
+}
+
+@media (max-width: 767px) {
+  :root { --sitra-nav-height: 92px; }
+
+  html { scroll-padding-top: calc(var(--sitra-nav-height) + .75rem); }
+
+  .appContainer, .appUserContainer {
+    width: calc(100% - 1rem) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+  }
+
+  .appContainer { padding-top: calc(var(--sitra-nav-height) + .75rem) !important; }
+  .appUserContainer { padding-top: calc(var(--sitra-nav-height) + .75rem) !important; }
+
+  body:not(:has(.admin-toolbar)) .appContainer,
+  body:not(:has(.admin-toolbar)) .appUserContainer {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  #nav { min-height: 60px; }
+  .nav-inner { align-items: center; }
+  .nav-actions { gap: .1rem; }
+  .nav-action { min-width: 40px; justify-content: center; }
+  .bottom-tabs { padding-bottom: calc(.25rem + env(safe-area-inset-bottom)); }
+
+  .container-category {
+    height: auto;
+    min-height: 108px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .65rem;
+    padding: .8rem .55rem;
+    overflow: visible;
+  }
+
+  .option-category {
+    flex: 0 1 82px;
+    min-height: 86px;
+    height: auto;
+  }
+
+  .img-category, .img-category:hover {
+    width: 58px;
+    height: 58px;
+  }
+
+  .hero {
+    min-height: 260px;
+    border-radius: 14px;
+  }
+
+  .simple-carousel-container { padding: .75rem !important; }
+  .carousel-box { max-width: 100% !important; }
+  .simple-carousel-image { max-width: 100% !important; }
+
+  .p-dialog-mask {
+    padding: .5rem !important;
+  }
+
+  .p-dialog {
+    width: calc(100vw - 1rem) !important;
+    max-width: calc(100vw - 1rem) !important;
+    margin: .5rem auto !important;
+  }
+
+  .p-dialog .p-dialog-content {
+    max-height: calc(100dvh - 11rem);
+    overflow: auto;
+  }
+
+  .p-datatable .p-datatable-thead > tr > th,
+  .p-datatable .p-datatable-tbody > tr > td {
+    white-space: nowrap;
+  }
+
+  .checkout-form-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .checkout-field-wide { grid-column: auto !important; }
+
+  body:has(.admin-toolbar) .appContainer,
+  body:has(.admin-toolbar) .appUserContainer,
+  body:has(.admin-toolbar) .admin-dashboard {
+    width: calc(100% - 1rem) !important;
+    margin-inline: auto !important;
+    padding: .85rem 0 1.5rem !important;
+  }
+
+  body:has(.admin-toolbar) .appContainer .container-fluid,
+  body:has(.admin-toolbar) .appUserContainer .container-fluid {
+    max-width: 100%;
+  }
+
+  body:has(.admin-toolbar) .admin-page-header {
+    gap: .7rem;
+    padding: .9rem !important;
+  }
+
+  body:has(.admin-toolbar) .admin-page-header > :where(button, .btn) {
+    width: 100%;
+  }
+
+  body:has(.admin-toolbar) .p-dialog .p-dialog-content {
+    max-height: calc(100dvh - 10rem);
+  }
+}
+
+@media (max-width: 380px) {
+  .nav-logo { width: 4.25rem; }
+  .nav-action { min-width: 36px; padding-inline: .25rem; }
+  .nav-icon { width: 19px; height: 19px; }
+  .bottom-tabs a { font-size: .64rem; }
+  .metric-card { padding: .7rem; }
+  .metric-card strong { font-size: 1.2rem; }
+  .hero { min-height: 230px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
