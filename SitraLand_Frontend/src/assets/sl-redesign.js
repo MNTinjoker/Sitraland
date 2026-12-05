@@ -336,6 +336,65 @@ html body.sl-v2 .text-warning,
 html body.sl-v2 .text-orange { color:#9a6b27!important; }
 html body.sl-v2 .text-danger { color:#b54747!important; }
 html body.sl-v2 .text-success { color:#287a55!important; }
+
+html body.sl-v2 .product-title,
+html body.sl-v2 .basket-box h5,
+html body.sl-v2 .page-head-block h5,
+html body.sl-v2 .cards-title,
+html body.sl-v2 .name-owl-carousel-o { color:var(--sitra-primary-dark)!important; }
+html body.sl-v2 .product-info,
+html body.sl-v2 .product-price-row,
+html body.sl-v2 .product-stock-row,
+html body.sl-v2 .product-quantity-label { color:var(--sitra-muted)!important; }
+html body.sl-v2 .tamCoin-number,
+html body.sl-v2 .view-cart-link,
+html body.sl-v2 .product-box .btn-danger,
+html body.sl-v2 .quantity-control button { color:var(--sitra-primary)!important; }
+html body.sl-v2 .product-box .btn-danger {
+  background:linear-gradient(135deg,var(--sitra-primary),var(--sitra-primary-dark))!important;
+  color:#fff!important;
+}
+html body.sl-v2 .quantity-control,
+html body.sl-v2 .add-remove-box { border-color:var(--sitra-border)!important;background:#f5f8fa!important; }
+html body.sl-v2 .quantity-control button,
+html body.sl-v2 .add-remove-box .btn { background:var(--sitra-primary-soft)!important;color:var(--sitra-primary-dark)!important; }
+html body.sl-v2 .category-filter-button:focus-visible,
+html body.sl-v2 .search-box input:focus { outline-color:var(--sitra-primary)!important; }
+html body.sl-v2 .drop .cont .browse,
+html body.sl-v2 .option-category:hover,
+html body.sl-v2 .nav-action:hover { background:var(--sitra-primary-soft)!important;color:var(--sitra-primary-dark)!important; }
+html body.sl-v2 .drop .cont .browse { background:var(--sitra-primary)!important;color:#fff!important; }
+html body.sl-v2 .form-label,
+html body.sl-v2 label { color:#405662; font-weight:700; }
+html body.sl-v2 .form-text,
+html body.sl-v2 .text-muted { color:#71818a!important; }
+html body.sl-v2 .card,
+html body.sl-v2 .p-card,
+html body.sl-v2 .p-panel,
+html body.sl-v2 .p-fieldset,
+html body.sl-v2 .p-datatable,
+html body.sl-v2 .p-paginator {
+  border-color:var(--sitra-border)!important;
+}
+html body.sl-v2 .p-paginator .p-paginator-page.p-highlight {
+  background:var(--sitra-primary)!important;border-color:var(--sitra-primary)!important;color:#fff!important;
+}
+html body.sl-v2 .p-checkbox .p-checkbox-box.p-highlight,
+html body.sl-v2 .p-radiobutton .p-radiobutton-box.p-highlight {
+  background:var(--sitra-primary)!important;border-color:var(--sitra-primary)!important;
+}
+html body.sl-v2 .navContainer,
+html body.sl-v2 .admin-nav,
+html body.sl-v2 .sidebar {
+  border-color:var(--sitra-border)!important;
+}
+html body.sl-v2 .footer-container {
+  background:linear-gradient(145deg,#203b4a,#294f61)!important;
+  color:#f4f8fa!important;
+}
+html body.sl-v2 .footer-container a,
+html body.sl-v2 .footer-container .title-footer { color:#f4f8fa!important; }
+
 @media(max-width:767px) {
   html body.sl-v2 .hero { border-radius:18px!important; }
   html body.sl-v2 .appUserContainer { width:min(100% - 1.25rem,100%)!important; }
