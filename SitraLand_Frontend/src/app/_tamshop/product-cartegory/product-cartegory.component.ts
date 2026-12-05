@@ -30,8 +30,8 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
   productList: any = [];
   layoutGird = "grid";
   categoryHomeList: any = [];
-  sortOrder!: number;
-  sortField!: string;
+  sortOrder: number = -1;
+  sortField: string = 'count';
   sortBar: boolean = false;
   server: string = environment.url + '/images/';
   productCategoryList: any = [];
@@ -50,9 +50,13 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
 
   async ngOnInit(): Promise<void> {
     this.sortOptions = [
-      { label: ' الفبا نزولی', value: '!fldProductTitle' },
-      { label: 'الفبا صعودی', value: 'fldProductTitle' },
+      { label: 'موجودی بیشتر', value: 'count:desc' },
+      { label: 'نام، الف تا ی', value: 'productName:asc' },
+      { label: 'نام، ی تا الف', value: 'productName:desc' },
+      { label: 'ارزان‌ترین', value: 'price:asc' },
+      { label: 'گران‌ترین', value: 'price:desc' },
     ];
+    this.sortKey = 'count:desc';
     let urlId = +this.activeRoute.snapshot.paramMap.get('id') || -1;
     this.cartegoryId = urlId;
     this.isCustomStyle = false;
@@ -78,11 +82,25 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
 
   async getCategoriess() {
     let data = await this.mainService.getCategories().toPromise();
-    const categories = data['data'] ?? [];
+    const categories = Array.isArray(data?.['data']) ? data['data'] : [];
+    const seenCategoryIds = new Set<number>();
+    const visibleCategories = categories.filter((category: any) => {
+      const id = Number(category?.categoryId);
+      const title = String(category?.categoryTitle ?? '')
+        .trim()
+        .replace(/[\s\u200c]+/g, '')
+        .replace(/ي/g, 'ی')
+        .replace(/ك/g, 'ک');
+      if (!Number.isFinite(id) || id === -1 || title === 'همهکالاها' || seenCategoryIds.has(id)) {
+        return false;
+      }
+      seenCategoryIds.add(id);
+      return true;
+    });
 
     this.categoryHomeList = [
-      { categoryTitle: ' همه کالاها', categoryId: -1 },
-      ...categories
+      { categoryTitle: 'همه کالاها', categoryId: -1 },
+      ...visibleCategories
     ];
 
     this.applySelectedCategory(this.cartegoryId);
@@ -118,7 +136,14 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
       this.changeDetectorRef.markForCheck();
     });
 
-    this.mainService.getCategory(this.cartegoryId, page, rows, this.searchTerm).subscribe({
+    this.mainService.getCategory(
+      this.cartegoryId,
+      page,
+      rows,
+      this.searchTerm,
+      this.sortField,
+      this.sortOrder === -1 ? 'desc' : 'asc'
+    ).subscribe({
       next: (res) => {
         if (requestId !== this.loadRequestId) {
           return;
@@ -156,16 +181,13 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
   }
 
 
-  // onSortChange() {
-  //   let value = this.sortKey;
-  //   if (value.indexOf('!') === 0) {
-  //     this.sortOrder = -1;
-  //     this.sortField = value.substring(1, value.length);
-  //   } else {
-  //     this.sortOrder = 1;
-  //     this.sortField = value;
-  //   }
-  // }
+  onSortChange(): void {
+    const [field, direction] = String(this.sortKey || 'count:desc').split(':');
+    this.sortField = field || 'count';
+    this.sortOrder = direction === 'asc' ? 1 : -1;
+    this.firstRecord = 0;
+    this.loadProducts({ first: 0, rows: this.lastLazyEvent.rows || 16 });
+  }
 
 
 

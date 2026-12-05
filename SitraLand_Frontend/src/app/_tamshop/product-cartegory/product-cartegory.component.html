@@ -15,15 +15,16 @@
       <p-dataview #dv *ngIf="!productsError" [value]="productList" [paginator]="true" [lazy]="true" [totalRecords]="totalRecords" [rows]="16" [first]="firstRecord" [sortField]="sortField"
         [sortOrder]="sortOrder" [layout]="layoutGird" (onLazyLoad)="loadProducts($event)" emptyMessage="محصولی برای نمایش در این دسته‌بندی پیدا نشد.">
         <ng-template #header>
-          <div class="d-lg-flex justify-content-between ">
-            <!-- <span (click)="onSortChange()"  -->
-            <!-- class=" col-lg-1  col-12 px-0 mb-2 search-box sort-text mb-2 mb-md-0"> -->
-            <!-- <i *ngIf="sortBar" class="fa fa-sort-amount-asc sort-icon" aria-hidden="true"></i>
-              <i *ngIf="!sortBar" class="fa fa-sort-amount-desc sort-icon" aria-hidden="true"></i>
-              مرتب سازی: -->
-            <!-- <p-select [options]="sortOptions" [(ngModel)]="sortKey" placeholder="مرتب‌سازی"
-                (onChange)="onSortChange()" styleClass="mb-2 md:mb-0"></p-select>
-            </span> -->
+          <div class="d-flex flex-column gap-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+              <p-select [options]="sortOptions" [(ngModel)]="sortKey" optionLabel="label" optionValue="value"
+                placeholder="مرتب‌سازی" (onChange)="onSortChange()" styleClass="category-sort-select"></p-select>
+              <span class="search-box col-lg-4 col-12 px-0">
+                <input pInputText type="text" placeholder='دنبال چه محصولی می‌گردی؟' aria-label='جستجوی محصولات'
+                  [value]="searchTerm" (input)="onSearch($any($event.target).value)" class="input-search form-control">
+                <img src="../../assets/images/search-normal.svg" width="30" class="searchImg" alt="">
+              </span>
+            </div>
             <ul id='categoryHomeList' class="category-filter-list d-lg-flex px-0 mb-3 mt-1" aria-label="فیلتر دسته‌بندی محصولات"
               [ngClass]="{'customCategoryHomeList': isCustomStyle}">
               <li *ngFor="let item of categoryHomeList" [attr.data-category-id]="item.categoryId">
@@ -35,11 +36,6 @@
                 </button>
               </li>
             </ul>
-            <span class="search-box col-lg-4 col-12 px-0">
-              <input pInputText type="text" placeholder='دنبال چه محصولی می‌گردی؟' aria-label='جستجوی محصولات'
-                [value]="searchTerm" (input)="onSearch($any($event.target).value)" class="input-search form-control">
-              <img src="../../assets/images/search-normal.svg" width="30" class="searchImg" alt="">
-            </span>
           </div>
         </ng-template>
         <ng-template #grid let-items>
