@@ -56,3 +56,17 @@
 .shortcut-card>span{width:42px;height:42px;border-radius:13px;font-size:1.05rem}
 @media(max-width:900px){.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shortcut-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.admin-dashboard{padding:1rem .5rem 5.5rem}.dashboard-welcome{min-height:0;padding:1.25rem;border-radius:17px}.metrics-grid{gap:.65rem}.metric-card{min-height:120px;padding:.9rem}.shortcut-grid{grid-template-columns:1fr}.shortcut-card{min-height:126px}}
+
+/* Sitraland industrial-blue admin theme */
+.admin-dashboard{color:#20323d}
+.dashboard-welcome{border-color:#dce7ec;background:radial-gradient(circle at 8% 15%,rgba(120,169,187,.16),transparent 30%),linear-gradient(120deg,#fff,#edf4f7)}
+.dashboard-welcome h1{color:#20323d}
+.dashboard-eyebrow{color:#356b82;background:#e8f1f5}
+.refresh-button{background:#356b82;color:#fff;border-color:#356b82;box-shadow:0 6px 16px rgba(53,107,130,.16)}
+.refresh-button:hover:not(:disabled){background:#23495c}
+.metric-icon{color:#356b82;background:#e8f1f5}
+.metric-card{border-color:#e1e9ed}
+.shortcut-card>span{color:#356b82;background:#e8f1f5}
+.shortcut-card:hover{border-color:#b9d0dc}
+.shortcut-card:focus-visible,.refresh-button:focus-visible{outline-color:rgba(53,107,130,.32)}
+@media(max-width:600px){.admin-dashboard{padding-bottom:2rem}}

@@ -66,3 +66,15 @@
  :host .settings-panel .setting-actions .btn{width:100%}
 }
 @media(prefers-reduced-motion:reduce){:host .settings-panel .setting-card{transition:none}:host .settings-panel .setting-card:hover{transform:none}}
+
+/* Industrial-blue site settings */
+:host{display:block;color:#20323d}
+.admin-page-header{border-color:#dfe8ed!important;background:linear-gradient(115deg,#fff,#f1f6f9)!important;border-radius:17px}
+.admin-page-header h5,.admin-page-header h4{color:#20323d}
+.settings-panel,.setting-card,.card{border-color:#e1e9ed}
+.settings-panel,.setting-card{border-radius:16px;background:#fff;box-shadow:0 7px 22px rgba(32,50,61,.045)}
+.card-header{background:#f2f7f9;color:#31596b;border-color:#e1e9ed}
+.setting-preview,.category-preview{border-color:#dce7ec;background:#f6fafb}
+.setting-actions .btn-primary,.settings-panel .btn-primary{background:#356b82;border-color:#356b82}
+.setting-actions .btn-primary:hover,.settings-panel .btn-primary:hover{background:#23495c;border-color:#23495c}
+.setting-file-input{border-color:#b9d0dc;background:#f6fafb}

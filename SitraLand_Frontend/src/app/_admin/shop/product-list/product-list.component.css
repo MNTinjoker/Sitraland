@@ -168,3 +168,18 @@
 .products-table-wrap .button-box .btn-outline-success { color:#176b3a; border-color:#a9d8b8; background:#f1faf4; }
 .products-table-wrap .button-box .btn-outline-danger { color:#a8323c; border-color:#e6b5b9; background:#fff6f6; }
 @media(max-width:767px){.products-table-wrap .button-box{width:290px}}
+
+/* Industrial-blue product catalogue */
+.products-table-wrap{border-color:#e1e9ed}
+.toolbar.admin-page-header{border-color:#dfe8ed!important;background:linear-gradient(115deg,#fff,#f1f6f9)}
+.toolbar.admin-page-header h5{color:#20323d}
+.toolbar.admin-page-header>button{background:#356b82;border-color:#356b82}
+.toolbar.admin-page-header>button:hover{background:#23495c}
+:host ::ng-deep .products-table-wrap .p-datatable-thead>tr:first-child>th{background:#eaf2f6;color:#31596b;border-color:#dfe8ed}
+:host ::ng-deep .products-table-wrap .p-datatable-thead>tr:nth-child(2)>th{background:#f7fafb;border-color:#e8eef1}
+:host ::ng-deep .products-table-wrap .p-datatable-tbody>tr>td{border-color:#e8eef1;color:#465b65}
+:host ::ng-deep .products-table-wrap .p-datatable-tbody>tr:hover>td{background:#f1f6f9}
+:host ::ng-deep .products-table-wrap .p-paginator{background:#f7fafb;border-color:#e8eef1}
+.products-table-wrap .form-control{border-color:#d8e4e9}
+.product-status-badge.active{color:#176b3a;background:#e7f5eb}
+@media(max-width:767px){.toolbar.admin-page-header{padding:1rem!important}}
