@@ -66,3 +66,26 @@
  .product-action-footer { align-items:stretch; flex-direction:column; }
  .view-cart-link { text-align:center; padding:.5rem; }
 }
+
+
+/* SitraLand product detail — industrial blue */
+:host { --detail-brand:#356b82; --detail-dark:#23495c; --detail-soft:#e8f1f5; --detail-line:#e1e9ed; }
+.product-box { border-color:var(--detail-line)!important; box-shadow:0 12px 36px rgba(35,73,92,.075)!important; }
+.product-box>.col-lg-5>img:first-child { border-color:#e8eef1!important; background:linear-gradient(145deg,#fafcfd,#eef4f7)!important; }
+.product-title { color:var(--detail-dark)!important; }
+.product-info { color:#687984!important; }
+.product-stock-row { color:#536b78!important; border-color:#e8eef1!important; }
+.tamCoin-number { color:var(--detail-brand)!important; }
+.product-quantity-row { border-color:var(--detail-line)!important; background:#f6f9fa!important; }
+.product-quantity-label { color:var(--detail-dark)!important; }
+.quantity-control { border-color:#d6e1e7!important; }
+.quantity-control button { background:var(--detail-soft)!important; color:var(--detail-dark)!important; }
+.quantity-control button:hover:not(:disabled) { background:#d8e8ef!important; }
+.quantity-control output { color:var(--detail-dark)!important; }
+.product-action-footer { border-color:#e8eef1!important; }
+.product-box .btn-danger { background:linear-gradient(135deg,var(--detail-brand),var(--detail-dark))!important; box-shadow:0 7px 17px rgba(35,73,92,.17)!important; }
+.product-box .btn-danger:hover:not(:disabled) { background:var(--detail-dark)!important; }
+.view-cart-link { color:var(--detail-brand)!important; }
+.simple-carousel-container { border-color:var(--detail-line)!important; background:#f7fafb!important; }
+.thumb.product-gallery__carousel-item--active { border-color:var(--detail-brand)!important; }
+
