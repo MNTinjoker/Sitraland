@@ -172,7 +172,10 @@ jobs:
           # IIS is the outermost production response layer on Plesk. Apply
           # browser security headers here so they cover Angular/static files,
           # API responses, and IIS-generated errors consistently.
-          protocol = server.find("httpProtocol")
+          # Scope response headers to the ASP.NET Core application location itself.
+          # Plesk's generated config may wrap the app in <location path=".">;
+          # root-level settings can be overridden by that location scope.
+          protocol = location_server.find("httpProtocol")
           if protocol is None:
               protocol = ET.SubElement(server, "httpProtocol")
 
@@ -276,7 +279,7 @@ jobs:
           if final_root.find("./system.webServer/httpErrors") is None:
               raise SystemExit("Plesk HTTP errors configuration missing")
 
-          final_headers = final_root.findall("./system.webServer/httpProtocol/customHeaders/add")
+          final_headers = final_root.findall("./location/system.webServer/httpProtocol/customHeaders/add")
           actual_headers = {item.get("name"): item.get("value") for item in final_headers}
           for name, value in security_headers.items():
               if actual_headers.get(name) != value:
