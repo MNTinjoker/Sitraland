@@ -721,7 +721,24 @@
  .appUserContainer { padding-top:calc(var(--sitra-nav-height,68px) + 1rem); }
  .appUserContainer > .text-end { width:calc(100% - 1rem); }
  .hero { border-radius:17px; }
- .container-category { justify-content:flex-start; flex-wrap:nowrap; overflow-x:auto; }
- .option-category { flex:0 0 108px; min-width:108px; min-height:112px; }
- .img-category { width:56px; height:56px; }
+ /* Show every category at once on phones instead of hiding two behind a swipe strip. */
+ .container-category {
+   display:grid;
+   grid-template-columns:repeat(3,minmax(0,1fr));
+   align-items:stretch;
+   justify-content:stretch;
+   flex-wrap:initial;
+   overflow:visible;
+   gap:.55rem;
+   padding:.75rem;
+ }
+ .option-category {
+   flex:initial;
+   width:100%;
+   min-width:0;
+   max-width:none;
+   min-height:100px;
+   padding:.4rem .2rem;
+ }
+ .img-category { width:52px; height:52px; }
 }
