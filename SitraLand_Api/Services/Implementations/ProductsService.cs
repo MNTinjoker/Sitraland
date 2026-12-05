@@ -346,8 +346,8 @@ namespace SitraLand_Api.Services.Implementations
             {
                 ("productname", "desc") => query.OrderByDescending(p => p.ProductName).ThenByDescending(p => p.ProductId),
                 ("productname", _) => query.OrderBy(p => p.ProductName).ThenByDescending(p => p.ProductId),
-                ("price", "desc") => query.OrderByDescending(p => p.Price).ThenByDescending(p => p.ProductId),
-                ("price", _) => query.OrderBy(p => p.Price).ThenByDescending(p => p.ProductId),
+                ("price", "desc") => query.OrderBy(p => p.Price == null).ThenByDescending(p => p.Price).ThenByDescending(p => p.ProductId),
+                ("price", _) => query.OrderBy(p => p.Price == null).ThenBy(p => p.Price).ThenByDescending(p => p.ProductId),
                 ("count", "asc") => query.OrderBy(p => p.Count).ThenByDescending(p => p.ProductId),
                 ("count", _) => query.OrderByDescending(p => p.Count).ThenByDescending(p => p.ProductId),
                 _ => query.OrderByDescending(p => p.Count).ThenByDescending(p => p.ProductId)

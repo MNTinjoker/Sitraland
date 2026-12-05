@@ -84,6 +84,7 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
     let data = await this.mainService.getCategories().toPromise();
     const categories = Array.isArray(data?.['data']) ? data['data'] : [];
     const seenCategoryIds = new Set<number>();
+    const seenCategoryTitles = new Set<string>();
     const visibleCategories = categories.filter((category: any) => {
       const id = Number(category?.categoryId);
       const title = String(category?.categoryTitle ?? '')
@@ -91,10 +92,12 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
         .replace(/[\s\u200c]+/g, '')
         .replace(/ي/g, 'ی')
         .replace(/ك/g, 'ک');
-      if (!Number.isFinite(id) || id === -1 || title === 'همهکالاها' || seenCategoryIds.has(id)) {
+      if (!Number.isFinite(id) || id === -1 || !title || title === 'همهکالاها' ||
+          seenCategoryIds.has(id) || seenCategoryTitles.has(title)) {
         return false;
       }
       seenCategoryIds.add(id);
+      seenCategoryTitles.add(title);
       return true;
     });
 
