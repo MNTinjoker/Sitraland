@@ -40,3 +40,29 @@
 :host .appContainer .card-body .btn-outline-secondary:disabled{opacity:.5}
 :host .appContainer .card-body>.row>div:nth-child(odd)>div.border{background:#f8fbfa}
 :host .appContainer .card-body>.row>div:nth-child(even)>div.border{background:#fff}
+
+
+/* Final admin workspace pass: consistent preview surfaces and touch-friendly uploads. */
+:host .settings-panel>.card-header{display:flex;align-items:center;min-height:58px}
+:host .settings-panel>.card-header i{color:#66877f}
+:host .settings-panel .setting-card{display:flex;flex-direction:column;padding:1.15rem!important;border:1px solid #e1eae7!important;border-radius:15px!important;background:#fff;box-shadow:0 5px 16px rgba(23,43,53,.035);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+:host .settings-panel .setting-card:hover{transform:translateY(-2px);border-color:#c5d9d2!important;box-shadow:0 10px 24px rgba(23,43,53,.065)}
+:host .settings-panel .setting-card h6{min-height:1.7rem;margin:0 0 .35rem;font-size:.92rem}
+:host .settings-panel .setting-preview{display:flex;align-items:center;justify-content:center;min-height:132px;padding:1rem;border:1px dashed #d8e5e0;border-radius:12px;background:linear-gradient(145deg,#fbfdfc,#f2f7f5);color:#82938d}
+:host .settings-panel .setting-preview.category-preview{min-height:112px}
+:host .settings-panel .setting-image{display:block;max-width:100%;max-height:145px;object-fit:contain}
+:host .settings-panel .category-preview .setting-image{max-height:120px}
+:host .settings-panel .setting-file-input{width:100%;min-height:44px;padding:.45rem;border:1px solid #dce6e2;border-radius:10px;background:#fafcfb;font-size:.78rem}
+:host .settings-panel .setting-file-input:focus{border-color:#6b958d;box-shadow:0 0 0 3px rgba(67,116,108,.12)}
+:host .settings-panel .setting-actions{margin-top:auto}
+:host .settings-panel .setting-actions .btn,:host .settings-panel .setting-card>.btn{min-height:42px;border-radius:10px;font-weight:800}
+:host .settings-panel .setting-actions .btn-primary,:host .settings-panel .setting-card>.btn-primary{background:#315c59;border-color:#315c59}
+:host .settings-panel .setting-actions .btn-outline-secondary{border-color:#d6e2de;color:#58716a}
+@media(max-width:767px){
+ :host .settings-panel .card-header{padding:.9rem 1rem}
+ :host .settings-panel .setting-card{padding:.85rem!important}
+ :host .settings-panel .setting-preview{min-height:112px}
+ :host .settings-panel .setting-actions{display:grid!important;grid-template-columns:1fr 1fr}
+ :host .settings-panel .setting-actions .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){:host .settings-panel .setting-card{transition:none}:host .settings-panel .setting-card:hover{transform:none}}
