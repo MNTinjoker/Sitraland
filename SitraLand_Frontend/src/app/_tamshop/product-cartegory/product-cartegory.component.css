@@ -296,3 +296,33 @@ li {
  .product-card-price { font-size:.86rem; }
  .product-card-add { min-width:36px; min-height:36px; }
 }
+
+
+
+/* SitraLand category catalog refinement — industrial blue */
+:host { --catalog-brand:#356b82; --catalog-brand-dark:#23495c; --catalog-soft:#e8f1f5; --catalog-line:#e1e9ed; --catalog-ink:#20323d; --catalog-muted:#687984; }
+.appUserContainer { background:transparent!important; }
+.page-head-block { border-color:var(--catalog-line)!important; background:linear-gradient(110deg,#fff,#f1f6f8)!important; }
+.page-head-block h5 { color:var(--catalog-brand-dark)!important; }
+:host ::ng-deep .p-dataview .p-dataview-header { border-color:var(--catalog-line)!important; box-shadow:0 6px 20px rgba(35,73,92,.045)!important; }
+:host ::ng-deep .p-dataview .p-dataview-content { background:transparent!important; }
+.category-filter-button { border-color:var(--catalog-line)!important; color:var(--catalog-muted)!important; }
+.category-filter-button:hover,.category-filter-button.active { border-color:var(--catalog-brand)!important; background:var(--catalog-brand)!important; color:#fff!important; }
+.category-filter-button:focus-visible { outline-color:var(--catalog-brand)!important; }
+.input-search { border-color:#d6e1e7!important; }
+.input-search:focus { border-color:var(--catalog-brand)!important; box-shadow:0 0 0 3px rgba(53,107,130,.12)!important; }
+.product-card { border:1px solid var(--catalog-line)!important; border-radius:17px!important; box-shadow:0 7px 22px rgba(35,73,92,.055)!important; }
+.product-card:hover { border-color:#a9c5d1!important; box-shadow:0 14px 30px rgba(35,73,92,.12)!important; }
+.product-card:focus-visible { outline:3px solid rgba(53,107,130,.3); outline-offset:3px; }
+.product-card-media { background:linear-gradient(145deg,#f8fafb,#edf3f6)!important; }
+.product-card-name { color:var(--catalog-ink)!important; }
+.product-card-price { color:var(--catalog-brand-dark)!important; }
+.product-card-add { background:var(--catalog-brand)!important; }
+.product-card-add:hover:not(:disabled) { background:var(--catalog-brand-dark)!important; }
+:host ::ng-deep .p-paginator { border-color:var(--catalog-line)!important; }
+:host ::ng-deep .p-paginator .p-paginator-page.p-highlight { background:var(--catalog-brand)!important; border-color:var(--catalog-brand)!important; }
+@media(max-width:767px) {
+ .product-card { border-radius:13px!important; }
+ .product-card-body { padding:.65rem!important; }
+}
+
