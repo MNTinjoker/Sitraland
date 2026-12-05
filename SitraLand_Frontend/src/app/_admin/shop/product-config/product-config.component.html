@@ -80,7 +80,11 @@
               <i class="fa fa-cloud-upload upload-icon"></i>
               <strong>تصویر اصلی محصول را انتخاب کنید</strong>
               <span>فرمت‌های JPG، PNG، WEBP و ICO · حداکثر ۱۰ مگابایت</span>
-              <label class="upload-button" for="files">انتخاب تصویر</label>
+              <p class="main-image-removal-note" *ngIf="clearMainImageRequested">تصویر اصلی برای حذف، علامت‌گذاری شده است و پس از ذخیره از محصول برداشته می‌شود.</p>
+              <div class="upload-actions">
+                <label class="upload-button" for="files">انتخاب تصویر</label>
+                <button *ngIf="clearMainImageRequested" type="button" class="remove-image-button restore-image-button" (click)="restoreMainImage()">بازگردانی تصویر فعلی</button>
+              </div>
               <input id="files" class="visually-hidden" type="file" accept=".jpg,.jpeg,.png,.webp,.ico,image/jpeg,image/png,image/webp,image/x-icon"
                 [disabled]="processingMainImage" (change)="handleFileInput()">
             </ng-container>
@@ -91,7 +95,8 @@
                 <label class="upload-button secondary" for="files">جایگزینی تصویر</label>
                 <input id="files" class="visually-hidden" type="file" accept=".jpg,.jpeg,.png,.webp,.ico,image/jpeg,image/png,image/webp,image/x-icon"
                   [disabled]="processingMainImage" (change)="handleFileInput()">
-                <button type="button" class="remove-image-button" (click)="removeFile()">حذف انتخاب</button>
+                <button type="button" class="remove-image-button" (click)="removeFile()">لغو انتخاب جدید</button>
+                <button *ngIf="editMode && mainImagePath && !product.Base64" type="button" class="remove-image-button" (click)="clearMainImage()">حذف تصویر اصلی</button>
               </div>
             </ng-template>
             <span class="upload-progress" *ngIf="processingMainImage"><i class="fa fa-spinner fa-spin"></i> در حال آماده‌سازی تصویر...</span>

@@ -211,6 +211,46 @@ public class ProductsServiceTests
     }
 
     [Fact]
+    public async Task SaveProduct_ClearsMainImageWhenRequestedWithoutChangingGallery()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.Add(new Product
+        {
+            ProductId = 24,
+            ProductName = "Old name",
+            ProductDescription = "Old description",
+            Price = 1200,
+            Count = 5,
+            IsActive = true,
+            ImageFolderPath = "Products/main.png"
+        });
+        database.Context.ProductGallerys.Add(new ProductGallery
+        {
+            ProductId = 24,
+            ImageFolderPath = new List<string> { "Products/main.png", "Products/extra.png" }
+        });
+        await database.Context.SaveChangesAsync();
+
+        var result = await CreateService(database).SaveProduct(new SaveProductsDTO
+        {
+            EditOrNewId = 24,
+            ProductName = "Updated name",
+            ProductDescription = "Updated description",
+            Price = 1500,
+            Count = 8,
+            IsActive = true,
+            RemoveMainImage = true
+        });
+
+        var product = await database.Context.Products.AsNoTracking().SingleAsync(p => p.ProductId == 24);
+        var gallery = await database.Context.ProductGallerys.AsNoTracking().SingleAsync(g => g.ProductId == 24);
+        Assert.Equal(200, result.Code);
+        Assert.Null(product.ImageFolderPath);
+        Assert.Equal("Updated name", product.ProductName);
+        Assert.Equal(new[] { "Products/main.png", "Products/extra.png" }, gallery.ImageFolderPath);
+    }
+
+    [Fact]
     public async Task SaveProduct_AcceptsIcoMainImageWhenImageServiceSupportsIt()
     {
         using var database = new TestDatabase();
