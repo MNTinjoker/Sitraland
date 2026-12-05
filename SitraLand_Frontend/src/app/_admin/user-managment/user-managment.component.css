@@ -162,3 +162,27 @@
 :host ::ng-deep .p-datatable .p-datatable-tbody>tr>td{transition:background-color .15s ease}
 :host .container-fluid.mt-2>.row h5{margin-bottom:.4rem}
 :host #adminPasswordPolicy{display:block;line-height:1.8}
+
+
+/* Final user-management pass: clearer account editor and safer password-reset panel. */
+:host .container-fluid.mt-2>.row:not(.bg-white){position:relative;background:linear-gradient(180deg,#fff 0%,#fbfdfc 100%)}
+:host .container-fluid.mt-2>.row:not(.bg-white)>[class*="col-"]{min-width:0}
+:host .container-fluid.mt-2>.row:not(.bg-white)>[class*="col-"]:has(#newUserPassword){padding-top:.35rem}
+:host #adminPasswordPolicy{max-width:760px;padding:.65rem .85rem;border:1px solid #e8eee9;border-radius:10px;background:#f7faf8;color:#71847d;font-size:.75rem}
+:host #newUserPassword,:host #confirmUserPassword{direction:ltr;text-align:left;letter-spacing:.04em}
+:host #newUserPassword:focus,:host #confirmUserPassword:focus{border-color:#6b958d;box-shadow:0 0 0 3px rgba(67,116,108,.12)}
+:host .container-fluid.mt-2>.row:not(.bg-white) .btn-warning{background:#fff5df;border:1px solid #efd89c;color:#8a6413}
+:host .container-fluid.mt-2>.row:not(.bg-white) .btn-warning:hover:not(:disabled){background:#ffefc9;border-color:#e8cd82}
+:host .container-fluid.mt-2>.row:not(.bg-white) .btn-danger{background:#315c59!important;border-color:#315c59!important}
+:host .container-fluid.mt-2>.row:not(.bg-white) .btn-outline-secondary{border-color:#d6e2de;color:#58716a}
+:host .user-list-tabs{gap:.6rem!important}
+:host ::ng-deep .p-datatable .p-datatable-thead>tr>th{white-space:nowrap}
+:host ::ng-deep .p-datatable .p-paginator .p-paginator-element{min-width:38px;min-height:38px;border-radius:9px}
+@media(max-width:767px){
+ :host .container-fluid.mt-2>.row:not(.bg-white){gap:.15rem}
+ :host .container-fluid.mt-2>.row:not(.bg-white) .col-md-4{padding-inline:.25rem}
+ :host .container-fluid.mt-2>.row:not(.bg-white) .col-12.mb-3:has(#adminPasswordPolicy){padding-inline:.25rem}
+ :host .container-fluid.mt-2>.row:not(.bg-white) .btn{width:100%;margin:0 0 .45rem!important}
+ :host .user-list-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+ :host .user-list-tabs .btn{width:100%;min-width:0}
+}
