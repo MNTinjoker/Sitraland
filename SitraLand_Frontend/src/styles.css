@@ -2105,3 +2105,143 @@ body {
     transform: none !important;
   }
 }
+
+
+/* ==========================================================================
+   Phase 6 — compact, balanced density across storefront and admin.
+   The goal is to show more useful content without shrinking readable text or
+   accessible controls. Product catalog columns are handled in its component.
+   ========================================================================== */
+html body.sl-v2 {
+  --sitra-page-gutter: clamp(.75rem, 2vw, 1.5rem);
+  --sitra-section-gap: clamp(.75rem, 1.5vw, 1.25rem);
+  --sitra-panel-padding: clamp(.8rem, 1.4vw, 1.15rem);
+  font-size: 13.5px !important;
+  line-height: 1.75 !important;
+}
+
+html body.sl-v2 :where(.appContainer, .appUserContainer, .admin-dashboard, .customer-orders-page, .checkout-page) {
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+html body.sl-v2 :where(.appContainer, .appUserContainer) {
+  width: calc(100% - 2 * var(--sitra-page-gutter)) !important;
+}
+
+html body.sl-v2 :where(.appContainer, .appUserContainer) > .container,
+html body.sl-v2 :where(.appContainer, .appUserContainer) > .container-fluid {
+  width: 100%;
+  max-width: 100%;
+  padding-inline: 0;
+}
+
+html body.sl-v2 :where(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.5 !important;
+  letter-spacing: 0 !important;
+}
+
+html body.sl-v2 :where(.page-head-block, .admin-page-header, .checkout-heading) {
+  padding: var(--sitra-panel-padding) !important;
+  margin-block-end: var(--sitra-section-gap);
+}
+
+html body.sl-v2 :where(.page-head-block h1, .page-head-block h2, .page-head-block h3, .page-head-block h4, .page-head-block h5) {
+  margin-block: 0 !important;
+  font-size: clamp(.98rem, 1.3vw, 1.15rem) !important;
+}
+
+html body.sl-v2 :where(.card, .p-card, .p-panel, .p-fieldset, .settings-panel, .setting-card, .order-card, .state-panel, .checkout-card, .basket-box, .product-box) {
+  border-radius: 14px !important;
+  box-shadow: 0 3px 14px rgba(35,73,92,.055) !important;
+}
+
+html body.sl-v2 :where(.card-body, .p-card-body, .p-panel-content) {
+  padding: var(--sitra-panel-padding);
+}
+
+html body.sl-v2 :where(.btn, .p-button, button) {
+  font-size: .84rem;
+}
+
+html body.sl-v2 :where(.form-control, .form-select, input, select, textarea) {
+  font-size: .88rem;
+}
+
+html body.sl-v2 :where(.p-datatable .p-datatable-thead > tr > th, .p-datatable .p-datatable-tbody > tr > td) {
+  padding: .55rem .65rem !important;
+  font-size: .82rem !important;
+}
+
+html body.sl-v2 :where(.admin-toolbar) {
+  gap: .35rem;
+}
+
+html body.sl-v2 :where(.admin-toolbar-link, .admin-toolbar-home) {
+  min-height: 38px !important;
+  padding: .35rem .65rem !important;
+  font-size: .78rem !important;
+}
+
+html body.sl-v2 :where(.footer-container) {
+  font-size: .82rem;
+}
+
+@media (min-width: 1200px) {
+  html body.sl-v2 {
+    font-size: 13.5px !important;
+  }
+  html body.sl-v2 :where(.appContainer, .appUserContainer) {
+    max-width: 1280px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  html body.sl-v2 :where(.appContainer, .appUserContainer) {
+    width: calc(100% - 1.5rem) !important;
+  }
+}
+
+@media (max-width: 767px) {
+  html body.sl-v2 {
+    font-size: 13px !important;
+    line-height: 1.7 !important;
+    --sitra-page-gutter: .5rem;
+    --sitra-section-gap: .65rem;
+    --sitra-panel-padding: .7rem;
+  }
+
+  html body.sl-v2 :where(.appContainer, .appUserContainer, .customer-orders-page, .checkout-page) {
+    width: calc(100% - 1rem) !important;
+    padding-inline: 0 !important;
+  }
+
+  html body.sl-v2 :where(.page-head-block, .admin-page-header) {
+    padding: .7rem .8rem !important;
+    border-radius: 12px !important;
+  }
+
+  html body.sl-v2 :where(.card-body, .p-card-body, .p-panel-content) {
+    padding: .7rem !important;
+  }
+
+  html body.sl-v2 :where(.btn, .p-button, button) {
+    font-size: .8rem;
+  }
+
+  html body.sl-v2 :where(.admin-toolbar-link, .admin-toolbar-home) {
+    min-height: 36px !important;
+    padding: .3rem .55rem !important;
+    font-size: .74rem !important;
+  }
+
+  html body.sl-v2 :where(.footer-container) {
+    gap: .55rem !important;
+  }
+}
+
+@media (max-width: 360px) {
+  html body.sl-v2 {
+    font-size: 12.5px !important;
+  }
+}
