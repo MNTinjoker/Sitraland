@@ -2245,3 +2245,55 @@ html body.sl-v2 :where(.footer-container) {
     font-size: 12.5px !important;
   }
 }
+
+
+/* ==========================================================================
+   Global fixed-header overlap prevention
+   Keep the shared top navigation in the document flow. The previous fixed
+   positioning removed it from layout, allowing page headings and primary
+   actions to render underneath it on storefront and admin routes.
+   ========================================================================== */
+app-navbar > div > header:has(> #nav) {
+  position: sticky !important;
+  inset-block-start: 0 !important;
+  z-index: 1000 !important;
+  width: 100%;
+}
+
+app-navbar > div > header > #nav {
+  position: relative !important;
+  inset-block-start: auto !important;
+  inset-inline: auto !important;
+  z-index: 1000 !important;
+}
+
+/* The desktop admin rail is fixed at the right edge, so reserve its width
+   in the route workspace instead of allowing it to cover page content. */
+@media (min-width: 1025px) {
+  body:has(.admin-toolbar) .route-content {
+    box-sizing: border-box;
+    padding-inline-start: 240px;
+  }
+}
+
+/* At tablet/mobile widths the admin toolbar is part of the normal flow
+   immediately below the sticky header; it must not add a second header gap. */
+@media (max-width: 1024px) {
+  app-navbar .admin-toolbar {
+    margin-block-start: 0 !important;
+    top: var(--sitra-nav-height, 68px) !important;
+  }
+
+  body:has(.admin-toolbar) .route-content {
+    padding-block-start: 0;
+  }
+}
+
+/* Keep anchor targets and keyboard focus from landing behind sticky chrome. */
+html {
+  scroll-padding-block-start: calc(var(--sitra-nav-height, 68px) + .75rem);
+}
+
+.route-content :where([id]) {
+  scroll-margin-block-start: calc(var(--sitra-nav-height, 68px) + .75rem);
+}
