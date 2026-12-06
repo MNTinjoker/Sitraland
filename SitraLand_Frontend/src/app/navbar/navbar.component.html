@@ -19,18 +19,18 @@
             <img src="../../assets/images/login.svg" class="nav-icon" alt="">
             <span class="nav-action-text">ورود</span>
           </a>
-          <a *ngIf="userName != 'مهمان'" class="nav-action" (click)="logOut()">
-            <img src="../../assets/images/logout.svg" class="nav-icon" alt="">
+          <button *ngIf="userName != 'مهمان'" type="button" class="nav-action" (click)="logOut()" aria-label="خروج از حساب">
+            <img src="../../assets/images/logout.svg" class="nav-icon" alt="" aria-hidden="true">
             <span class="nav-action-text">خروج</span>
-          </a>
+          </button>
           <a *ngIf="userName != 'مهمان' && !isAdmin" class="nav-action" routerLink="/my-orders">
             <i class="fa fa-receipt" aria-hidden="true"></i>
             <span class="nav-action-text">سفارش‌های من</span>
           </a>
-          <a *ngIf="isAdmin" class="nav-action" (click)="goToAdminPage()">
-            <img src="../../assets/images/admin.svg" class="nav-icon" alt="">
+          <button *ngIf="isAdmin" type="button" class="nav-action" (click)="goToAdminPage()" aria-label="ورود به پنل مدیریت">
+            <img src="../../assets/images/admin.svg" class="nav-icon" alt="" aria-hidden="true">
             <span class="nav-action-text">مدیریت</span>
-          </a>
+          </button>
           <a class="nav-action nav-basket" routerLink="/basket" (click)="handleClick()">
             <img src="../../assets/images/basket.svg" class="nav-icon" alt="">
             <span class="nav-action-text">سبد</span>
@@ -64,10 +64,10 @@
       <i class="fa fa-receipt"></i>
       <span>سفارش‌ها</span>
     </a>
-    <a *ngIf="userName != 'مهمان'" (click)="logOut()">
-      <i class="fa fa-sign-out"></i>
+    <button *ngIf="userName != 'مهمان'" type="button" class="bottom-tab-action" (click)="logOut()" aria-label="خروج از حساب">
+      <i class="fa fa-sign-out" aria-hidden="true"></i>
       <span>خروج</span>
-    </a>
+    </button>
   </nav>
 
   <!-- Admin navigation -->

@@ -47,20 +47,22 @@
         </ng-template>
         <ng-template #grid let-items>
           <ng-container *ngFor="let item of items">
-            <article class="product-card col-lg-3 col-md-4 col-6 p-0" [class.product-card--empty]="item.count == 0"
-              role="link" tabindex="0" [attr.aria-label]="'مشاهده جزئیات ' + item.productName"
-              (click)="goToProductDetail(item.productId)" (keydown.enter)="goToProductDetail(item.productId)">
-              <div class="product-card-media" [class.is-empty]="item.count == 0">
-                <img [src]="server + item.imageFolderPath" [alt]="item.productName" loading="lazy" decoding="async" appImageFallback>
-                <span class="badge rounded-pill stock-badge" [class.bg-success]="item.count > 0"
-                  [class.bg-danger]="item.count == 0">
-                  <ng-container *ngIf="item.count > 0">{{item.count}} موجود</ng-container>
-                  <ng-container *ngIf="item.count == 0">ناموجود</ng-container>
-                </span>
-                
-              </div>
-              <div class="product-card-body">
-                <h3 class="product-card-name">{{item.productName}}</h3>
+            <article class="product-card col-lg-3 col-md-4 col-6 p-0" [class.product-card--empty]="item.count == 0">
+              <a class="product-card-link" [routerLink]="['/product-detail', item.productId]"
+                [attr.aria-label]="'مشاهده جزئیات ' + item.productName">
+                <div class="product-card-media" [class.is-empty]="item.count == 0">
+                  <img [src]="server + item.imageFolderPath" [alt]="item.productName" loading="lazy" decoding="async" appImageFallback>
+                  <span class="badge rounded-pill stock-badge" [class.bg-success]="item.count > 0"
+                    [class.bg-danger]="item.count == 0">
+                    <ng-container *ngIf="item.count > 0">{{item.count}} موجود</ng-container>
+                    <ng-container *ngIf="item.count == 0">ناموجود</ng-container>
+                  </span>
+                </div>
+                <div class="product-card-body">
+                  <h3 class="product-card-name">{{item.productName}}</h3>
+                </div>
+              </a>
+              <div class="product-card-body product-card-actions">
                 <div class="product-card-footer">
                   <div class="product-card-price" [class.is-empty]="item.count == 0">
                     <ng-container *ngIf="item.price != null; else categoryPriceInquiry">
@@ -69,9 +71,10 @@
                     <ng-template #categoryPriceInquiry>استعلام قیمت</ng-template>
                   </div>
                   <button class="product-card-add" type="button" [disabled]="item.count == 0"
+                    [attr.aria-label]="'افزودن ' + item.productName + ' به سبد خرید'"
                     [title]="item.count == 0 ? 'ناموجود' : 'افزودن به سبد خرید'"
                     (click)="addToCart(item.productId, $event)">
-                    <i class="fa fa-cart-plus"></i>
+                    <i class="fa fa-cart-plus" aria-hidden="true"></i>
                   </button>
                 </div>
               </div>

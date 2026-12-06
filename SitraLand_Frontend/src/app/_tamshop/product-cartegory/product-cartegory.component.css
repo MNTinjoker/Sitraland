@@ -368,3 +368,19 @@ li {
  .product-card-media img { height:clamp(125px,36vw,180px); }
 }
 @media(prefers-reduced-motion:reduce) { .product-card,.product-card-media img,.product-card-add { transition:none!important; } }
+
+/* Semantic product link: the add-to-cart button remains a separate control. */
+.product-card-link {
+  display: block;
+  min-width: 0;
+  color: inherit !important;
+  text-decoration: none !important;
+  border-radius: inherit;
+}
+.product-card-link:focus-visible {
+  outline: 3px solid rgba(53,107,130,.32);
+  outline-offset: -3px;
+}
+.product-card-actions {
+  padding-top: 0;
+}

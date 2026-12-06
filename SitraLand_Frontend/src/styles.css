@@ -1666,3 +1666,442 @@ body.sl-v2 {
   color: var(--sitra-neutral-900) !important;
   background: var(--sitra-page) !important;
 }
+
+
+/* ==========================================================================
+   Phase 5 — responsive and accessibility finish
+   Shared rules for the storefront, customer account and admin workspaces.
+   Keep the design system and existing component behavior unchanged.
+   ========================================================================== */
+:root {
+  --sitra-content-max: 1440px;
+  --sitra-mobile-bottom-space: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  --sitra-focus-color: #23495c;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-block-start: calc(var(--sitra-nav-height, 68px) + 1rem);
+}
+
+body {
+  min-height: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.sitra-app-shell,
+.route-content {
+  min-width: 0;
+  width: 100%;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 10000;
+  inset-block-start: .5rem;
+  inset-inline-start: .5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .65rem 1rem;
+  transform: translateY(-160%);
+  border: 2px solid #fff;
+  border-radius: 10px;
+  background: #23495c;
+  color: #fff !important;
+  font-weight: 900;
+  text-decoration: none !important;
+  box-shadow: 0 5px 18px rgba(20, 42, 54, .2);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid #78a9bb;
+  outline-offset: 2px;
+}
+
+.route-content:focus {
+  outline: none;
+}
+
+:where(button, .btn, .p-button, [role="button"], input, select, textarea) {
+  touch-action: manipulation;
+}
+
+:where(button, .btn, .p-button, [role="button"]) {
+  min-width: 0;
+}
+
+:where(img, video, iframe, canvas) {
+  max-inline-size: 100%;
+}
+
+:where(.appContainer, .appUserContainer, .admin-dashboard, .customer-orders-page, .checkout-page) {
+  box-sizing: border-box;
+}
+
+:where(.appContainer, .appUserContainer, .admin-dashboard, .customer-orders-page, .checkout-page) :where(.row, [class*="col-"], .card, .card-body, .d-flex, .input-group) {
+  min-width: 0;
+}
+
+:where(.appContainer, .appUserContainer, .admin-dashboard, .customer-orders-page, .checkout-page) :where(h1, h2, h3, h4, h5, h6, p, label, small, strong, span, a) {
+  overflow-wrap: anywhere;
+}
+
+:where(.appContainer, .appUserContainer, .admin-dashboard) :where(.form-control, .form-select, input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:where(.appContainer, .appUserContainer, .admin-dashboard) :where(.btn, button, .p-button) {
+  min-height: 44px;
+}
+
+:where(.appContainer, .appUserContainer, .admin-dashboard) :where(.p-datatable-wrapper, .table-responsive, .table-wrap) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+:where(.appContainer, .appUserContainer, .admin-dashboard) .p-paginator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+}
+
+:where(.appContainer, .appUserContainer, .admin-dashboard) .p-paginator :where(button, .p-paginator-element) {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+:where(.p-dialog, .swal2-popup, .modal-dialog) {
+  max-width: calc(100vw - 1rem);
+}
+
+:where(.p-dialog .p-dialog-content, .modal-body) {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+:where(.form-control, .form-select, input, select, textarea):disabled,
+:where(button, .btn, .p-button):disabled {
+  cursor: not-allowed;
+}
+
+:where(input, select, textarea, .form-control, .form-select):invalid:not(:focus):not(:placeholder-shown) {
+  scroll-margin-block: 7rem;
+}
+
+:where(.product-card, .order-card, .metric-card, .shortcut-card, .setting-card, .checkout-card) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:where(.product-card, .order-card, .metric-card, .shortcut-card, .setting-card) img {
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.sitra-float-contact {
+  inset-inline-start: max(.75rem, env(safe-area-inset-left, 0px));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1025px) {
+  .appContainer,
+  .appUserContainer {
+    max-width: var(--sitra-content-max);
+  }
+
+  body:has(.admin-toolbar) :where(.products-table-wrap, .orders-table-wrap) .p-datatable-wrapper {
+    overflow-x: auto;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  :root { --sitra-nav-height: 68px; }
+
+  .appContainer,
+  .appUserContainer {
+    width: calc(100% - 2rem) !important;
+    margin-inline: auto !important;
+  }
+
+  .nav-inner {
+    gap: .7rem;
+  }
+
+  .nav-action {
+    min-width: 48px;
+  }
+
+  body:has(.admin-toolbar) .admin-toolbar {
+    max-width: 100%;
+  }
+
+  body:has(.admin-toolbar) :where(.products-table-wrap, .orders-table-wrap) {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --sitra-mobile-bottom-space: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:not(:has(.admin-toolbar)) :where(.appContainer, .appUserContainer, .customer-orders-page, .checkout-page) {
+    padding-bottom: var(--sitra-mobile-bottom-space) !important;
+  }
+
+  .route-content {
+    padding-inline: 0;
+  }
+
+  .nav-inner {
+    gap: .4rem;
+  }
+
+  .nav-actions {
+    max-width: calc(100% - 7rem);
+  }
+
+  .nav-action {
+    min-width: 42px;
+    min-height: 44px;
+  }
+
+  .nav-action-text {
+    max-width: 4.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bottom-tabs {
+    padding-inline: max(.25rem, env(safe-area-inset-left, 0px));
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
+
+  .bottom-tabs a {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 52px;
+    padding-inline: .15rem;
+    justify-content: center;
+    gap: .15rem;
+    font-size: .7rem;
+    white-space: nowrap;
+  }
+
+  .bottom-tabs a i {
+    font-size: 1rem;
+  }
+
+  .admin-toolbar {
+    scrollbar-width: thin;
+    scrollbar-color: #9bb9c7 #edf3f6;
+  }
+
+  .admin-toolbar :where(.admin-toolbar-link, .admin-toolbar-home) {
+    min-height: 44px !important;
+  }
+
+  :where(.appContainer, .appUserContainer, .admin-dashboard) {
+    max-width: 100%;
+  }
+
+  :where(.appContainer, .appUserContainer) :where(.card, .card-body) {
+    overflow-wrap: anywhere;
+  }
+
+  :where(.appContainer, .appUserContainer) :where(.p-dialog, .swal2-popup) {
+    width: calc(100vw - 1rem) !important;
+    max-width: calc(100vw - 1rem) !important;
+    margin-inline: auto !important;
+  }
+
+  :where(.appContainer, .appUserContainer) .p-dialog .p-dialog-content {
+    max-height: calc(100dvh - 9rem);
+    overflow: auto;
+  }
+
+  :where(.products-table-wrap, .orders-table-wrap) {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .products-table-wrap .p-datatable-table {
+    min-width: 980px;
+  }
+
+  .orders-table-wrap .p-datatable-table {
+    min-width: 900px;
+  }
+
+  body:has(.admin-toolbar) :where(.products-table-wrap, .orders-table-wrap, .p-datatable-wrapper) {
+    max-width: 100%;
+    overflow-x: auto !important;
+  }
+
+  body:has(.admin-toolbar) .p-dialog {
+    width: calc(100vw - 1rem) !important;
+    max-width: calc(100vw - 1rem) !important;
+  }
+
+  :where(.p-datatable, .p-dataview, .p-paginator) {
+    min-width: 0;
+  }
+
+  :where(.p-paginator) {
+    padding: .55rem .25rem !important;
+  }
+
+  :where(.checkout-actions, .checkout-confirm-actions) {
+    gap: .45rem;
+  }
+
+  .checkout-page .checkout-actions {
+    inset-inline: .5rem;
+    bottom: calc(.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  :where(.customer-orders-page, .checkout-page) {
+    padding-inline: .65rem;
+  }
+
+  .customer-orders-page .page-heading {
+    align-items: stretch;
+    gap: .75rem;
+  }
+
+  .customer-orders-page .page-heading > :where(a, .btn) {
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  .customer-orders-page .order-main,
+  .customer-orders-page .order-bottom {
+    gap: .65rem;
+  }
+
+  .customer-orders-page .order-bottom {
+    flex-wrap: wrap;
+  }
+
+  .customer-orders-page .order-bottom .btn {
+    flex: 1 1 100%;
+  }
+
+  .footer-container {
+    margin-bottom: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 420px) {
+  .nav-logo {
+    max-width: 96px;
+  }
+
+  .nav-action {
+    min-width: 38px;
+    padding-inline: .2rem;
+  }
+
+  .bottom-tabs a {
+    font-size: .64rem;
+  }
+
+  .bottom-tabs a i {
+    font-size: .92rem;
+  }
+
+  :where(.appContainer, .appUserContainer) {
+    width: calc(100% - .75rem) !important;
+  }
+
+  .checkout-page .checkout-step small {
+    display: none;
+  }
+
+  .checkout-page .checkout-step strong {
+    font-size: .68rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .bottom-tabs a span:not(.nav-count) {
+    max-width: 3.2rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nav-action-text {
+    display: none;
+  }
+
+  .nav-actions {
+    max-width: calc(100% - 6rem);
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  :where(.product-card, .metric-card, .shortcut-card, .setting-card):hover {
+    transform: none !important;
+  }
+
+  :where(.btn, button, .p-button, .nav-action, .bottom-tabs a, .category-filter-button) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :where(a, button, input, select, textarea, [role="button"]):focus-visible {
+    outline-width: 3px !important;
+    outline-offset: 3px !important;
+  }
+
+  :where(.form-control, .form-select, input, select, textarea) {
+    border-width: 2px !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea, [role="button"]):focus-visible {
+    outline: 2px solid Highlight !important;
+  }
+
+  :where(.btn, .p-button) {
+    border: 1px solid ButtonText;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .p-dialog .p-dialog-content {
+    max-height: calc(100dvh - 7rem) !important;
+    overflow-y: auto !important;
+  }
+
+  .auth-page {
+    min-height: auto;
+    padding-block: 1rem 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  :where(.product-card, .metric-card, .shortcut-card, .setting-card):hover {
+    transform: none !important;
+  }
+}
