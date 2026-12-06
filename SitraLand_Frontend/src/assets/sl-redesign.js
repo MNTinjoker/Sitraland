@@ -402,6 +402,215 @@ html body.sl-v2 .footer-container .title-footer { color:#f4f8fa!important; }
 }
 
 `;
+
+  /* SitraLand canonical design tokens and component layer */
+  s.textContent += `
+:root, body.sl-v2 {
+  color-scheme: light;
+  --sitra-primary: #356b82;
+  --sitra-primary-hover: #23495c;
+  --sitra-primary-dark: #23495c;
+  --sitra-primary-soft: #e8f1f5;
+  --sitra-accent: #78a9bb;
+  --sitra-accent-strong: #4f8297;
+  --sitra-accent-soft: #edf4f7;
+  --sitra-ink: #20323d;
+  --sitra-text: #40545f;
+  --sitra-muted: #687984;
+  --sitra-subtle: #87959d;
+  --sitra-page: #f4f7f9;
+  --sitra-surface: #ffffff;
+  --sitra-surface-raised: #fbfcfd;
+  --sitra-border: #e1e9ed;
+  --sitra-border-strong: #cbd9df;
+  --sitra-success: #287a55;
+  --sitra-success-soft: #e8f5ed;
+  --sitra-warning: #916019;
+  --sitra-warning-soft: #fff5e5;
+  --sitra-danger: #b54747;
+  --sitra-danger-soft: #fceced;
+  --sitra-info: #356b82;
+  --sitra-info-soft: #e8f1f5;
+  --sitra-radius-xs: 6px;
+  --sitra-radius-sm: 10px;
+  --sitra-radius-md: 14px;
+  --sitra-radius-lg: 18px;
+  --sitra-radius-xl: 24px;
+  --sitra-shadow-sm: 0 1px 3px rgba(32,50,61,.06);
+  --sitra-shadow-md: 0 8px 24px rgba(35,73,92,.08);
+  --sitra-shadow-lg: 0 18px 42px rgba(35,73,92,.14);
+  --sitra-space-1: .25rem;
+  --sitra-space-2: .5rem;
+  --sitra-space-3: .75rem;
+  --sitra-space-4: 1rem;
+  --sitra-space-5: 1.25rem;
+  --sitra-space-6: 1.5rem;
+  --sitra-space-8: 2rem;
+  --sitra-control-height: 44px;
+  --sitra-focus-ring: 0 0 0 3px rgba(53,107,130,.22);
+  --sl-primary: var(--sitra-primary);
+  --sl-primary-d: var(--sitra-primary-dark);
+  --sl-primary-l: var(--sitra-primary-soft);
+  --sl-accent: var(--sitra-accent);
+  --sl-accent-d: var(--sitra-accent-strong);
+  --sl-ink: var(--sitra-ink);
+  --sl-muted: var(--sitra-muted);
+  --sl-line: var(--sitra-border);
+  --sl-bg: var(--sitra-page);
+  --sl-card: var(--sitra-surface);
+  --sl-r: var(--sitra-radius-lg);
+  --sl-r-sm: var(--sitra-radius-sm);
+  --sl-sh: var(--sitra-shadow-md);
+  --sl-sh-lg: var(--sitra-shadow-lg);
+  background: var(--sitra-page);
+  color: var(--sitra-ink);
+}
+html body.sl-v2 {
+  font-family: 'yekan-medium','myFont',Tahoma,sans-serif !important;
+  font-size: 14px !important;
+  line-height: 1.85 !important;
+  color: var(--sitra-ink) !important;
+  background: var(--sitra-page) !important;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+html body.sl-v2 :where(h1,h2,h3,h4,h5,h6,.title-text,.admin-page-header) {
+  font-family: 'yekan-bold','yekan-medium','myFont',Tahoma,sans-serif !important;
+  color: var(--sitra-ink);
+  line-height: 1.55;
+}
+html body.sl-v2 :where(p,li,td,th,label,small,.form-text) {
+  line-height: 1.8;
+}
+html body.sl-v2 :where(.appUserContainer,.appContainer,.sitra-app-shell) {
+  color: var(--sitra-ink);
+}
+html body.sl-v2 :where(.card,.p-card,.p-panel,.p-fieldset,.p-dialog,.p-datatable,.admin-page-header,.admin-toolbar,.basket-box,.checkout-box,.product-box,.page-head-block,.order-card,.state-panel) {
+  border-color: var(--sitra-border) !important;
+  border-radius: var(--sitra-radius-lg) !important;
+  box-shadow: var(--sitra-shadow-md) !important;
+}
+html body.sl-v2 :where(.btn,.p-button) {
+  min-height: var(--sitra-control-height);
+  border-radius: var(--sitra-radius-sm) !important;
+  font-family: 'yekan-medium','myFont',Tahoma,sans-serif !important;
+  font-weight: 600;
+  transition: background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+html body.sl-v2 :where(.btn-primary,.p-button:not(.p-button-outlined):not(.p-button-text)) {
+  background: var(--sitra-primary) !important;
+  border-color: var(--sitra-primary) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgba(35,73,92,.14) !important;
+}
+html body.sl-v2 :where(.btn-primary,.p-button):hover {
+  background: var(--sitra-primary-hover) !important;
+  border-color: var(--sitra-primary-hover) !important;
+}
+html body.sl-v2 :where(.btn-outline-primary,.p-button-outlined) {
+  color: var(--sitra-primary) !important;
+  border-color: var(--sitra-primary) !important;
+  background: transparent !important;
+}
+html body.sl-v2 :where(.btn-outline-primary,.p-button-outlined):hover {
+  color: #fff !important;
+  background: var(--sitra-primary) !important;
+}
+html body.sl-v2 :where(.btn-accent,.btn-hero) {
+  background: var(--sitra-primary) !important;
+  border-color: var(--sitra-primary) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 14px rgba(35,73,92,.16) !important;
+}
+html body.sl-v2 :where(.form-control,.form-select,select,textarea,input:not([type=checkbox]):not([type=radio]),.p-inputtext,.p-select,.p-dropdown,.p-multiselect) {
+  min-height: var(--sitra-control-height);
+  border: 1px solid var(--sitra-border-strong) !important;
+  border-radius: var(--sitra-radius-sm) !important;
+  background: var(--sitra-surface) !important;
+  color: var(--sitra-ink) !important;
+  font-family: 'yekan-medium','myFont',Tahoma,sans-serif !important;
+  box-shadow: none;
+}
+html body.sl-v2 :where(input,select,textarea,button,a,[tabindex]):focus-visible,
+html body.sl-v2 :where(.p-inputtext,.p-dropdown,.p-select):focus-within {
+  outline: 2px solid var(--sitra-primary) !important;
+  outline-offset: 2px;
+  box-shadow: var(--sitra-focus-ring) !important;
+}
+html body.sl-v2 :where(input,select,textarea):disabled,
+html body.sl-v2 :where(.form-control,.form-select):disabled {
+  background: #f1f4f6 !important;
+  color: var(--sitra-subtle) !important;
+  border-color: var(--sitra-border) !important;
+  cursor: not-allowed;
+}
+html body.sl-v2 :where(label,.form-label,.sitra-label) {
+  color: var(--sitra-text);
+  font-weight: 600;
+}
+html body.sl-v2 :where(.text-muted,.form-text,.sitra-hint) { color: var(--sitra-muted) !important; }
+html body.sl-v2 :where(.text-success,.status.shipped) { color: var(--sitra-success) !important; }
+html body.sl-v2 :where(.text-warning,.status.pending) { color: var(--sitra-warning) !important; }
+html body.sl-v2 :where(.text-danger,.sitra-error,.status.cancelled) { color: var(--sitra-danger) !important; }
+html body.sl-v2 :where(.product-card,.sitra-card,.order-card,.state-panel,.sl-trust-item,.sl-step,.sl-faq details) {
+  border: 1px solid var(--sitra-border);
+  border-radius: var(--sitra-radius-lg);
+  background: var(--sitra-surface);
+  box-shadow: var(--sitra-shadow-sm);
+}
+html body.sl-v2 :where(.product-card:hover,.sitra-card:hover,.order-card:hover) {
+  border-color: var(--sitra-border-strong);
+  box-shadow: var(--sitra-shadow-md);
+}
+html body.sl-v2 .p-datatable {
+  overflow: hidden;
+  border: 1px solid var(--sitra-border) !important;
+  border-radius: var(--sitra-radius-lg) !important;
+}
+html body.sl-v2 .p-datatable .p-datatable-thead > tr > th {
+  background: #edf3f6 !important;
+  color: var(--sitra-primary-dark) !important;
+  border-color: var(--sitra-border) !important;
+  font-weight: 700;
+}
+html body.sl-v2 .p-datatable .p-datatable-tbody > tr > td {
+  background: var(--sitra-surface) !important;
+  color: var(--sitra-text) !important;
+  border-color: #edf1f3 !important;
+}
+html body.sl-v2 .p-datatable .p-datatable-tbody > tr:nth-child(even) > td {
+  background: var(--sitra-surface-raised) !important;
+}
+html body.sl-v2 .p-datatable .p-datatable-tbody > tr:hover > td {
+  background: var(--sitra-primary-soft) !important;
+}
+html body.sl-v2 a:not(.btn):not(.p-button) {
+  color: var(--sitra-primary) !important;
+  text-decoration-thickness: .06em;
+  text-underline-offset: .18em;
+}
+html body.sl-v2 a:not(.btn):not(.p-button):hover { color: var(--sitra-primary-dark) !important; }
+html body.sl-v2 :where(.badge,.status,.stock-badge) { border-radius: 999px !important; }
+html body.sl-v2 .status.pending { background: var(--sitra-warning-soft) !important; }
+html body.sl-v2 .status.shipped { background: var(--sitra-success-soft) !important; }
+html body.sl-v2 .status.cancelled { background: var(--sitra-danger-soft) !important; }
+html body.sl-v2 ::selection { background: rgba(53,107,130,.2); color: var(--sitra-ink); }
+html body.sl-v2 :where(button,a,input,select,textarea) { scroll-margin-block: 6rem; }
+@media (prefers-reduced-motion: reduce) {
+  html body.sl-v2 *, html body.sl-v2 *::before, html body.sl-v2 *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+@media (max-width: 767px) {
+  html body.sl-v2 :where(.btn,.p-button) { min-height: 44px; }
+  html body.sl-v2 :where(.appUserContainer,.appContainer) {
+    padding-inline: 1rem !important;
+  }
+}
+`;
   document.head.appendChild(s);
   function boot(){
 /* SitraLand v2 is the only design of the site: the classes are always on. */
