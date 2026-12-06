@@ -8,7 +8,7 @@ import { MainService } from 'src/app/services/main.service';
   templateUrl: './customer-orders.component.html',
   styleUrls: ['./customer-orders.component.css']
 })
-export class CustomerOrdersComponent implements OnInit {
+export class CustomerOrdersComponent implements OnInit, OnDestroy {
   orders: any[] = [];
   loading = true;
   loadError = false;
@@ -16,26 +16,34 @@ export class CustomerOrdersComponent implements OnInit {
   pageSize = 10;
   totalCount = 0;
   selectedStatus = -1;
+  private loadRequestId = 0;
 
   constructor(private mainService: MainService, private router: Router, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void { this.loadOrders(); }
 
+  ngOnDestroy(): void { this.loadRequestId++; }
+
   async loadOrders(): Promise<void> {
+    const requestId = ++this.loadRequestId;
     this.loading = true;
     this.loadError = false;
     this.cdr.markForCheck();
     try {
       const response: any = await this.mainService.getCustomerOrders(this.page, this.pageSize, this.selectedStatus).toPromise();
+      if (requestId !== this.loadRequestId) return;
       this.orders = Array.isArray(response?.data) ? response.data : [];
       this.totalCount = Number(response?.totalCount || 0);
     } catch {
+      if (requestId !== this.loadRequestId) return;
       this.orders = [];
       this.totalCount = 0;
       this.loadError = true;
     } finally {
-      this.loading = false;
-      this.cdr.markForCheck();
+      if (requestId === this.loadRequestId) {
+        this.loading = false;
+        this.cdr.markForCheck();
+      }
     }
   }
 
