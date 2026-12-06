@@ -34,6 +34,42 @@ public class BasketOrderLifecycleTests
     };
 
     [Fact]
+    public async Task CustomerOrderQueries_ReturnOnlyOrdersOwnedByAuthenticatedUser()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.Add(Product(9));
+        await database.Context.SaveChangesAsync();
+        var service = new BasketService(database.Context);
+
+        Assert.Equal(200, (await service.SaveBasket(Order(9), "customer-a")).Code);
+        var basketCode = await database.Context.Baskets.Select(x => x.BasketCode).SingleAsync();
+
+        var ownOrders = await service.GetCustomerOrders("customer-a");
+        var otherOrders = await service.GetCustomerOrders("customer-b");
+        var ownDetail = await service.GetCustomerBasket(basketCode!, "customer-a");
+        var otherDetail = await service.GetCustomerBasket(basketCode!, "customer-b");
+
+        Assert.Equal(1, ownOrders.TotalCount);
+        Assert.Equal(0, otherOrders.TotalCount);
+        Assert.Equal(200, ownDetail.Code);
+        Assert.Equal(404, otherDetail.Code);
+    }
+
+    [Fact]
+    public async Task GuestOrders_AreNotVisibleInCustomerHistory()
+    {
+        using var database = new TestDatabase();
+        database.Context.Products.Add(Product(10));
+        await database.Context.SaveChangesAsync();
+        var service = new BasketService(database.Context);
+
+        Assert.Equal(200, (await service.SaveBasket(Order(10))).Code);
+        var orders = await service.GetCustomerOrders("any-customer");
+
+        Assert.Equal(0, orders.TotalCount);
+    }
+
+    [Fact]
     public async Task UpdateBasket_ShippedOrderCannotBeCancelledOrRestoreReservedStock()
     {
         using var database = new TestDatabase();
