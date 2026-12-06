@@ -15,6 +15,7 @@ export class SiteSettingsComponent implements OnInit {
   settings: any = {};
   categories: any[] = [];
   loading = true;
+  loadError = false;
   savingKey: string | null = null;
   server = environment.url + '/images/';
 
@@ -40,6 +41,7 @@ export class SiteSettingsComponent implements OnInit {
 
   async loadAll() {
     this.loading = true;
+    this.loadError = false;
     this.cdr.markForCheck();
     try {
       await this.brandingService.refresh();
@@ -47,12 +49,15 @@ export class SiteSettingsComponent implements OnInit {
       const catRes: any = await this.mainService.getCategories().toPromise();
       this.categories = (catRes && catRes['data']) ? catRes['data'] : [];
     } catch {
+      this.loadError = true;
       this.utilService.showNotify('خطا در دریافت تنظیمات', 'error');
     } finally {
       this.loading = false;
       this.cdr.markForCheck();
     }
   }
+
+  retryLoadAll(): void { this.loadAll(); }
 
   settingImageUrl(key: string): string {
     if (this.selected[key]?.preview) return this.selected[key].preview as string;
