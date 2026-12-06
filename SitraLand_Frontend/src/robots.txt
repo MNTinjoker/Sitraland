@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin/
+Disallow: /login
+Disallow: /signup
+Disallow: /basket
+Disallow: /checkout-shop
+Disallow: /my-orders
+Disallow: /order-detail/
+
+Sitemap: https://www.sitraland.com/sitemap.xml
