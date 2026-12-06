@@ -21,6 +21,20 @@ public class BasketControllerAuthorizationTests
     }
 
     [Fact]
+    public void CustomerOrderEndpoints_RequireUserRole()
+    {
+        foreach (var methodName in new[] { nameof(BasketController.GetMyOrders), nameof(BasketController.GetMyOrder) })
+        {
+            var attribute = typeof(BasketController).GetMethod(methodName)!
+                .GetCustomAttributes(typeof(AuthorizeAttribute), false)
+                .Cast<AuthorizeAttribute>()
+                .SingleOrDefault();
+            Assert.NotNull(attribute);
+            Assert.Equal("User", attribute!.Roles);
+        }
+    }
+
+    [Fact]
     public void SaveBasket_HasRateLimitAndRequestSizeLimit()
     {
         var method = typeof(BasketController).GetMethod(nameof(BasketController.SaveBasket))!;

@@ -32,6 +32,10 @@ namespace SitraLand_Api.Data
                 // National codes are identifiers, not numbers. Keep the column wide enough
                 // to preserve legacy numeric values while accepting leading-zero 10-digit codes.
                 entity.Property(basket => basket.NationalCode).HasMaxLength(20);
+                entity.Property(basket => basket.UserId).HasMaxLength(450);
+                entity.HasIndex(basket => basket.UserId);
+                entity.HasOne<ApiUser>().WithMany().HasForeignKey(basket => basket.UserId)
+                    .OnDelete(DeleteBehavior.SetNull);
                 entity.Property(basket => basket.RequestId).HasColumnType("uniqueidentifier");
                 entity.HasIndex(basket => basket.RequestId)
                     .IsUnique()

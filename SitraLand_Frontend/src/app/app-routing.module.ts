@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AuthGuard } from './auth.guard';
+import { CustomerAuthGuard } from './customer-auth.guard';
 import { NotFoundComponent } from './not-found/not-found.component';
 
 // constructor(
@@ -51,6 +52,8 @@ const routes: Routes = [
   { path: 'basket', loadChildren: () => import('./basket/basket.module').then(m => m.BasketModule) },
   { path: 'checkout-shop', loadChildren: () => import('./_tamshop/checkout-shop/checkout-shop.module').then(m => m.CheckoutShopModule) },
   { path: 'order-detail/:id', loadChildren: () => import('./_tamshop/order-detail/order-detail.module').then(m => m.OrderDetailModule), canActivate: [AuthGuard] },
+  { path: 'my-orders', loadChildren: () => import('./_tamshop/customer-orders/customer-orders.module').then(m => m.CustomerOrdersModule), canActivate: [CustomerAuthGuard] },
+  { path: 'my-orders/:id', loadChildren: () => import('./_tamshop/order-detail/order-detail.module').then(m => m.OrderDetailModule), canActivate: [CustomerAuthGuard] },
   {
     path: 'admin/orders-report', loadChildren: () => import('./_tamshop/orders-list/orders-list.module').then(m => m.OrdersListModule),
     canActivate: [AuthGuard]

@@ -16,6 +16,8 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
   selectedId = -1;
   submit = false;
   showPreLoader = false;
+  usersLoadError = false;
+  rolesLoadError = false;
   editMode = false;
   model: any = {};
   newPassword = '';
@@ -32,15 +34,22 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
   ) { }
 
   async ngOnInit() {
-    try {
-      const roles: any = await this.mainService.getRoles().toPromise();
-      this.roles = roles?.data || [];
-    } catch {
-      this.utilService.showNotify('خطا در دریافت اطلاعات', 'error');
-    }
-
+    await this.loadRoles();
     // Load a useful default view instead of showing an unexplained empty table.
     await this.getUsers('admin');
+  }
+
+  async loadRoles(): Promise<void> {
+    this.rolesLoadError = false;
+    try {
+      const roles: any = await this.mainService.getRoles().toPromise();
+      this.roles = Array.isArray(roles?.data) ? roles.data : [];
+      if (!this.roles.length) this.rolesLoadError = true;
+    } catch {
+      this.rolesLoadError = true;
+      this.utilService.showNotify('خطا در دریافت نقش‌های کاربران', 'error');
+    }
+    this.changeDetectorRef.markForCheck();
   }
 
   ngOnDestroy() {
@@ -51,6 +60,7 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
     const requestId = ++this.usersRequestId;
     this.currentRole = role;
     this.showPreLoader = true;
+    this.usersLoadError = false;
     this.changeDetectorRef.markForCheck();
     try {
       const response: any = await this.mainService.GetRoleBasedUsers(role).toPromise();
@@ -60,6 +70,8 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
       this.editMode = false;
     } catch {
       if (requestId === this.usersRequestId) {
+        this.users = [];
+        this.usersLoadError = true;
         this.utilService.showNotify('دریافت فهرست کاربران ناموفق بود', 'error');
       }
     } finally {
@@ -69,6 +81,8 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
       }
     }
   }
+
+  retryLoadUsers(): void { if (this.currentRole) this.getUsers(this.currentRole); }
 
   async saveUser() {
     if (this.submit || !this.model.name || !this.model.Role) return;

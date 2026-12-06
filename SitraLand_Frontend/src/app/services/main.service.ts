@@ -47,6 +47,12 @@ export class MainService {
   saveSiteSetting(data: any) { return this.http.post<any>(this.url + '/api/siteSettings/saveSetting', data, this.jsonHeaders); }
   saveCategory(data: any) { return this.http.post<any>(this.url + '/api/products/saveCategory', data, this.jsonHeaders); }
   getBasket(basketCode: any) { return this.http.get<any>(this.url + '/api/basket/getBasket/' + basketCode, this.jsonHeaders); }
+  getCustomerOrders(page: number = 1, pageSize: number = 10, status?: number) {
+    let params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    if (status !== undefined && status !== null && status > -1) params = params.set('status', status);
+    return this.http.get<any>(this.url + '/api/basket/myOrders', { ...this.jsonHeaders, params });
+  }
+  getCustomerBasket(basketCode: string) { return this.http.get<any>(this.url + '/api/basket/myOrder/' + encodeURIComponent(basketCode), this.jsonHeaders); }
   cart(productIds: any) { return this.http.post<any>(this.url + '/api/basket/getBasketProducts', productIds, this.jsonHeaders); }
   saveOrder(data: any) { return this.http.post(this.url + '/api/basket/saveBasket', data, this.jsonHeaders); }
   getAllBasket(page: number = 1, pageSize: number = 10, status?: number, search?: string) {

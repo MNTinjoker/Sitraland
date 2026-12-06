@@ -56,12 +56,14 @@ export class NavbarComponent implements OnInit, OnDestroy, AfterViewInit {
     "/footer",
     "/basket",
     "/checkout-shop",
+    "/my-orders",
     "/about-site",
   ];
   userMenuWithId = [
     /^\/product-detail\/[0-9]*$/,
     /^\/product-cartegory\/[0-9]*$/,
     /^\/order-detail\/[0-9]*$/,
+    /^\/my-orders\/[^/]+$/,
     /^\/about-site\/[0-9]*$/,
   ]
   withOutMenu = ['/signup', '/login'];

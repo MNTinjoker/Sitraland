@@ -9,6 +9,11 @@
         <hr>
       </div>
 
+      <div *ngIf="rolesLoadError" class="alert alert-warning mx-3" role="alert">
+        دریافت نقش‌های کاربری ناموفق بود؛ امکان تغییر نقش تا دریافت مجدد اطلاعات غیرفعال است.
+        <button type="button" class="btn btn-sm btn-outline-secondary me-2" (click)="loadRoles()">تلاش مجدد</button>
+      </div>
+
       <div *ngIf="editMode" class="container-fluid mt-2">
         <div class="row mt-3 p-3">
           <div class="mb-3 col-md-4">
@@ -25,12 +30,12 @@
           </div>
           <div class="mb-3 col-md-4">
             <label>دسترسی</label>
-            <select class="form-control" [(ngModel)]="model.Role" aria-label="نقش کاربر">
+            <select class="form-control" [(ngModel)]="model.Role" aria-label="نقش کاربر" [disabled]="rolesLoadError">
               <option *ngFor="let role of roles" [value]="role.name">{{role.normalizedName}}</option>
             </select>
           </div>
           <div class="col-12 mb-3">
-            <button type="button" class="btn btn-danger" (click)="saveUser()" [disabled]="submit || !model.Role || (model.Role | lowercase) === (model.originalRole | lowercase)">
+            <button type="button" class="btn btn-danger" (click)="saveUser()" [disabled]="submit || rolesLoadError || !model.Role || (model.Role | lowercase) === (model.originalRole | lowercase)">
               {{submit ? 'در حال ذخیره...' : 'ذخیره نقش'}}
             </button>
             <button type="button" class="btn btn-outline-secondary me-2" (click)="clear()">لغو</button>
@@ -75,10 +80,14 @@
               <svg class="svgClassTest"></svg>
               <span class="text-muted">در حال دریافت فهرست...</span>
             </div>
+            <div *ngIf="usersLoadError && !showPreLoader" class="text-center py-4" role="alert">
+              <p class="mb-2">دریافت فهرست کاربران ناموفق بود.</p>
+              <button type="button" class="btn btn-outline-danger btn-sm" (click)="retryLoadUsers()">تلاش مجدد</button>
+            </div>
             <p-table #dt id="myTable" [showGridlines]="true" [value]="users"
               [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
               currentPageReportTemplate="نمایش {first} تا {last}" [rowsPerPageOptions]="[10,25,50]"
-              [responsiveLayout]="'scroll'" *ngIf="!showPreLoader && currentRole">
+              [responsiveLayout]="'scroll'" *ngIf="!showPreLoader && currentRole && !usersLoadError">
               <ng-template #header>
                 <tr><th>نام و نام خانوادگی</th><th>نام کاربری</th><th>شماره همراه</th><th>عملیات</th></tr>
                 <tr class="user-filter-row">

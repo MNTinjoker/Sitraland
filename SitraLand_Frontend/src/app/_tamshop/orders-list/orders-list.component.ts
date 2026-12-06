@@ -26,6 +26,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   server: string = environment.url + '/images/';
   totalRecords: number = 0;
   loading: boolean = false;
+  loadError = false;
   selectedStatus: number = -1;
   searchTerm: string = '';
   lastLazyEvent: any = { first: 0, rows: 10 };
@@ -64,6 +65,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
 
     const requestId = ++this.loadRequestId;
     this.loading = true;
+    this.loadError = false;
     this.changeDetectorRef.markForCheck();
     try {
       let response = await this.mainService.getAllBasket(page, rows, this.selectedStatus, this.searchTerm).toPromise();
@@ -89,6 +91,9 @@ export class OrdersListComponent implements OnInit, OnDestroy {
       });
     } catch (error: any) {
       if (requestId === this.loadRequestId) {
+        this.ordersList = [];
+        this.totalRecords = 0;
+        this.loadError = true;
         this.utilService.showNotify(error?.error?.message || 'خطا در دریافت اطلاعات', 'error');
       }
     } finally {
@@ -98,6 +103,8 @@ export class OrdersListComponent implements OnInit, OnDestroy {
       }
     }
   }
+
+  retryLoadOrders(): void { this.loadOrders(this.lastLazyEvent); }
 
   gotoOrderDetail(orderId) {
     this.router.navigate(['/order-detail/' + orderId]);

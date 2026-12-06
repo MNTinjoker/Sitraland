@@ -12,7 +12,11 @@
       </div>
       <div class="row">
         <div class="col-12 products-table-wrap">
-          <p-table #dt [showGridlines]="false" [stripedRows]="true" [first]="lastLazyEvent.first" [rows]="10" [paginator]="true"
+          <div *ngIf="loadError && !loading" class="text-center py-4" role="alert">
+            <p class="mb-2">دریافت فهرست محصولات ناموفق بود.</p>
+            <button type="button" class="btn btn-outline-danger btn-sm" (click)="retryLoadProducts()">تلاش مجدد</button>
+          </div>
+          <p-table #dt *ngIf="!loadError || loading" [showGridlines]="false" [stripedRows]="true" [first]="lastLazyEvent.first" [rows]="10" [paginator]="true"
             [lazy]="true" [loading]="loading" [totalRecords]="totalRecords" (onLazyLoad)="loadProducts($event)"
             [value]="productList">
             <ng-template #header>

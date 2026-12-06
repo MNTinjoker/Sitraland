@@ -23,6 +23,10 @@
             <img src="../../assets/images/logout.svg" class="nav-icon" alt="">
             <span class="nav-action-text">خروج</span>
           </a>
+          <a *ngIf="userName != 'مهمان' && !isAdmin" class="nav-action" routerLink="/my-orders">
+            <i class="fa fa-receipt" aria-hidden="true"></i>
+            <span class="nav-action-text">سفارش‌های من</span>
+          </a>
           <a *ngIf="isAdmin" class="nav-action" (click)="goToAdminPage()">
             <img src="../../assets/images/admin.svg" class="nav-icon" alt="">
             <span class="nav-action-text">مدیریت</span>
@@ -55,6 +59,10 @@
     <a *ngIf="userName == 'مهمان'" routerLink="/login" routerLinkActive="active" (click)="handleClick()">
       <i class="fa fa-user"></i>
       <span>حساب</span>
+    </a>
+    <a *ngIf="userName != 'مهمان' && !isAdmin" routerLink="/my-orders" routerLinkActive="active" (click)="handleClick()">
+      <i class="fa fa-receipt"></i>
+      <span>سفارش‌ها</span>
     </a>
     <a *ngIf="userName != 'مهمان'" (click)="logOut()">
       <i class="fa fa-sign-out"></i>

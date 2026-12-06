@@ -42,7 +42,7 @@
         <div><span class="metric-label">مدیران</span><strong>{{unavailable(metrics.admins)}}</strong><small>حساب‌های دارای دسترسی مدیریت</small></div>
       </article>
     </div>
-    <p class="metrics-note" *ngIf="!loading && (metrics.products === null || metrics.categories === null || metrics.orders === null || metrics.pendingOrders === null || metrics.users === null || metrics.admins === null)">
+    <p class="metrics-note" *ngIf="!loading && loadError" role="alert">
       بعضی آمارها در دسترس نیستند؛ خط تیره به معنی دریافت‌نشدن اطلاعات از سرویس مربوط است.
     </p>
   </section>

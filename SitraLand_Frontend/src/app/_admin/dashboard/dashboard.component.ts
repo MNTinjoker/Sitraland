@@ -11,6 +11,7 @@ import { MainService } from 'src/app/services/main.service';
 })
 export class AdminDashboardComponent implements OnInit {
   loading = true;
+  loadError = false;
   lastUpdated: Date | null = null;
   metrics: { products: number | null; categories: number | null; orders: number | null; pendingOrders: number | null; users: number | null; admins: number | null } = {
     products: null, categories: null, orders: null, pendingOrders: null, users: null, admins: null
@@ -34,6 +35,7 @@ export class AdminDashboardComponent implements OnInit {
 
   async loadMetrics(): Promise<void> {
     this.loading = true;
+    this.loadError = false;
     this.cdr.markForCheck();
     const requests = await Promise.all([
       this.mainService.getProducts(1, 1).toPromise().catch(() => null),
@@ -43,6 +45,7 @@ export class AdminDashboardComponent implements OnInit {
       this.mainService.GetRoleBasedUsers('user').toPromise().catch(() => null),
       this.mainService.GetRoleBasedUsers('admin').toPromise().catch(() => null)
     ]);
+    this.loadError = requests.some(response => this.countFrom(response) === null);
     this.metrics = {
       products: this.countFrom(requests[0]),
       categories: this.countFrom(requests[1]),

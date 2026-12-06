@@ -31,6 +31,7 @@ export class OrderDetailComponent implements OnInit {
   productsIdList: any[] = [];
   loading = false;
   loadError = false;
+  isCustomerView = false;
 
   get hasUnpricedItems(): boolean {
     return this.ordersDetailList.some((item: any) => !item.isLegacy && item.unitPrice == null);
@@ -38,6 +39,7 @@ export class OrderDetailComponent implements OnInit {
 
   async ngOnInit() {
     this.orderId = this.activeRoute.snapshot.paramMap.get('id');
+    this.isCustomerView = this.router.url.startsWith('/my-orders/');
     await this.getOrderDetails();
   }
 
@@ -87,7 +89,9 @@ export class OrderDetailComponent implements OnInit {
     this.loadError = false;
     try {
       this.ordersDetail = [];
-      const response = await this.mainService.getBasket(this.orderId).toPromise();
+      const response = this.isCustomerView
+        ? await this.mainService.getCustomerBasket(this.orderId).toPromise()
+        : await this.mainService.getBasket(this.orderId).toPromise();
       if (response && response['data']) {
         this.ordersDetail = response['data'];
         this.ordersDetailList = this.mapOrderItems(this.ordersDetail);
@@ -108,7 +112,7 @@ export class OrderDetailComponent implements OnInit {
   }
 
   gotoOrderList() {
-    this.router.navigate(['/admin/orders-report']);
+    this.router.navigate([this.isCustomerView ? '/my-orders' : '/admin/orders-report']);
   }
 
 }
