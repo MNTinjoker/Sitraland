@@ -55,6 +55,27 @@ describe('UserManagmentComponent', () => {
     expect(component.showPreLoader).toBe(false);
   });
 
+  it('prevents duplicate password reset confirmations for the selected user', async () => {
+    component.model = { name: '09120000000' };
+    component.newPassword = 'Strong123';
+    component.confirmPassword = 'Strong123';
+    let resolveConfirmation: (value: any) => void = () => { };
+    const confirmation = new Promise(resolve => { resolveConfirmation = resolve; });
+    const sweetAlert = vi.spyOn(utilService, 'sweetAlert').mockReturnValue(confirmation as any);
+    const resetPassword = vi.spyOn(mainService, 'adminResetPassword');
+
+    const firstReset = component.resetUserPassword();
+    const duplicateReset = component.resetUserPassword();
+
+    expect(sweetAlert).toHaveBeenCalledTimes(1);
+    expect(component.resettingPassword).toBe(true);
+    resolveConfirmation({ value: false });
+    await Promise.all([firstReset, duplicateReset]);
+
+    expect(resetPassword).not.toHaveBeenCalled();
+    expect(component.resettingPassword).toBe(false);
+  });
+
   it('requires confirmation before changing a user role', async () => {
     component.model = { name: '09120000000', Role: 'Admin', originalRole: 'User' };
     vi.spyOn(utilService, 'sweetAlert').mockResolvedValue({ value: false } as any);
