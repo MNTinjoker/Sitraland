@@ -1479,3 +1479,16 @@ footer {
   .bottom-tabs a { min-height:58px; color:#71817d!important; font-weight:700; }
   .bottom-tabs a.active { color:#315c59!important; }
 }
+
+
+/* Phase 3 storefront journey refinement */
+.navContainer { background:rgba(255,255,255,.96)!important; border-bottom:1px solid var(--sitra-border); box-shadow:0 6px 24px rgba(35,73,92,.08)!important; backdrop-filter:blur(14px); }
+.nav-action:focus-visible,.bottom-tabs a:focus-visible { outline:2px solid var(--sitra-primary); outline-offset:2px; }
+.navbar-search .btn { min-width:44px; min-height:42px; border-radius:10px!important; background:var(--sitra-primary)!important; border-color:var(--sitra-primary)!important; }
+.navbar-search .btn:hover { background:var(--sitra-primary-dark)!important; border-color:var(--sitra-primary-dark)!important; }
+.nav-count { background:var(--sitra-primary)!important; }
+@media(max-width:767px) {
+ .navContainer { min-height:60px; height:auto!important; }
+ .bottom-tabs { padding-bottom:calc(.35rem + env(safe-area-inset-bottom))!important; }
+ .bottom-tabs a { min-height:48px; }
+}
