@@ -5,6 +5,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { NotFoundComponent } from './not-found/not-found.component';
 import { NotifierModule, NotifierOptions } from "angular-notifier";
 import { NavbarModule } from './navbar/navbar.module';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
@@ -79,7 +80,8 @@ const customNotifierOptions: NotifierOptions = {
 @NgModule({
   declarations: [
     AppComponent,
-    LightboxComponent
+    LightboxComponent,
+    NotFoundComponent
   ],
   imports: [
     BrowserModule,
