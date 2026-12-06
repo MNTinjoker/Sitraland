@@ -48,4 +48,39 @@ public class ImageServiceTests
 
         Assert.Contains("maximum allowed size", exception.Message);
     }
+    [Fact]
+    public void TryDelete_RemovesFileInsideFilesDirectory()
+    {
+        var relativePath = Path.Combine("Products", $"cleanup-{Guid.NewGuid():N}.png");
+        var fullPath = Path.Combine("Files", relativePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+        File.WriteAllBytes(fullPath, new byte[] { 1, 2, 3 });
+
+        try
+        {
+            _service.TryDelete(relativePath);
+            Assert.False(File.Exists(fullPath));
+        }
+        finally
+        {
+            if (File.Exists(fullPath)) File.Delete(fullPath);
+        }
+    }
+
+    [Fact]
+    public void TryDelete_RefusesPathTraversalOutsideFilesDirectory()
+    {
+        var fileName = $"sitraland-outside-{Guid.NewGuid():N}.txt";
+        File.WriteAllText(fileName, "must remain");
+        try
+        {
+            _service.TryDelete(Path.Combine("..", fileName));
+            Assert.True(File.Exists(fileName));
+        }
+        finally
+        {
+            if (File.Exists(fileName)) File.Delete(fileName);
+        }
+    }
+
 }

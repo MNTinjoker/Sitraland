@@ -8,9 +8,9 @@ namespace SitraLand_Api.Tests;
 
 public class ProductsServiceTests
 {
-    private static ProductsService CreateService(TestDatabase database)
+    private static ProductsService CreateService(TestDatabase database, FakeImageService? imageService = null)
     {
-        return new ProductsService(new FakeImageService(), database.Context);
+        return new ProductsService(imageService ?? new FakeImageService(), database.Context);
     }
 
     private static Product CreateProduct(int id, string name, int price, int count, int? categoryId = null)
@@ -295,6 +295,83 @@ public class ProductsServiceTests
 
         Assert.Empty(((System.Collections.IEnumerable)publicResult.Data!).Cast<object>());
         Assert.Single(((System.Collections.IEnumerable)adminResult.Data!).Cast<object>());
+    }
+
+    [Fact]
+    public async Task SaveProduct_DoesNotUploadImageWhenProductDoesNotExist()
+    {
+        using var database = new TestDatabase();
+        var imageService = new FakeImageService();
+
+        var result = await CreateService(database, imageService).SaveProduct(new SaveProductsDTO
+        {
+            EditOrNewId = 999,
+            ProductName = "Missing product",
+            ProductDescription = "Should not upload",
+            Price = 1000,
+            Count = 1,
+            IsActive = true,
+            Image = "aGVsbG8=",
+            ImageName = "missing.png"
+        });
+
+        Assert.Equal(404, result.Code);
+        Assert.Empty(imageService.SavedPaths);
+        Assert.Empty(imageService.DeletedPaths);
+    }
+
+    [Fact]
+    public async Task DeleteProduct_PreservesImageReferencedByHistoricalOrderSnapshot()
+    {
+        using var database = new TestDatabase();
+        var imageService = new FakeImageService();
+        database.Context.Products.Add(new Product
+        {
+            ProductId = 45,
+            ProductName = "Ordered product",
+            ProductDescription = "Snapshot image retained",
+            Price = 1000,
+            Count = 1,
+            IsActive = false,
+            ImageFolderPath = "Products/order-snapshot.png"
+        });
+        database.Context.Baskets.Add(new Basket
+        {
+            BasketId = 45,
+            Name = "Customer",
+            LastName = "Test",
+            Address = "Test address",
+            NationalCode = "0000000000",
+            ProductId = new[] { 45 },
+            Count = new[] { 1 },
+            Mobile = "09120000000",
+            Status = 0,
+            Ostan = "Tehran",
+            Titles = "Ordered product",
+            LastCount = new[] { 1 },
+            BasketDate = "2026-12-06",
+            TotalPrice = 1000,
+            Items = new List<BasketItem>
+            {
+                new BasketItem
+                {
+                    BasketItemId = 46,
+                    ProductId = 45,
+                    ProductName = "Ordered product",
+                    Quantity = 1,
+                    UnitPrice = 1000,
+                    ImageFolderPath = "Products/order-snapshot.png"
+                }
+            }
+        });
+        await database.Context.SaveChangesAsync();
+
+        var result = await CreateService(database, imageService).DeleteProduct(45);
+
+        Assert.Equal(200, result.Code);
+        Assert.Equal("Products/order-snapshot.png",
+            (await database.Context.BasketItems.AsNoTracking().SingleAsync(item => item.BasketItemId == 46)).ImageFolderPath);
+        Assert.DoesNotContain("Products/order-snapshot.png", imageService.DeletedPaths);
     }
 
     [Fact]
