@@ -1,7 +1,7 @@
 
 import { Router, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { LightboxService } from 'src/app/share/lightbox.service';
 import { MainService } from 'src/app/services/main.service';
 import { environment } from 'src/environments/environment';
