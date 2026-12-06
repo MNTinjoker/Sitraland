@@ -13,13 +13,21 @@ public class CustomCollectionsController : ControllerBase
  [HttpGet("public"), AllowAnonymous]
  public async Task<IActionResult> GetPublic()
  {
-  var rows = await _db.CustomProductCollections.AsNoTracking().Where(x => x.IsActive)
+  var collections = await _db.CustomProductCollections.AsNoTracking().Where(x => x.IsActive)
    .OrderBy(x => x.SortOrder).ThenBy(x => x.CollectionId)
-   .Select(x => new { id = x.CollectionId, title = x.Title, subtitle = x.Subtitle, displayMode = x.DisplayMode,
-    products = x.Items.Where(i => i.Product.IsActive).OrderBy(i => i.SortOrder).ThenBy(i => i.ProductId)
-     .Select(i => new { productId = i.Product.ProductId, productName = i.Product.ProductName, price = i.Product.Price,
-      count = i.Product.Count, imageFolderPath = i.Product.ImageFolderPath }).ToList() })
-   .Where(x => x.products.Count > 0).ToListAsync();
+   .Select(x => new { id = x.CollectionId, title = x.Title, subtitle = x.Subtitle, displayMode = x.DisplayMode })
+   .ToListAsync();
+  var collectionIds = collections.Select(x => x.id).ToList();
+  var products = await _db.CustomProductCollectionItems.AsNoTracking()
+   .Where(i => collectionIds.Contains(i.CollectionId) && i.Product.IsActive)
+   .OrderBy(i => i.CollectionId).ThenBy(i => i.SortOrder).ThenBy(i => i.ProductId)
+   .Select(i => new { collectionId = i.CollectionId, productId = i.Product.ProductId,
+    productName = i.Product.ProductName, price = i.Product.Price, count = i.Product.Count,
+    imageFolderPath = i.Product.ImageFolderPath }).ToListAsync();
+  var rows = collections.Select(c => new { c.id, c.title, c.subtitle, c.displayMode,
+   products = products.Where(p => p.collectionId == c.id)
+    .Select(p => new { p.productId, p.productName, p.price, p.count, p.imageFolderPath }).ToList()
+  }).Where(c => c.products.Count > 0).ToList();
   return Ok(new { code = 200, message = "success", data = rows });
  }
 
