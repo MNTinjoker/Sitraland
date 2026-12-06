@@ -16,7 +16,7 @@ describe('AuthInterceptor', () => {
       handle: vi.fn(() => throwError(() => new HttpErrorResponse({ status })))
     } as unknown as HttpHandler;
     const interceptor = new AuthInterceptor(router, notifier);
-    const request = new HttpRequest('GET', 'https://www.sitraland.com/api/Basket/getAllBasket');
+    const request = new HttpRequest('GET', '/api/Basket/getAllBasket');
 
     await new Promise<void>(resolve => {
       interceptor.intercept(request, handler).subscribe({ error: () => resolve() });
