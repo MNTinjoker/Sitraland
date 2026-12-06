@@ -119,20 +119,22 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
 
   async resetUserPassword() {
     if (this.resettingPassword || !this.model.name) return;
-    const passwordPolicy = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,100}$/;
+    const passwordPolicy = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{6,100}$/;
     if (!passwordPolicy.test(this.newPassword) || this.newPassword !== this.confirmPassword) {
       this.utilService.showNotify('رمز باید حداقل ۶ کاراکتر و شامل حروف کوچک، حروف بزرگ و عدد باشد؛ تکرار رمز هم باید یکسان باشد.', 'error');
       return;
     }
 
-    const confirmation = await this.utilService.sweetAlert({
-      title: 'آیا از تغییر رمز عبور این کاربر مطمئن هستید؟',
-      message: 'رمز قبلی دیگر قابل استفاده نخواهد بود.'
-    });
-    if (!confirmation?.value) return;
-
+    // Lock before opening the confirmation dialog to prevent duplicate resets.
     this.resettingPassword = true;
+    this.changeDetectorRef.markForCheck();
     try {
+      const confirmation = await this.utilService.sweetAlert({
+        title: 'آیا از تغییر رمز عبور این کاربر مطمئن هستید؟',
+        message: 'رمز قبلی دیگر قابل استفاده نخواهد بود.'
+      });
+      if (!confirmation?.value) return;
+
       const response: any = await this.mainService.adminResetPassword({
         userName: this.model.name,
         newPassword: this.newPassword
@@ -150,6 +152,7 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
       this.utilService.showNotify(details || 'تغییر رمز عبور ناموفق بود', 'error');
     } finally {
       this.resettingPassword = false;
+      this.changeDetectorRef.markForCheck();
     }
   }
 
