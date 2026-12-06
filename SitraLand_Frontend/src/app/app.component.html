@@ -1,6 +1,9 @@
 <div class="sitra-app-shell">
+  <a class="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
   <app-navbar></app-navbar>
-  <router-outlet></router-outlet>
+  <div id="main-content" class="route-content" tabindex="-1">
+    <router-outlet></router-outlet>
+  </div>
   <app-footer *ngIf="!notSeeMenu() && footerLoaded"></app-footer>
   <app-lightbox></app-lightbox>
 </div>
