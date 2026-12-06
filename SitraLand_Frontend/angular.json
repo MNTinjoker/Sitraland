@@ -34,11 +34,6 @@
               "src/favicon.ico",
               "src/assets",
               {
-                "glob": "sitemap.xml",
-                "input": "src",
-                "output": "/"
-              },
-              {
                 "glob": "robots.txt",
                 "input": "src",
                 "output": "/"
