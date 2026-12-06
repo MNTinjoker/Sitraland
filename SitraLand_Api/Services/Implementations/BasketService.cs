@@ -21,7 +21,7 @@ namespace SitraLand_Api.Services.Implementations
             _dbContext = dbContext;
         }
 
-        public async Task<ResponseGlobal> SaveBasket(SaveBasketDTO model)
+        public async Task<ResponseGlobal> SaveBasket(SaveBasketDTO model, string? userId = null)
         {
             var result = new ResponseGlobal();
 
@@ -59,7 +59,7 @@ namespace SitraLand_Api.Services.Implementations
                 .FirstOrDefaultAsync(b => b.RequestId == model.RequestId.Value);
             if (existingBasket != null)
             {
-                return ExistingRequestResult(existingBasket, model);
+                return ExistingRequestResult(existingBasket, model, userId);
             }
 
             var productIds = model.ProductId;
@@ -155,6 +155,7 @@ namespace SitraLand_Api.Services.Implementations
 
             var basket = new Basket
             {
+                UserId = userId,
                 Name = model.Name,
                 LastName = model.LastName,
                 Address = model.Address,
@@ -232,6 +233,49 @@ namespace SitraLand_Api.Services.Implementations
             result.TotalCount = totalCount;
             result.Data = baskets;
             return result;
+        }
+
+        public async Task<ResponseGlobal> GetCustomerOrders(string userId, int page = 1, int pageSize = 10, int? status = null)
+        {
+            page = page < 1 ? 1 : page;
+            pageSize = pageSize is < 1 or > 100 ? 10 : pageSize;
+
+            IQueryable<Basket> query = _dbContext.Baskets.AsNoTracking()
+                .Where(b => b.UserId == userId)
+                .Include(b => b.Items);
+
+            if (status.HasValue)
+                query = query.Where(b => b.Status == status.Value);
+
+            var totalCount = await query.CountAsync();
+            var baskets = await query.OrderByDescending(b => b.BasketId)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return new ResponseGlobal
+            {
+                Message = "success",
+                Code = (int)HttpStatusCode.OK,
+                TotalCount = totalCount,
+                Data = baskets
+            };
+        }
+
+        public async Task<ResponseGlobal> GetCustomerBasket(string basketCode, string userId)
+        {
+            if (string.IsNullOrWhiteSpace(basketCode) || string.IsNullOrWhiteSpace(userId))
+                return new ResponseGlobal { Message = "Invalid request", Code = (int)HttpStatusCode.BadRequest };
+
+            // Ownership is part of the database predicate; never fetch by public order code alone.
+            var basket = await _dbContext.Baskets.AsNoTracking()
+                .Include(b => b.Items)
+                .FirstOrDefaultAsync(b => b.BasketCode == basketCode && b.UserId == userId);
+
+            if (basket == null)
+                return new ResponseGlobal { Message = "Order not found", Code = (int)HttpStatusCode.NotFound };
+
+            return new ResponseGlobal { Message = "success", Code = (int)HttpStatusCode.OK, Data = basket };
         }
 
         public async Task<List<object>> GetBasketProducts(int[] products)
@@ -430,9 +474,10 @@ namespace SitraLand_Api.Services.Implementations
             }
         }
 
-        private static ResponseGlobal ExistingRequestResult(Basket existingBasket, SaveBasketDTO model)
+        private static ResponseGlobal ExistingRequestResult(Basket existingBasket, SaveBasketDTO model, string? userId)
         {
             var sameRequest =
+                existingBasket.UserId == userId &&
                 existingBasket.Name == model.Name &&
                 existingBasket.LastName == model.LastName &&
                 existingBasket.Address == model.Address &&
