@@ -16,3 +16,10 @@
 .appUserContainer .social:hover{transform:translateY(-2px);background:#e8f1f5}
 @media(max-width:760px){.appUserContainer{width:100%!important;padding:1rem .75rem 3rem;margin:0!important;overflow:visible}.appUserContainer>.text-end>.col-lg-12{grid-template-columns:minmax(0,1fr);gap:1rem}.all-title{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem;padding:.5rem}.all-title li a{justify-content:center;text-align:center;min-height:42px;padding:.55rem!important;font-size:.82rem}.appUserContainer>.text-end>.col-lg-12>div:not(.col-lg-5){padding:1.15rem;border-radius:15px}.appUserContainer h4{font-size:1.15rem}.normal-text{font-size:.9rem;line-height:2}.appUserContainer .social-media{gap:.65rem}}
 @media(max-width:380px){.all-title{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Phase 3 storefront journey refinement */
+.appUserContainer { padding-top:calc(var(--sitra-nav-height,68px) + 1.4rem); }
+.appUserContainer>.text-end>.col-lg-12>div:not(.col-lg-5) { overflow-wrap:anywhere; }
+.all-title li a:focus-visible,.normal-text-link:focus-visible { outline:3px solid rgba(53,107,130,.3); outline-offset:2px; }
+@media(max-width:760px) { .appUserContainer { padding-bottom:5.5rem!important; } }
