@@ -664,3 +664,65 @@ html body.sl-v2 :where(button,a,input,select,textarea) { scroll-margin-block: 6r
   }
   if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot);
 })();
+
+/* SitraLand – consistent button label contrast in every interaction state */
+(function(){
+  var css = `
+    html body.sl-v2 :where(
+      .btn-primary,.btn-danger,.btn-success,.btn-info,
+      .btn-accent,.btn-hero,.navbar-search .btn,
+      .product-card-footer .btn,.product-card-footer button,
+      .admin-toolbar .btn-primary,
+      .p-button:not(.p-button-text):not(.p-button-link),
+      .drop .cont .browse
+    ),
+    html body.sl-v2 :where(
+      .btn-primary,.btn-danger,.btn-success,.btn-info,
+      .btn-accent,.btn-hero,.navbar-search .btn,
+      .product-card-footer .btn,.product-card-footer button,
+      .admin-toolbar .btn-primary,
+      .p-button:not(.p-button-text):not(.p-button-link),
+      .drop .cont .browse
+    ):is(:hover,:focus,:focus-visible,:active,.active,[aria-pressed="true"]) {
+      color:#fff !important;
+      -webkit-text-fill-color:#fff !important;
+    }
+    html body.sl-v2 :where(
+      .btn-outline-primary,.btn-outline-danger,
+      .p-button-outlined,.category-filter-button
+    ):is(:hover,:focus,:focus-visible,:active,.active,[aria-pressed="true"]),
+    html body.sl-v2 :where(
+      .category-filter-button.active,
+      .category-filter-button[aria-pressed="true"]
+    ) {
+      color:#fff !important;
+      -webkit-text-fill-color:#fff !important;
+    }
+    html body.sl-v2 :where(
+      .btn-light,.btn-secondary,.btn-link,
+      .quantity-control button,.add-remove-box .btn,
+      .p-button-text,.p-button-link,
+      .p-carousel .p-button
+    ) {
+      color:#23495c !important;
+      -webkit-text-fill-color:#23495c !important;
+    }
+    html body.sl-v2 :where(
+      .btn-light,.btn-secondary,.btn-link,
+      .quantity-control button,.add-remove-box .btn,
+      .p-button-text,.p-button-link,
+      .p-carousel .p-button
+    ):is(:hover,:focus,:focus-visible,:active,.active,[aria-pressed="true"]) {
+      color:#173746 !important;
+      -webkit-text-fill-color:#173746 !important;
+    }
+    html body.sl-v2 :where(.btn,.p-button,button,[role="button"]) > :where(span,i,svg,strong,b) {
+      color:inherit;
+      -webkit-text-fill-color:inherit;
+    }
+  `;
+  var style=document.createElement('style');
+  style.id='sl-button-label-contrast';
+  style.textContent=css;
+  (document.head||document.documentElement).appendChild(style);
+})();
