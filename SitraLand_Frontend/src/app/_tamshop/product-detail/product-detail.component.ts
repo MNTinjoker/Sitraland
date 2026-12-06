@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Meta, Title } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment';
 import swal from "sweetalert2";
 import { ActivatedRoute, Router } from '@angular/router';
@@ -24,7 +25,9 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     private router: Router,
     private activeRoute: ActivatedRoute,
     private _lightbox: LightboxService,
-    private mainService: MainService
+    private mainService: MainService,
+    private pageTitle: Title,
+    private meta: Meta
   ) { }
 
   server: string = environment.url + '/images/';
@@ -58,6 +61,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
         this.productDetail = null;
         this.notFound = true;
         this.loader = false;
+        this.updateSeo('محصول پیدا نشد | سیترالند', 'صفحه محصول موردنظر در فروشگاه سیترالند پیدا نشد.', `/product-detail/${id}`, true);
         this.changeDetectorRef.markForCheck();
         return;
       }
@@ -78,6 +82,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     this.loader = true;
     this.notFound = false;
     this.productDetail = null;
+    this.updateSeo('در حال بارگذاری محصول | سیترالند', 'مشاهده مشخصات و خرید قطعات مینی‌بوس سیترا از فروشگاه سیترالند.', `/product-detail/${productId}`, true);
     this.selectedQuantity = 1;
     this.galleryImages = [];
     this.mainImage = '';
@@ -94,9 +99,14 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
       if (!this.productDetail) {
         this.notFound = true;
+        this.updateSeo('محصول پیدا نشد | سیترالند', 'صفحه محصول موردنظر در فروشگاه سیترالند پیدا نشد.', `/product-detail/${productId}`, true);
         return;
       }
 
+      const productName = String(this.productDetail.productName || 'محصول').trim();
+      const description = this.stripHtml(this.productDetail.productDescription || this.productDetail.extraDetails || '')
+        || `مشاهده مشخصات و خرید ${productName} از فروشگاه لوازم‌یدکی سیترالند.`;
+      this.updateSeo(`${productName} | خرید قطعات سیترا از سیترالند`, description, `/product-detail/${productId}`, false);
       await this.getProductGallery(productId, requestId);
     } catch (error) {
       if (requestId !== this.productLoadRequestId) {
@@ -114,6 +124,30 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
   retry() {
     this.loadProduct();
+  }
+
+  private stripHtml(value: string): string {
+    return String(value || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&').replace(/&quot;/gi, '"').replace(/&#39;/gi, "'")
+      .replace(/\s+/g, ' ').trim().slice(0, 155);
+  }
+
+  private updateSeo(title: string, description: string, path: string, noindex: boolean): void {
+    const canonicalUrl = `https://www.sitraland.com${path}`;
+    this.pageTitle.setTitle(title);
+    this.meta.updateTag({ name: 'description', content: description });
+    this.meta.updateTag({ property: 'og:title', content: title });
+    this.meta.updateTag({ property: 'og:description', content: description });
+    this.meta.updateTag({ property: 'og:type', content: 'product' });
+    this.meta.updateTag({ property: 'og:url', content: canonicalUrl });
+    this.meta.updateTag({ name: 'robots', content: noindex ? 'noindex,follow' : 'index,follow' });
+    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.href = canonicalUrl;
   }
 
   async getProductGallery(productId: number = this.productId, requestId: number = this.productLoadRequestId) {
