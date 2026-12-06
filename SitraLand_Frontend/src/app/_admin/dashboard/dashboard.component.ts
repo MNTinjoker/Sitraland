@@ -45,7 +45,7 @@ export class AdminDashboardComponent implements OnInit {
       this.mainService.GetRoleBasedUsers('user').toPromise().catch(() => null),
       this.mainService.GetRoleBasedUsers('admin').toPromise().catch(() => null)
     ]);
-    this.loadError = requests.some(response => response == null);
+    this.loadError = requests.some(response => this.countFrom(response) === null);
     this.metrics = {
       products: this.countFrom(requests[0]),
       categories: this.countFrom(requests[1]),
