@@ -16,6 +16,8 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
   selectedId = -1;
   submit = false;
   showPreLoader = false;
+  usersLoadError = false;
+  rolesLoadError = false;
   editMode = false;
   model: any = {};
   newPassword = '';
@@ -36,7 +38,8 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
       const roles: any = await this.mainService.getRoles().toPromise();
       this.roles = roles?.data || [];
     } catch {
-      this.utilService.showNotify('خطا در دریافت اطلاعات', 'error');
+      this.rolesLoadError = true;
+      this.utilService.showNotify('خطا در دریافت نقش‌های کاربران', 'error');
     }
 
     // Load a useful default view instead of showing an unexplained empty table.
@@ -51,6 +54,7 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
     const requestId = ++this.usersRequestId;
     this.currentRole = role;
     this.showPreLoader = true;
+    this.usersLoadError = false;
     this.changeDetectorRef.markForCheck();
     try {
       const response: any = await this.mainService.GetRoleBasedUsers(role).toPromise();
@@ -60,6 +64,8 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
       this.editMode = false;
     } catch {
       if (requestId === this.usersRequestId) {
+        this.users = [];
+        this.usersLoadError = true;
         this.utilService.showNotify('دریافت فهرست کاربران ناموفق بود', 'error');
       }
     } finally {
@@ -69,6 +75,8 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
       }
     }
   }
+
+  retryLoadUsers(): void { if (this.currentRole) this.getUsers(this.currentRole); }
 
   async saveUser() {
     if (this.submit || !this.model.name || !this.model.Role) return;
