@@ -49,6 +49,8 @@ export class CustomerOrdersComponent implements OnInit {
   next(): void { if (this.page * this.pageSize < this.totalCount) { this.page++; this.loadOrders(); } }
   details(order: any): void { this.router.navigate(['/my-orders', order.basketCode]); }
 
+  get totalPages(): number { return Math.max(1, Math.ceil(this.totalCount / this.pageSize)); }
+
   get statusLabel(): string {
     return this.selectedStatus === 0 ? 'در انتظار ارسال' : this.selectedStatus === 1 ? 'ارسال شده' : this.selectedStatus === 2 ? 'لغو شده' : 'همه سفارش‌ها';
   }
