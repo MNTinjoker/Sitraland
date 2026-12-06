@@ -243,3 +243,18 @@
  :host .main-box .border.rounded.p-3>.d-flex>div:last-child { min-width:0; }
  :host .main-box .border.rounded.p-3 .text-end { max-width:42%; overflow-wrap:anywhere; }
 }
+
+
+/* Phase 3 storefront journey refinement */
+:host { display:block; direction:rtl; }
+.appUserContainer.main { width:min(100% - 2rem,1200px); margin:0 auto; padding:calc(var(--sitra-nav-height,68px) + 1.5rem) 0 4rem; background:transparent!important; }
+.main-box { padding:clamp(1rem,2.4vw,2rem)!important; border:1px solid var(--sitra-border); border-radius:20px!important; box-shadow:var(--sitra-shadow-md)!important; }
+.title-style { color:var(--sitra-primary-dark)!important; font-weight:900!important; }
+.detail-title { color:var(--sitra-muted)!important; }
+.small-title { color:var(--sitra-ink)!important; }
+.main-box hr { border-color:var(--sitra-border); opacity:1; }
+.main-box .border { border-color:var(--sitra-border)!important; border-radius:13px!important; }
+.order-item-image,.order-item-image-placeholder { width:64px; height:64px; flex:0 0 64px; object-fit:contain; border:1px solid var(--sitra-border); border-radius:11px; background:#f4f8fa; }
+.order-item-image-placeholder { display:grid; place-items:center; color:var(--sitra-muted); }
+.main-box .btn:focus-visible { outline:3px solid rgba(53,107,130,.28); outline-offset:2px; }
+@media(max-width:767px) { .appUserContainer.main { width:calc(100% - 1rem); padding-top:calc(var(--sitra-nav-height,68px) + 1rem); padding-bottom:6rem; } }
