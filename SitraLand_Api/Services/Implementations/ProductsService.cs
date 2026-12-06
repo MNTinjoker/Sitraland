@@ -187,6 +187,7 @@ namespace SitraLand_Api.Services.Implementations
 
                 result.Message = "Updated With Photo Change";
                 result.Data = 1;
+                result.Code = (int)HttpStatusCode.OK;
                 return result;
             }
 
@@ -212,6 +213,7 @@ namespace SitraLand_Api.Services.Implementations
 
             result.Message = model.RemoveMainImage ? "Updated and main image removed" : "Updated with out photo change";
             result.Data = 1;
+            result.Code = (int)HttpStatusCode.OK;
             return result;
         }
 
