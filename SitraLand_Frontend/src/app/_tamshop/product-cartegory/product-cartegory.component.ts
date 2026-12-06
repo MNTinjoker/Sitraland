@@ -43,6 +43,8 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
   firstRecord: number = 0;
   loadingProducts = false;
   productsError = false;
+  categoriesError = false;
+  categoriesLoading = false;
   private lastLazyEvent: any = { first: 0, rows: 16 };
   private search$ = new Subject<string>();
   // Ignores late responses, so an older search can not overwrite a newer result.
@@ -81,6 +83,10 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
   }
 
   async getCategoriess() {
+    this.categoriesLoading = true;
+    this.categoriesError = false;
+    this.changeDetectorRef.markForCheck();
+    try {
     let data = await this.mainService.getCategories().toPromise();
     const categories = Array.isArray(data?.['data']) ? data['data'] : [];
     const seenCategoryIds = new Set<number>();
@@ -107,8 +113,17 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
     ];
 
     this.applySelectedCategory(this.cartegoryId);
-    this.changeDetectorRef.markForCheck();
+    } catch {
+      this.categoryHomeList = [{ categoryTitle: 'همه کالاها', categoryId: -1 }];
+      this.categoriesError = true;
+      this.utilService.showNotify('دریافت دسته‌بندی‌ها ناموفق بود', 'error');
+    } finally {
+      this.categoriesLoading = false;
+      this.changeDetectorRef.markForCheck();
+    }
   }
+
+  retryLoadCategories(): void { this.getCategoriess(); }
 
   private applySelectedCategory(categoryId: number): void {
     const selected = this.categoryHomeList.find((category: any) => category.categoryId == categoryId) ?? this.categoryHomeList[0];
