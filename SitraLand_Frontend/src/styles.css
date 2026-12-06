@@ -2267,33 +2267,64 @@ app-navbar > div > header > #nav {
   z-index: 1000 !important;
 }
 
-/* Admin workspace: explicitly reserve the physical right-hand rail.
-   Do not rely on logical inline padding here: route components may set their
-   own direction, which previously placed the workspace under the rail. */
+
+/* Unified admin workspace layout.
+   The route host owns the available canvas; every routed admin page is centered
+   inside it, regardless of whether the page uses appContainer or a custom root. */
 @media (min-width: 1025px) {
   app-navbar nav.admin-toolbar {
     position: fixed !important;
-    top: var(--sitra-nav-height, 68px) !important;
-    right: 0 !important;
-    left: auto !important;
+    inset-block-start: var(--sitra-nav-height, 68px) !important;
+    inset-inline-end: 0 !important;
+    inset-inline-start: auto !important;
     width: 224px !important;
     min-width: 224px !important;
     max-width: 224px !important;
-    height: auto !important;
+    height: calc(100dvh - var(--sitra-nav-height, 68px)) !important;
+    max-height: calc(100dvh - var(--sitra-nav-height, 68px)) !important;
     margin: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
     box-sizing: border-box !important;
   }
 
   body:has(app-navbar nav.admin-toolbar) .route-content {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: calc(100% - 240px) !important;
+    max-width: none !important;
+    margin: 0 240px 0 0 !important;
+    padding: 1.25rem 1rem 2rem !important;
+    min-width: 0 !important;
+  }
+
+  body:has(app-navbar nav.admin-toolbar) .route-content > :not(router-outlet) {
+    display: block !important;
     box-sizing: border-box !important;
     width: 100% !important;
-    max-width: 100% !important;
-    padding-right: 244px !important;
-    padding-left: 1rem !important;
+    max-width: 1600px !important;
+    min-width: 0 !important;
+    margin: 0 auto !important;
+  }
+
+  body:has(app-navbar nav.admin-toolbar) .route-content > :not(router-outlet) :where(
+    .appContainer,
+    .appUserContainer,
+    .admin-dashboard,
+    .custom-admin,
+    .product-editor,
+    .customer-orders-page,
+    .checkout-page
+  ) {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 1440px !important;
+    margin-inline: auto !important;
   }
 }
 
-/* On tablet/mobile the admin menu becomes a horizontal strip above content. */
+/* Tablet and mobile: admin navigation becomes a horizontal strip. */
 @media (max-width: 1024px) {
   app-navbar nav.admin-toolbar {
     position: sticky !important;
@@ -2303,70 +2334,43 @@ app-navbar > div > header > #nav {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
     margin: 0 !important;
-  }
-
-  body:has(app-navbar nav.admin-toolbar) .route-content {
-    box-sizing: border-box !important;
-    width: 100% !important;
-    padding: 0 .75rem !important;
-  }
-}
-
-/* Keep anchor targets and keyboard focus from landing behind sticky chrome. */
-html {
-  scroll-padding-block-start: calc(var(--sitra-nav-height, 68px) + .75rem);
-}
-
-.route-content :where([id]) {
-  scroll-margin-block-start: calc(var(--sitra-nav-height, 68px) + .75rem);
-}
-
-
-
-/* Admin workspace layout: fixed rail + centered content in the remaining canvas.
-   Keep the rail stationary during document scrolling and prevent an inner rail
-   scrollbar; the current admin navigation fits within the viewport. */
-@media (min-width: 1025px) {
-  app-navbar nav.admin-toolbar {
-    position: fixed !important;
-    top: var(--sitra-nav-height, 68px) !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    left: auto !important;
-    width: 224px !important;
-    min-width: 224px !important;
-    max-width: 224px !important;
-    height: calc(100dvh - var(--sitra-nav-height, 68px)) !important;
-    max-height: calc(100dvh - var(--sitra-nav-height, 68px)) !important;
-    margin: 0 !important;
-    overflow: hidden !important;
-    overscroll-behavior: none !important;
-  }
-
-  body:has(app-navbar nav.admin-toolbar) .route-content {
-    box-sizing: border-box !important;
-    width: calc(100% - 256px) !important;
-    max-width: 1600px !important;
-    margin-right: 240px !important;
-    margin-left: auto !important;
-    padding: 0 1rem !important;
-  }
-
-  body:has(app-navbar nav.admin-toolbar) .route-content > * {
-    min-width: 0;
-  }
-}
-
-@media (max-width: 1024px) {
-  app-navbar nav.admin-toolbar {
     overflow-x: auto !important;
     overflow-y: hidden !important;
   }
 
   body:has(app-navbar nav.admin-toolbar) .route-content {
+    display: block !important;
+    box-sizing: border-box !important;
     width: 100% !important;
+    max-width: none !important;
     margin: 0 auto !important;
-    padding: 0 .75rem !important;
+    padding: 1rem .75rem 2rem !important;
+  }
+
+  body:has(app-navbar nav.admin-toolbar) .route-content > :not(router-outlet) {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 1440px !important;
+    min-width: 0 !important;
+    margin: 0 auto !important;
+  }
+
+  body:has(app-navbar nav.admin-toolbar) .route-content > :not(router-outlet) :where(
+    .appContainer,
+    .appUserContainer,
+    .admin-dashboard,
+    .custom-admin,
+    .product-editor,
+    .customer-orders-page,
+    .checkout-page
+  ) {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 1440px !important;
+    margin-inline: auto !important;
   }
 }
