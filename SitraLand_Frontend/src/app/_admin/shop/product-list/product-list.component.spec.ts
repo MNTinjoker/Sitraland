@@ -4,6 +4,7 @@ import { ProductListComponent } from './product-list.component';
 import { ProductListModule } from './product-list.module';
 import { configureTestBed } from 'src/testing/test-helpers';
 import { MainService } from 'src/app/services/main.service';
+import { UtilService } from 'src/app/services/util.service';
 import { Subject } from 'rxjs';
 
 describe('ProductListComponent', () => {
@@ -23,6 +24,24 @@ describe('ProductListComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('prevents opening duplicate destructive confirmations for the same product', async () => {
+    let resolveConfirmation: (value: any) => void = () => { };
+    const confirmation = new Promise(resolve => { resolveConfirmation = resolve; });
+    const sweetAlert = vi.spyOn(TestBed.inject(UtilService), 'sweetAlert')
+      .mockReturnValue(confirmation as any);
+
+    const firstAction = component.deactivateProduct(73);
+    const duplicateAction = component.deactivateProduct(73);
+
+    expect(sweetAlert).toHaveBeenCalledTimes(1);
+    expect(component.isProductBusy(73)).toBe(true);
+
+    resolveConfirmation({ value: false });
+    await Promise.all([firstAction, duplicateAction]);
+
+    expect(component.isProductBusy(73)).toBe(false);
   });
 
   it('keeps the newest product response when requests finish out of order', async () => {
