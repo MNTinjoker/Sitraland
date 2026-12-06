@@ -28,6 +28,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
   server: string = environment.url + '/images/';
   totalRecords: number = 0;
   loading: boolean = false;
+  loadError = false;
   searchTerm: string = '';
   lastLazyEvent: any = { first: 0, rows: 10 };
   private search$ = new Subject<string>();
@@ -64,6 +65,8 @@ export class ProductListComponent implements OnInit, OnDestroy {
     const page = Math.floor(first / rows) + 1;
 
     this.loading = true;
+    this.loadError = false;
+    this.changeDetectorRef.markForCheck();
     try {
       let data = await this.mainService.getProducts(
         page,
@@ -82,6 +85,9 @@ export class ProductListComponent implements OnInit, OnDestroy {
       });
     } catch (error) {
       if (requestId === this.loadRequestId) {
+        this.productList = [];
+        this.totalRecords = 0;
+        this.loadError = true;
         this.utilService.showNotify('خطا در دریافت اطلاعات', 'error');
       }
     } finally {
@@ -91,6 +97,8 @@ export class ProductListComponent implements OnInit, OnDestroy {
       }
     }
   }
+
+  retryLoadProducts(): void { this.loadProducts(this.lastLazyEvent); }
 
   goToProductConfig(id: string) {
     this.router.navigate(['/admin/product-config/' + id]);
