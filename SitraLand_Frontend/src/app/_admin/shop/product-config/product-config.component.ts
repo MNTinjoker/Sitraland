@@ -58,6 +58,8 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
   productId: any;
   merchantList: any = [];
   productCategoryList: any = [];
+  customCollections: any[] = [];
+  selectedCustomCollectionIds: number[] = [];
   customGalleryModel: any = [];
   productGallery: any = [];
   mainImagePath: string = '';
@@ -95,6 +97,7 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.serverAddress = environment.url + '/images/';
     void this.getCategoriess();
+    void this.loadCustomCollections();
 
     this.OptionNgSelected = { multiple: false, tags: false };
     this.OptionNgSelected2 = { multiple: false, tags: false };
@@ -138,6 +141,7 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
     this.customGalleryModel = [];
     this.pendingGalleryConversions = 0;
     this.isShowPhotoGalleryModal = false;
+    this.selectedCustomCollectionIds = [];
     this.changeDetectorRef.markForCheck();
 
     if (productId !== -1) {
@@ -264,6 +268,15 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
     }
   }
 
+  async loadCustomCollections(): Promise<void> {
+    try { const r: any = await this.mainService.getAdminCustomCollections().toPromise(); this.customCollections = Array.isArray(r?.data) ? r.data : []; this.changeDetectorRef.markForCheck(); }
+    catch { this.customCollections = []; }
+  }
+  toggleCustomCollection(id: number, checked: boolean): void {
+    this.selectedCustomCollectionIds = checked ? [...new Set([...this.selectedCustomCollectionIds, id])] : this.selectedCustomCollectionIds.filter(x => x !== id);
+  }
+  isCustomCollectionSelected(id: number): boolean { return this.selectedCustomCollectionIds.includes(Number(id)); }
+
   // async getHomeCategory() {
   //   let data = await this.mainService.getHomeCategory().toPromise();
   //   this.categoryHomeList = data['data'];
@@ -313,7 +326,9 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
     }
     try {
       let data: any = await this.mainService.saveProduct(model).toPromise();
-      if (data && (data['data'] == 1 || data['code'] == 200)) {
+      if (data && (data['data'] > 0 || data['code'] == 200)) {
+        const savedProductId = this.product.productId > 0 ? Number(this.product.productId) : Number(data['data']);
+        if (savedProductId > 0) await this.mainService.setProductCustomCollections(savedProductId, this.selectedCustomCollectionIds).toPromise();
         this.utilService.showNotify("با موفقیت ذخیره شد", "success");
         this.router.navigate(['/admin/product-list']);
       }
@@ -363,6 +378,10 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
       this.product.isActive = info['isActive'];
       this.product.description = info['productDescription'];
       this.product.extraDetail = info['extraDetails'];
+      try {
+        const memberships: any = await this.mainService.getProductCustomCollections(productId).toPromise();
+        if (requestId === this.productLoadRequestId) this.selectedCustomCollectionIds = Array.isArray(memberships?.data) ? memberships.data.map(Number) : [];
+      } catch { this.utilService.showNotify('دریافت مجموعه‌های محصول ناموفق بود.', 'warning'); }
       this.mainImagePath = info['imageFolderPath'] || '';
       this.clearMainImageRequested = false;
       this.product.Filename = this.mainImagePath;
