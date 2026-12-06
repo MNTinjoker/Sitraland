@@ -173,6 +173,40 @@ public class ProductsServiceTests
     }
 
     [Fact]
+    public async Task DeleteProduct_DoesNotDeleteFilesOutsideFilesDirectory()
+    {
+        using var database = new TestDatabase();
+        var outsideFileName = $"sitraland-outside-{Guid.NewGuid():N}.txt";
+        await File.WriteAllTextAsync(outsideFileName, "must remain");
+        try
+        {
+            database.Context.Products.Add(new Product
+            {
+                ProductId = 41,
+                ProductName = "Path traversal test",
+                ProductDescription = "Unsafe legacy image path",
+                Price = 1000,
+                Count = 1,
+                IsActive = false,
+                ImageFolderPath = Path.Combine("..", outsideFileName)
+            });
+            await database.Context.SaveChangesAsync();
+
+            var result = await CreateService(database).DeleteProduct(41);
+
+            Assert.Equal(200, result.Code);
+            Assert.True(File.Exists(outsideFileName));
+        }
+        finally
+        {
+            if (File.Exists(outsideFileName))
+            {
+                File.Delete(outsideFileName);
+            }
+        }
+    }
+
+    [Fact]
     public async Task DeleteProductGalleryImage_PreservesFileWhenAnotherProductStillReferencesIt()
     {
         using var database = new TestDatabase();
