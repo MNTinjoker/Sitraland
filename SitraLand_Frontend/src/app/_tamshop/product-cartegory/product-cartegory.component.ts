@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -23,7 +24,9 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
     private router: Router,
     private utilService: UtilService,
     private cartService: CartService,
-    private activeRoute: ActivatedRoute
+    private activeRoute: ActivatedRoute,
+    private pageTitle: Title,
+    private meta: Meta
   ) { }
   cartegoryId: number = 2;
   title = signal("");
@@ -141,7 +144,30 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
 
   private applySelectedCategory(categoryId: number): void {
     const selected = this.categoryHomeList.find((category: any) => category.categoryId == categoryId) ?? this.categoryHomeList[0];
-    this.title.set(selected?.categoryTitle ?? '');
+    const categoryTitle = selected?.categoryTitle ?? 'همه کالاها';
+    this.title.set(categoryTitle);
+    const pageTitle = categoryId > 0
+      ? `${categoryTitle} | خرید لوازم‌یدکی مینی‌بوس سیترا`
+      : 'خرید لوازم‌یدکی مینی‌بوس سیترا | همه محصولات سیترالند';
+    const description = categoryId > 0
+      ? `مشاهده و خرید محصولات دسته ${categoryTitle}؛ قطعات و لوازم‌یدکی مینی‌بوس سیترا از فروشگاه سیترالند.`
+      : 'مشاهده و خرید انواع قطعات و لوازم‌یدکی مینی‌بوس سیترا از فروشگاه سیترالند.';
+    const path = categoryId > 0 ? `/product-cartegory/${categoryId}` : '/product-cartegory';
+    const canonicalUrl = `https://www.sitraland.com${path}`;
+    this.pageTitle.setTitle(pageTitle);
+    this.meta.updateTag({ name: 'description', content: description });
+    this.meta.updateTag({ property: 'og:title', content: pageTitle });
+    this.meta.updateTag({ property: 'og:description', content: description });
+    this.meta.updateTag({ property: 'og:type', content: 'website' });
+    this.meta.updateTag({ property: 'og:url', content: canonicalUrl });
+    this.meta.updateTag({ name: 'robots', content: 'index,follow' });
+    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.href = canonicalUrl;
   }
 
   loadProducts(event: any): void {
