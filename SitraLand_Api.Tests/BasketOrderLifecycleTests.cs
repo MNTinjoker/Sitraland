@@ -37,6 +37,7 @@ public class BasketOrderLifecycleTests
     public async Task CustomerOrderQueries_ReturnOnlyOrdersOwnedByAuthenticatedUser()
     {
         using var database = new TestDatabase();
+        database.Context.Users.Add(new ApiUser { Id = "customer-a", UserName = "customer-a", NormalizedUserName = "CUSTOMER-A" });
         database.Context.Products.Add(Product(9));
         await database.Context.SaveChangesAsync();
         var service = new BasketService(database.Context);
