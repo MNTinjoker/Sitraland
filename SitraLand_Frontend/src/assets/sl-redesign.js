@@ -717,8 +717,8 @@ html body.sl-v2 :where(button,a,input,select,textarea) { scroll-margin-block: 6r
       -webkit-text-fill-color:#173746 !important;
     }
     html body.sl-v2 :where(.btn,.p-button,button,[role="button"]) > :where(span,i,svg,strong,b) {
-      color:inherit;
-      -webkit-text-fill-color:inherit;
+      color:inherit !important;
+      -webkit-text-fill-color:inherit !important;
     }
   `;
   var style=document.createElement('style');
