@@ -682,7 +682,7 @@ namespace SitraLand_Api.Services.Implementations
                 // Image paths originate in persisted product records. Resolve the
                 // candidate path and refuse rooted paths or traversal outside Files.
                 if (Path.IsPathRooted(relativePath) ||
-                    relativePath.Split(new[] { '/', '\\\\' }, StringSplitOptions.RemoveEmptyEntries)
+                    relativePath.Split(new[] { '/', '\\' }, StringSplitOptions.RemoveEmptyEntries)
                         .Any(segment => segment is "." or ".."))
                 {
                     return;
