@@ -75,15 +75,15 @@
                     ویرایش
                   </button>
                   <button *ngIf="product.isActive" class="btn btn-outline-warning mx-05"
-                    (click)="deactivateProduct(product.productId)" [attr.aria-label]="'غیرفعال‌سازی ' + product.productName">
+                    (click)="deactivateProduct(product.productId)" [disabled]="isProductBusy(product.productId)" [attr.aria-label]="'غیرفعال‌سازی ' + product.productName">
                     غیرفعال‌سازی
                   </button>
                   <button *ngIf="!product.isActive" class="btn btn-outline-success mx-05"
-                    (click)="activateProduct(product.productId)" [attr.aria-label]="'فعال‌سازی ' + product.productName">
+                    (click)="activateProduct(product.productId)" [disabled]="isProductBusy(product.productId)" [attr.aria-label]="'فعال‌سازی ' + product.productName">
                     فعال‌سازی
                   </button>
                   <button class="btn btn-outline-danger mx-05"
-                    (click)="deleteProduct(product.productId)" [attr.aria-label]="'حذف دائمی ' + product.productName">
+                    (click)="deleteProduct(product.productId)" [disabled]="isProductBusy(product.productId)" [attr.aria-label]="'حذف دائمی ' + product.productName">
                     حذف دائمی
                   </button>
                 </td>

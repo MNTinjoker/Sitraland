@@ -125,14 +125,16 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const confirmation = await this.utilService.sweetAlert({
-      title: 'آیا از تغییر رمز عبور این کاربر مطمئن هستید؟',
-      message: 'رمز قبلی دیگر قابل استفاده نخواهد بود.'
-    });
-    if (!confirmation?.value) return;
-
+    // Lock before opening the confirmation dialog to prevent duplicate resets.
     this.resettingPassword = true;
+    this.changeDetectorRef.markForCheck();
     try {
+      const confirmation = await this.utilService.sweetAlert({
+        title: 'آیا از تغییر رمز عبور این کاربر مطمئن هستید؟',
+        message: 'رمز قبلی دیگر قابل استفاده نخواهد بود.'
+      });
+      if (!confirmation?.value) return;
+
       const response: any = await this.mainService.adminResetPassword({
         userName: this.model.name,
         newPassword: this.newPassword
@@ -150,6 +152,7 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
       this.utilService.showNotify(details || 'تغییر رمز عبور ناموفق بود', 'error');
     } finally {
       this.resettingPassword = false;
+      this.changeDetectorRef.markForCheck();
     }
   }
 

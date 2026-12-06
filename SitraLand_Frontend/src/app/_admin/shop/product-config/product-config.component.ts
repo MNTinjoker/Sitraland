@@ -1,6 +1,7 @@
 
 import { Router, ActivatedRoute } from '@angular/router';
-import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { LightboxService } from 'src/app/share/lightbox.service';
 import { MainService } from 'src/app/services/main.service';
 import { environment } from 'src/environments/environment';
@@ -27,7 +28,9 @@ const MaxGalleryImagesPerBatch = 20;
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./product-config.component.css']
 })
-export class ProductConfigComponent implements OnInit {
+export class ProductConfigComponent implements OnInit, OnDestroy {
+  private routeSubscription?: Subscription;
+  private productLoadRequestId = 0;
   files: any = [];
   constructor
     (
@@ -91,34 +94,63 @@ export class ProductConfigComponent implements OnInit {
 
   ngOnInit() {
     this.serverAddress = environment.url + '/images/';
-    this.product.productId = +this.activeRoute.snapshot.paramMap.get('id');
-    this.getCategoriess();
-    if (this.product.productId != -1) {
-      this.title = "ویرایش محصول";
-      void this.loadProductAndGallery();
-    } else {
-      this.product.productId = -1;
-      this.product.categorySelected = null;
-      this.product.price = null;
-      this.product.isActive = false;
-      this.title = "ساخت محصول";
-    }
+    void this.getCategoriess();
 
-    this.OptionNgSelected = {
-      multiple: false,
-      tags: false,
+    this.OptionNgSelected = { multiple: false, tags: false };
+    this.OptionNgSelected2 = { multiple: false, tags: false };
+
+    // Angular reuses this editor when only the product ID changes. Always reset
+    // the editor and load the route's product instead of relying on the first snapshot.
+    this.routeSubscription = this.activeRoute.paramMap.subscribe(params => {
+      const parsedId = Number(params.get('id'));
+      const productId = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : -1;
+      this.initializeProduct(productId);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.productLoadRequestId++;
+    this.routeSubscription?.unsubscribe();
+  }
+
+  private initializeProduct(productId: number): void {
+    const requestId = ++this.productLoadRequestId;
+    this.product = {
+      productId,
+      Filename: '',
+      Base64: '',
+      categorySelected: null,
+      price: null,
+      count: null,
+      isActive: false,
+      title: '',
+      description: '',
+      extraDetail: ''
     };
-    this.OptionNgSelected2 = {
-      multiple: false,
-      tags: false,
-    };
+    this.title = productId === -1 ? 'ساخت محصول' : 'ویرایش محصول';
+    this.editMode = false;
+    this.mainImagePath = '';
+    this.fileToUpload = null;
+    this.fileType = '';
+    this.clearMainImageRequested = false;
+    this.notShow = true;
+    this.productGallery = [];
+    this.customGalleryModel = [];
+    this.pendingGalleryConversions = 0;
+    this.isShowPhotoGalleryModal = false;
+    this.changeDetectorRef.markForCheck();
+
+    if (productId !== -1) {
+      void this.loadProductAndGallery(productId, requestId);
+    }
   }
 
 
   // Load product metadata before its gallery so the main-image marker uses the current image path.
-  async loadProductAndGallery() {
-    await this.getProduct();
-    await this.getProductImage();
+  async loadProductAndGallery(productId = this.product.productId, requestId = ++this.productLoadRequestId) {
+    await this.getProduct(productId, requestId);
+    if (requestId !== this.productLoadRequestId) return;
+    await this.getProductImage(productId, requestId);
   }
 
 
@@ -217,12 +249,19 @@ export class ProductConfigComponent implements OnInit {
   }
 
   async getCategoriess() {
-    let data = await this.mainService.getCategories().toPromise();
-    this.categoryHomeList = data['data'];
-    this.categoryHomeList.forEach((element) => {
-      element.id = element.categoryId;
-      element.text = element.categoryTitle;
-    });
+    try {
+      const data: any = await this.mainService.getCategories().toPromise();
+      this.categoryHomeList = Array.isArray(data?.data) ? data.data : [];
+      this.categoryHomeList.forEach((element: any) => {
+        element.id = element.categoryId;
+        element.text = element.categoryTitle;
+      });
+      this.changeDetectorRef.markForCheck();
+    } catch {
+      this.categoryHomeList = [];
+      this.utilService.showNotify('خطا در دریافت دسته‌بندی‌ها', 'error');
+      this.changeDetectorRef.markForCheck();
+    }
   }
 
   // async getHomeCategory() {
@@ -306,38 +345,46 @@ export class ProductConfigComponent implements OnInit {
     this.product.price = digits ? Number(digits) : null;
   }
 
-  async getProduct() {
+  async getProduct(productId = this.product.productId, requestId = this.productLoadRequestId) {
     try {
-      let data: any = await this.mainService.getProductForAdmin(this.product.productId).toPromise();
-      let info = data && data['data'] ? data['data'][0] : null;
-      if (info) {
-        this.editMode = true
-        this.product.title = info['productName'];
-        this.product.price = info['price'];
-        this.product.count = info['count'];
-        this.product.categorySelected = info['categoryId'];
-        this.product.isActive = info['isActive'];
-        this.product.description = info['productDescription'];
-        this.product.extraDetail = info['extraDetails'];
-        this.mainImagePath = info['imageFolderPath'] || '';
-        this.clearMainImageRequested = false;
-        this.product.Filename = this.mainImagePath;
-        this.product.Base64 = '';
-        this.notShow = true;
+      const data: any = await this.mainService.getProductForAdmin(productId).toPromise();
+      if (requestId !== this.productLoadRequestId || productId !== this.product.productId) return;
+      const info = data && Array.isArray(data['data']) ? data['data'][0] : null;
+      if (!info) {
+        this.utilService.showNotify('محصول موردنظر پیدا نشد', 'warning');
+        this.router.navigate(['/admin/product-list']);
+        return;
       }
-    } catch (error) {
-      this.utilService.showNotify('خطا در دریافت اطلاعات محصول', 'error');
+      this.editMode = true;
+      this.product.title = info['productName'];
+      this.product.price = info['price'];
+      this.product.count = info['count'];
+      this.product.categorySelected = info['categoryId'];
+      this.product.isActive = info['isActive'];
+      this.product.description = info['productDescription'];
+      this.product.extraDetail = info['extraDetails'];
+      this.mainImagePath = info['imageFolderPath'] || '';
+      this.clearMainImageRequested = false;
+      this.product.Filename = this.mainImagePath;
+      this.product.Base64 = '';
+      this.notShow = true;
+      this.changeDetectorRef.markForCheck();
+    } catch {
+      if (requestId === this.productLoadRequestId && productId === this.product.productId) {
+        this.utilService.showNotify('خطا در دریافت اطلاعات محصول', 'error');
+      }
     }
   }
 
-  async getProductImage() {
+  async getProductImage(productId = this.product.productId, requestId = this.productLoadRequestId) {
     try {
-      let data: any = await this.mainService.getProductGallery(this.product.productId).toPromise();
-      let paths: string[] = (data && data['data']) ? data['data'] : [];
+      const data: any = await this.mainService.getProductGallery(productId).toPromise();
+      if (requestId !== this.productLoadRequestId || productId !== this.product.productId) return;
+      const paths: string[] = Array.isArray(data?.data) ? data.data : [];
       const pending = (this.productGallery || []).filter((item: any) => !item.isServer);
       const serverItems = paths.map((path: string) => ({
         name: path.split('/').pop() || path,
-        path: path,
+        path,
         src: this.serverAddress + path,
         isServer: true,
         isVideo: /\.(mp4|m4v|m3u8)$/i.test(path),
@@ -345,8 +392,10 @@ export class ProductConfigComponent implements OnInit {
       }));
       this.productGallery = [...serverItems, ...pending];
       this.changeDetectorRef.markForCheck();
-    } catch (error) {
-      this.utilService.showNotify('خطا در دریافت گالری تصاویر', 'error');
+    } catch {
+      if (requestId === this.productLoadRequestId && productId === this.product.productId) {
+        this.utilService.showNotify('خطا در دریافت گالری تصاویر', 'error');
+      }
     }
   }
 
@@ -400,6 +449,7 @@ export class ProductConfigComponent implements OnInit {
       this.utilService.showNotify('در هر نوبت حداکثر ۲۰ تصویر قابل ذخیره است؛ فایل‌های اضافه انتخاب نشدند.', 'warning');
     }
 
+    const requestId = this.productLoadRequestId;
     selectedFiles.forEach(async (file: File) => {
       const extension = file.name.split('.').pop()?.toLowerCase() || '';
       if (!ValidFormat.includes(extension)) {
@@ -421,6 +471,7 @@ export class ProductConfigComponent implements OnInit {
         const data: any = await this.utilService.getBase64(file);
         const encoded = String(data).split(',')[1];
         if (!encoded) throw new Error('Invalid image data');
+        if (requestId !== this.productLoadRequestId) return;
         photoModel.base64 = encoded;
         photoModel.src = data;
         photoModel.isVideo = false;
@@ -429,8 +480,10 @@ export class ProductConfigComponent implements OnInit {
         this.customGalleryModel = this.customGalleryModel.filter((item: any) => item !== photoModel);
         this.utilService.showNotify('خواندن یکی از تصاویر ناموفق بود.', 'error');
       } finally {
-        this.pendingGalleryConversions--;
-        this.changeDetectorRef.markForCheck();
+        if (requestId === this.productLoadRequestId) {
+          this.pendingGalleryConversions = Math.max(0, this.pendingGalleryConversions - 1);
+          this.changeDetectorRef.markForCheck();
+        }
       }
     });
   }
