@@ -5,7 +5,7 @@ import { ProductConfigModule } from './product-config.module';
 import { configureTestBed } from 'src/testing/test-helpers';
 import { UtilService } from 'src/app/services/util.service';
 import { MainService } from 'src/app/services/main.service';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 describe('ProductConfigComponent', () => {
   let component: ProductConfigComponent;
@@ -73,6 +73,49 @@ describe('ProductConfigComponent', () => {
     expect(component.mainImagePath).toBe('Products/main.jpg');
     expect(component.productGallery[0].isMain).toBe(true);
     expect(component.productGallery[1].isMain).toBe(false);
+  });
+
+  it('ignores a late product response after navigating to another product', async () => {
+    const mainService = TestBed.inject(MainService);
+    const firstProduct = new Subject<any>();
+    const secondProduct = new Subject<any>();
+    vi.spyOn(mainService, 'getProductForAdmin')
+      .mockReturnValueOnce(firstProduct.asObservable() as any)
+      .mockReturnValueOnce(secondProduct.asObservable() as any);
+    vi.spyOn(mainService, 'getProductGallery').mockReturnValue(of({ data: [] }) as any);
+
+    const firstLoad = component.loadProductAndGallery(41);
+    const secondLoad = component.loadProductAndGallery(42);
+
+    secondProduct.next({ data: [{
+      productName: 'محصول جدید',
+      price: 2000,
+      count: 4,
+      categoryId: 2,
+      isActive: true,
+      productDescription: 'توضیح جدید',
+      extraDetails: '',
+      imageFolderPath: ''
+    }] });
+    secondProduct.complete();
+    await secondLoad;
+
+    firstProduct.next({ data: [{
+      productName: 'محصول قدیمی',
+      price: 1000,
+      count: 1,
+      categoryId: 1,
+      isActive: false,
+      productDescription: 'توضیح قدیمی',
+      extraDetails: '',
+      imageFolderPath: ''
+    }] });
+    firstProduct.complete();
+    await firstLoad;
+
+    expect(component.product.productId).toBe(42);
+    expect(component.product.title).toBe('محصول جدید');
+    expect(component.product.price).toBe(2000);
   });
 
   it('does not save while main image encoding is in progress', async () => {
