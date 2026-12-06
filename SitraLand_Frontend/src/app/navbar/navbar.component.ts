@@ -26,7 +26,6 @@ export interface imenu {
 export const AdminMenu: imenu[] = [
   { text: 'داشبورد', link: '/admin/dashboard', icon: 'fa-dashboard' },
   { text: 'محصولات', link: '/admin/product-list', icon: 'fa-cubes' },
-  { text: 'دسته‌بندی‌ها', link: '/admin/site-settings#categories', icon: 'fa-th-large' },
   { text: 'کارت‌های سفارشی', link: '/admin/custom-collections', icon: 'fa-th-large' },
   { text: 'سفارشات', link: '/admin/orders-report', icon: 'fa-shopping-cart' },
   { text: 'مدیریت کاربران', link: '/admin/user-managment', icon: 'fa-users' },
@@ -289,9 +288,6 @@ export class NavbarComponent implements OnInit, OnDestroy, AfterViewInit {
 
     if (menu.link === '/admin/product-list') {
       return currentUrl === '/admin/product-list' || currentUrl.startsWith('/admin/product-config');
-    }
-    if (menu.link === '/admin/site-settings#categories') {
-      return currentUrl === '/admin/site-settings' && currentFragment === 'categories';
     }
     if (menu.link === '/admin/site-settings') {
       return currentUrl === '/admin/site-settings' && !currentFragment;
