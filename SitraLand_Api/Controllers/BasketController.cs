@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using Microsoft.AspNetCore.RateLimiting;
 using SitraLand_Api.Models.BasketModels;
 using SitraLand_Api.Models.Response;
@@ -35,7 +36,8 @@ namespace SitraLand_Api.Controllers
         [RequestSizeLimit(64 * 1024)]
         public async Task<IActionResult> SaveBasket([FromBody] SaveBasketDTO model)
         {
-            var result = await _basketService.SaveBasket(model);
+            var userId = User.Identity?.IsAuthenticated == true ? User.FindFirstValue(ClaimTypes.NameIdentifier) : null;
+            var result = await _basketService.SaveBasket(model, userId);
 
             return FromResult(result);
         }
@@ -56,6 +58,24 @@ namespace SitraLand_Api.Controllers
             var result = await _basketService.GetBasket(basketCode);
 
             return FromResult(result);
+        }
+
+        [HttpGet("myOrders")]
+        [Authorize(Roles = "User")]
+        public async Task<IActionResult> GetMyOrders(int page = 1, int pageSize = 10, int? status = null)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userId)) return Unauthorized();
+            return FromResult(await _basketService.GetCustomerOrders(userId, page, pageSize, status));
+        }
+
+        [HttpGet("myOrder/{basketCode}")]
+        [Authorize(Roles = "User")]
+        public async Task<IActionResult> GetMyOrder(string basketCode)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userId)) return Unauthorized();
+            return FromResult(await _basketService.GetCustomerBasket(basketCode, userId));
         }
 
         [HttpPost("getBasketProducts")]
