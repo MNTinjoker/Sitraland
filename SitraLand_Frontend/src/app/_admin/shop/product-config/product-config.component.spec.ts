@@ -84,7 +84,9 @@ describe('ProductConfigComponent', () => {
       .mockReturnValueOnce(secondProduct.asObservable() as any);
     vi.spyOn(mainService, 'getProductGallery').mockReturnValue(of({ data: [] }) as any);
 
+    component.product.productId = 41;
     const firstLoad = component.loadProductAndGallery(41);
+    component.product.productId = 42;
     const secondLoad = component.loadProductAndGallery(42);
 
     secondProduct.next({ data: [{
