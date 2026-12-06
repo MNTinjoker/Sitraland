@@ -11,7 +11,6 @@
         <p class="mb-2">دریافت دسته‌بندی‌ها ناموفق بود.</p>
         <button type="button" class="btn btn-outline-danger btn-sm" (click)="retryLoadCategories()">تلاش مجدد</button>
       </div>
-      <div *ngIf="!categoriesError">
       <div class="text-center py-4" *ngIf="loadingProducts">
         <i class="fa fa-spin fa-spinner fa-2x"></i>
         <p class="mt-2 mb-0 text-muted">در حال بارگذاری محصولات...</p>
@@ -80,7 +79,6 @@
           </ng-container>
         </ng-template>
       </p-dataview>
-      </div>
     </div>
   </div>
 </div>
