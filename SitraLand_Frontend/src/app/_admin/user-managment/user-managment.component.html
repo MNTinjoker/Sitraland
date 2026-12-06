@@ -9,6 +9,11 @@
         <hr>
       </div>
 
+      <div *ngIf="rolesLoadError" class="alert alert-warning mx-3" role="alert">
+        دریافت نقش‌های کاربری ناموفق بود؛ امکان تغییر نقش تا دریافت مجدد اطلاعات غیرفعال است.
+        <button type="button" class="btn btn-sm btn-outline-secondary me-2" (click)="loadRoles()">تلاش مجدد</button>
+      </div>
+
       <div *ngIf="editMode" class="container-fluid mt-2">
         <div class="row mt-3 p-3">
           <div class="mb-3 col-md-4">
