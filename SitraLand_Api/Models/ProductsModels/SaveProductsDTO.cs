@@ -13,5 +13,6 @@
         public string? ImageName { get; set; }
         public int? CategoryId { get; set; }
         public string? ImageFolderPath { get; set; }
+        public bool RemoveMainImage { get; set; }
     }
 }

@@ -187,9 +187,12 @@ namespace SitraLand_Api.Services.Implementations
 
                 result.Message = "Updated With Photo Change";
                 result.Data = 1;
+                result.Code = (int)HttpStatusCode.OK;
                 return result;
             }
 
+            // Removing the main image only clears the product's reference. The file is
+            // intentionally retained because it may also be used by the gallery or order history.
             var affected = await _databaseContext.Products
                 .Where(p => p.ProductId == model.EditOrNewId)
                 .ExecuteUpdateAsync(setters => setters
@@ -199,7 +202,8 @@ namespace SitraLand_Api.Services.Implementations
                     .SetProperty(x => x.Count, model.Count)
                     .SetProperty(x => x.ExtraDetails, model.ExtraDetails)
                     .SetProperty(x => x.IsActive, model.IsActive)
-                    .SetProperty(x => x.Price, model.Price));
+                    .SetProperty(x => x.Price, model.Price)
+                    .SetProperty(x => x.ImageFolderPath, x => model.RemoveMainImage ? (string?)null : x.ImageFolderPath));
 
             if (affected == 0)
             {
@@ -207,8 +211,9 @@ namespace SitraLand_Api.Services.Implementations
                 return result;
             }
 
-            result.Message = "Updated with out photo change";
+            result.Message = model.RemoveMainImage ? "Updated and main image removed" : "Updated with out photo change";
             result.Data = 1;
+            result.Code = (int)HttpStatusCode.OK;
             return result;
         }
 
