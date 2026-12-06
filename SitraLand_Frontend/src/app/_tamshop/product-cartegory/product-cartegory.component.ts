@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { SelectItem } from 'primeng/api';
@@ -49,6 +49,7 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
   private search$ = new Subject<string>();
   // Ignores late responses, so an older search can not overwrite a newer result.
   private loadRequestId = 0;
+  private routeParamSub?: Subscription;
 
   async ngOnInit(): Promise<void> {
     this.sortOptions = [
@@ -62,6 +63,17 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
     let urlId = +this.activeRoute.snapshot.paramMap.get('id') || -1;
     this.cartegoryId = urlId;
     this.isCustomStyle = false;
+    this.routeParamSub = this.activeRoute.paramMap.subscribe(params => {
+      const routeId = Number(params.get('id') || -1);
+      if (routeId === this.cartegoryId) return;
+      this.cartegoryId = Number.isFinite(routeId) ? routeId : -1;
+      this.firstRecord = 0;
+      this.lastLazyEvent = { first: 0, rows: this.lastLazyEvent.rows || 16 };
+      if (!this.categoriesLoading && this.categoryHomeList.length) {
+        this.applySelectedCategory(this.cartegoryId);
+        this.loadProducts(this.lastLazyEvent);
+      }
+    });
     this.searchTerm = this.activeRoute.snapshot.queryParamMap.get('search') ?? '';
 
     // The search waits a short moment, so typing on a slow phone does not send a
@@ -79,7 +91,9 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.routeParamSub?.unsubscribe();
     this.search$.complete();
+    this.loadRequestId++;
   }
 
   async getCategoriess() {
