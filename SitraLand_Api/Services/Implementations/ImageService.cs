@@ -20,6 +20,41 @@ namespace SitraLand_Api.Services.Implementations
 
         public void Dispose() { }
 
+        public void TryDelete(string? relativePath)
+        {
+            if (string.IsNullOrWhiteSpace(relativePath))
+            {
+                return;
+            }
+
+            try
+            {
+                if (Path.IsPathRooted(relativePath) ||
+                    relativePath.Split(new[] { '/', '\\' }, StringSplitOptions.RemoveEmptyEntries)
+                        .Any(segment => segment is "." or ".."))
+                {
+                    return;
+                }
+
+                var filesRoot = Path.GetFullPath("Files");
+                var fullPath = Path.GetFullPath(Path.Combine(filesRoot, relativePath));
+                var rootPrefix = filesRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                    + Path.DirectorySeparatorChar;
+                var comparison = OperatingSystem.IsWindows()
+                    ? StringComparison.OrdinalIgnoreCase
+                    : StringComparison.Ordinal;
+
+                if (fullPath.StartsWith(rootPrefix, comparison) && File.Exists(fullPath))
+                {
+                    File.Delete(fullPath);
+                }
+            }
+            catch
+            {
+                // Cleanup is best-effort and must never mask the original save failure.
+            }
+        }
+
         public string SaveBase64(string bs64, string TargetFolder, string FileType, int type)
         {
             return Save(bs64, TargetFolder, FileType, type);

@@ -144,7 +144,6 @@ namespace SitraLand_Api.Services.Implementations
         public async Task<ResponseGlobal> SaveProduct(SaveProductsDTO model)
         {
             var result = new ResponseGlobal();
-
             if (model == null)
             {
                 result.Message = "Invalid Body Request";
@@ -152,69 +151,81 @@ namespace SitraLand_Api.Services.Implementations
                 return result;
             }
 
-            string imageFilePath = string.Empty;
+            Product? existingProduct = null;
+            if (model.EditOrNewId != -1)
+            {
+                existingProduct = await _databaseContext.Products
+                    .FirstOrDefaultAsync(q => q.ProductId == model.EditOrNewId);
+                if (existingProduct == null)
+                {
+                    result.Message = "Submitted Data Is Invalid";
+                    result.Code = (int)HttpStatusCode.NotFound;
+                    return result;
+                }
+            }
 
+            string imageFilePath = string.Empty;
             if (!string.IsNullOrEmpty(model.Image))
             {
                 imageFilePath = SaveProductImage(model.Image, model.ImageName);
             }
 
-            if (model.EditOrNewId == -1)
+            try
             {
-                model.ImageFolderPath = imageFilePath;
-                var product = model.ToProduct();
-                await _databaseContext.Products.AddAsync(product);
-                await _databaseContext.SaveChangesAsync();
-
-                result.Message = "Success";
-                result.Data = 1;
-                result.Code = 200;
-                return result;
-            }
-
-            if (!string.IsNullOrEmpty(imageFilePath))
-            {
-                var product = await _databaseContext.Products.FirstOrDefaultAsync(q => q.ProductId == model.EditOrNewId);
-                if (product == null)
+                if (model.EditOrNewId == -1)
                 {
-                    result.Message = "Submitted Data Is Invalid";
+                    model.ImageFolderPath = imageFilePath;
+                    var product = model.ToProduct();
+                    await _databaseContext.Products.AddAsync(product);
+                    await _databaseContext.SaveChangesAsync();
+                    result.Message = "Success";
+                    result.Data = 1;
+                    result.Code = (int)HttpStatusCode.OK;
                     return result;
                 }
 
-                model.ImageFolderPath = imageFilePath;
-                model.MapTo(product);
-                await _databaseContext.SaveChangesAsync();
+                if (!string.IsNullOrEmpty(imageFilePath))
+                {
+                    model.ImageFolderPath = imageFilePath;
+                    model.MapTo(existingProduct!);
+                    await _databaseContext.SaveChangesAsync();
+                    result.Message = "Updated With Photo Change";
+                    result.Data = 1;
+                    result.Code = (int)HttpStatusCode.OK;
+                    return result;
+                }
 
-                result.Message = "Updated With Photo Change";
+                // Clearing the main-image reference does not delete the file: it may be
+                // shared by a gallery, another product, or a historical order.
+                var affected = await _databaseContext.Products
+                    .Where(p => p.ProductId == model.EditOrNewId)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(x => x.ProductName, model.ProductName)
+                        .SetProperty(x => x.ProductDescription, model.ProductDescription)
+                        .SetProperty(x => x.CategoryId, model.CategoryId)
+                        .SetProperty(x => x.Count, model.Count)
+                        .SetProperty(x => x.ExtraDetails, model.ExtraDetails)
+                        .SetProperty(x => x.IsActive, model.IsActive)
+                        .SetProperty(x => x.Price, model.Price)
+                        .SetProperty(x => x.ImageFolderPath, x => model.RemoveMainImage ? (string?)null : x.ImageFolderPath));
+
+                if (affected == 0)
+                {
+                    result.Message = "Submitted Data Is Invalid";
+                    result.Code = (int)HttpStatusCode.NotFound;
+                    return result;
+                }
+
+                result.Message = model.RemoveMainImage ? "Updated and main image removed" : "Updated with out photo change";
                 result.Data = 1;
                 result.Code = (int)HttpStatusCode.OK;
                 return result;
             }
-
-            // Removing the main image only clears the product's reference. The file is
-            // intentionally retained because it may also be used by the gallery or order history.
-            var affected = await _databaseContext.Products
-                .Where(p => p.ProductId == model.EditOrNewId)
-                .ExecuteUpdateAsync(setters => setters
-                    .SetProperty(x => x.ProductName, model.ProductName)
-                    .SetProperty(x => x.ProductDescription, model.ProductDescription)
-                    .SetProperty(x => x.CategoryId, model.CategoryId)
-                    .SetProperty(x => x.Count, model.Count)
-                    .SetProperty(x => x.ExtraDetails, model.ExtraDetails)
-                    .SetProperty(x => x.IsActive, model.IsActive)
-                    .SetProperty(x => x.Price, model.Price)
-                    .SetProperty(x => x.ImageFolderPath, x => model.RemoveMainImage ? (string?)null : x.ImageFolderPath));
-
-            if (affected == 0)
+            catch
             {
-                result.Message = "Submitted Data Is Invalid";
-                return result;
+                await CleanupUnreferencedImageAsync(imageFilePath);
+                throw;
             }
-
-            result.Message = model.RemoveMainImage ? "Updated and main image removed" : "Updated with out photo change";
-            result.Data = 1;
-            result.Code = (int)HttpStatusCode.OK;
-            return result;
         }
 
         public async Task<ResponseGlobal> SetProductActive(int productId, bool isActive)
@@ -293,6 +304,16 @@ namespace SitraLand_Api.Services.Implementations
                 .Select(g => g.ImageFolderPath)
                 .ToListAsync();
             retainedImagePaths.UnionWith(remainingMainImages);
+            var historicalOrderImages = await _databaseContext.BasketItems.AsNoTracking()
+                .Where(item => item.ImageFolderPath != null)
+                .Select(item => item.ImageFolderPath!)
+                .ToListAsync();
+            var settingImages = await _databaseContext.SiteSettings.AsNoTracking()
+                .Where(setting => setting.Value != null)
+                .Select(setting => setting.Value!)
+                .ToListAsync();
+            retainedImagePaths.UnionWith(historicalOrderImages);
+            retainedImagePaths.UnionWith(settingImages);
             foreach (var paths in remainingGalleryImages)
             {
                 if (paths != null) retainedImagePaths.UnionWith(paths.Where(path => !string.IsNullOrWhiteSpace(path)));
@@ -302,7 +323,7 @@ namespace SitraLand_Api.Services.Implementations
             {
                 if (!retainedImagePaths.Contains(imagePath))
                 {
-                    TryDeleteImageFile(imagePath);
+                    _imageService.TryDelete(imagePath);
                 }
             }
 
@@ -488,21 +509,18 @@ namespace SitraLand_Api.Services.Implementations
         public async Task<ResponseGlobal> SaveProductGallery(SaveProductGalleryDTO model)
         {
             var result = new ResponseGlobal();
-
             if (model == null || model.ProductId < 1)
             {
                 result.Message = "Invalid Body Request";
                 result.Code = (int)HttpStatusCode.BadRequest;
                 return result;
             }
-
             if (model.ImageList == null || model.ImageList.Count == 0)
             {
                 result.Message = "No image was submitted";
                 result.Code = (int)HttpStatusCode.BadRequest;
                 return result;
             }
-
             if (model.ImageList.Count > MaxGalleryImagesPerRequest)
             {
                 result.Message = $"At most {MaxGalleryImagesPerRequest} images can be uploaded at once";
@@ -514,46 +532,63 @@ namespace SitraLand_Api.Services.Implementations
             if (!productExists)
             {
                 result.Message = "Submitted Data Is Invalid";
+                result.Code = (int)HttpStatusCode.NotFound;
                 return result;
             }
 
-            var imagePaths = new List<string>();
             foreach (var image in model.ImageList)
             {
-                if (string.IsNullOrWhiteSpace(image.Image) || string.IsNullOrWhiteSpace(image.ImageName))
+                var extension = Path.GetExtension(image.ImageName)?.ToLowerInvariant();
+                if (string.IsNullOrWhiteSpace(image.Image) ||
+                    string.IsNullOrWhiteSpace(image.ImageName) ||
+                    string.IsNullOrEmpty(extension) ||
+                    Array.IndexOf(ValidImageTypes, extension) == -1)
                 {
                     result.Message = "Invalid product file";
                     result.Code = (int)HttpStatusCode.BadRequest;
                     return result;
                 }
-
-                imagePaths.Add(SaveProductImage(image.Image, image.ImageName));
             }
 
-            var gallery = await _databaseContext.ProductGallerys
-                .FirstOrDefaultAsync(g => g.ProductId == model.ProductId);
-
-            if (gallery == null)
+            var imagePaths = new List<string>();
+            try
             {
-                gallery = new ProductGallery
+                foreach (var image in model.ImageList)
                 {
-                    ProductId = model.ProductId,
-                    ImageFolderPath = imagePaths
-                };
-                await _databaseContext.ProductGallerys.AddAsync(gallery);
+                    imagePaths.Add(SaveProductImage(image.Image, image.ImageName));
+                }
+
+                var gallery = await _databaseContext.ProductGallerys
+                    .FirstOrDefaultAsync(g => g.ProductId == model.ProductId);
+                if (gallery == null)
+                {
+                    gallery = new ProductGallery
+                    {
+                        ProductId = model.ProductId,
+                        ImageFolderPath = imagePaths
+                    };
+                    await _databaseContext.ProductGallerys.AddAsync(gallery);
+                }
+                else
+                {
+                    gallery.ImageFolderPath ??= new List<string>();
+                    gallery.ImageFolderPath.AddRange(imagePaths);
+                }
+
+                await _databaseContext.SaveChangesAsync();
+                result.Message = "Success";
+                result.Data = 1;
+                result.Code = (int)HttpStatusCode.OK;
+                return result;
             }
-            else
+            catch
             {
-                gallery.ImageFolderPath ??= new List<string>();
-                gallery.ImageFolderPath.AddRange(imagePaths);
+                foreach (var imagePath in imagePaths)
+                {
+                    await CleanupUnreferencedImageAsync(imagePath);
+                }
+                throw;
             }
-
-            await _databaseContext.SaveChangesAsync();
-
-            result.Message = "Success";
-            result.Data = 1;
-            result.Code = 200;
-            return result;
         }
 
         public async Task<ResponseGlobal> GetProductGallery(int productId)
@@ -619,10 +654,14 @@ namespace SitraLand_Api.Services.Implementations
                 .ToListAsync();
             var referencedByGallery = galleryPaths.Any(paths =>
                 paths?.Contains(imagePath, StringComparer.OrdinalIgnoreCase) == true);
+            var referencedByOrder = await _databaseContext.BasketItems.AsNoTracking()
+                .AnyAsync(item => item.ImageFolderPath == imagePath);
+            var referencedBySetting = await _databaseContext.SiteSettings.AsNoTracking()
+                .AnyAsync(setting => setting.Value == imagePath);
 
-            if (!referencedByMainImage && !referencedByGallery)
+            if (!referencedByMainImage && !referencedByGallery && !referencedByOrder && !referencedBySetting)
             {
-                TryDeleteImageFile(imagePath);
+                _imageService.TryDelete(imagePath);
             }
 
             result.Message = "Success";
@@ -670,45 +709,35 @@ namespace SitraLand_Api.Services.Implementations
             return result;
         }
 
-        private static void TryDeleteImageFile(string? relativePath)
+        private async Task CleanupUnreferencedImageAsync(string? imagePath)
         {
-            if (string.IsNullOrWhiteSpace(relativePath))
+            if (string.IsNullOrWhiteSpace(imagePath))
             {
                 return;
             }
 
             try
             {
-                // Image paths originate in persisted product records. Resolve the
-                // candidate path and refuse rooted paths or traversal outside Files.
-                if (Path.IsPathRooted(relativePath) ||
-                    relativePath.Split(new[] { '/', '\\' }, StringSplitOptions.RemoveEmptyEntries)
-                        .Any(segment => segment is "." or ".."))
-                {
-                    return;
-                }
+                var referencedByProduct = await _databaseContext.Products.AsNoTracking()
+                    .AnyAsync(p => p.ImageFolderPath == imagePath);
+                var galleries = await _databaseContext.ProductGallerys.AsNoTracking()
+                    .Select(g => g.ImageFolderPath)
+                    .ToListAsync();
+                var referencedByGallery = galleries.Any(paths =>
+                    paths?.Contains(imagePath, StringComparer.OrdinalIgnoreCase) == true);
+                var referencedByOrder = await _databaseContext.BasketItems.AsNoTracking()
+                    .AnyAsync(item => item.ImageFolderPath == imagePath);
+                var referencedBySetting = await _databaseContext.SiteSettings.AsNoTracking()
+                    .AnyAsync(setting => setting.Value == imagePath);
 
-                var filesRoot = Path.GetFullPath("Files");
-                var fullPath = Path.GetFullPath(Path.Combine(filesRoot, relativePath));
-                var rootPrefix = filesRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-                    + Path.DirectorySeparatorChar;
-                var comparison = OperatingSystem.IsWindows()
-                    ? StringComparison.OrdinalIgnoreCase
-                    : StringComparison.Ordinal;
-
-                if (!fullPath.StartsWith(rootPrefix, comparison))
+                if (!referencedByProduct && !referencedByGallery && !referencedByOrder && !referencedBySetting)
                 {
-                    return;
-                }
-
-                if (System.IO.File.Exists(fullPath))
-                {
-                    System.IO.File.Delete(fullPath);
+                    _imageService.TryDelete(imagePath);
                 }
             }
             catch
             {
-                // Deleting the file is best-effort; the database state is already correct.
+                // Fail closed: retain the file if the database cannot confirm it is unreferenced.
             }
         }
 

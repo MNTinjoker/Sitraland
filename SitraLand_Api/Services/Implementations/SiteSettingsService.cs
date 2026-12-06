@@ -44,6 +44,7 @@ namespace SitraLand_Api.Services.Implementations
 
             var key = model.Key.Trim();
             string? value = model.Value;
+            string? uploadedImagePath = null;
 
             if (!string.IsNullOrEmpty(model.Image))
             {
@@ -55,21 +56,55 @@ namespace SitraLand_Api.Services.Implementations
                     return result;
                 }
 
-                value = _imageService.SaveBase64(model.Image, "Site", type, 2);
+                uploadedImagePath = _imageService.SaveBase64(model.Image, "Site", type, 2);
+                value = uploadedImagePath;
             }
 
-            var setting = await _databaseContext.SiteSettings.FirstOrDefaultAsync(s => s.Key == key);
-            if (setting == null)
+            try
             {
-                setting = new SiteSetting { Key = key, Value = value };
-                await _databaseContext.SiteSettings.AddAsync(setting);
-            }
-            else
-            {
-                setting.Value = value;
-            }
+                var setting = await _databaseContext.SiteSettings.FirstOrDefaultAsync(s => s.Key == key);
+                if (setting == null)
+                {
+                    setting = new SiteSetting { Key = key, Value = value };
+                    await _databaseContext.SiteSettings.AddAsync(setting);
+                }
+                else
+                {
+                    setting.Value = value;
+                }
 
-            await _databaseContext.SaveChangesAsync();
+                await _databaseContext.SaveChangesAsync();
+            }
+            catch
+            {
+                if (!string.IsNullOrWhiteSpace(uploadedImagePath))
+                {
+                    try
+                    {
+                        var referencedBySetting = await _databaseContext.SiteSettings.AsNoTracking()
+                            .AnyAsync(s => s.Value == uploadedImagePath);
+                        var referencedByProduct = await _databaseContext.Products.AsNoTracking()
+                            .AnyAsync(p => p.ImageFolderPath == uploadedImagePath);
+                        var galleries = await _databaseContext.ProductGallerys.AsNoTracking()
+                            .Select(g => g.ImageFolderPath)
+                            .ToListAsync();
+                        var referencedByGallery = galleries.Any(paths =>
+                            paths?.Contains(uploadedImagePath, StringComparer.OrdinalIgnoreCase) == true);
+                        var referencedByOrder = await _databaseContext.BasketItems.AsNoTracking()
+                            .AnyAsync(item => item.ImageFolderPath == uploadedImagePath);
+
+                        if (!referencedBySetting && !referencedByProduct && !referencedByGallery && !referencedByOrder)
+                        {
+                            _imageService.TryDelete(uploadedImagePath);
+                        }
+                    }
+                    catch
+                    {
+                        // Retain the file if the database cannot confirm it is unreferenced.
+                    }
+                }
+                throw;
+            }
 
             result.Message = "Success";
             result.Code = (int)HttpStatusCode.OK;
