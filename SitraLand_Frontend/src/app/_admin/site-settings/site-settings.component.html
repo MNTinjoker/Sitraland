@@ -13,7 +13,11 @@
       <p class="mt-2 mb-0 text-muted">در حال بارگذاری تنظیمات...</p>
     </div>
 
-    <ng-container *ngIf="!loading">
+    <div *ngIf="!loading && loadError" class="text-center py-4" role="alert">
+      <p class="mb-2">بارگذاری تنظیمات کامل نشد.</p>
+      <button type="button" class="btn btn-outline-danger btn-sm" (click)="retryLoadAll()">تلاش مجدد</button>
+    </div>
+    <ng-container *ngIf="!loading && !loadError">
       <div class="card mb-4 settings-panel">
         <div class="card-header"><strong><i class="fa fa-image ms-2" aria-hidden="true"></i>لوگوها و بنر اصلی</strong></div>
         <div class="card-body">
