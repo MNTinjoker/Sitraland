@@ -14,7 +14,11 @@
         <button type="button" class="btn btn-outline-secondary" [class.active]="selectedStatus === 2"
           [attr.aria-pressed]="selectedStatus === 2" (click)="filterOrders(2)">لغو شده</button>
       </div>
-      <div class="col-12 orders-table-wrap">
+      <div *ngIf="loadError && !loading" class="col-12 text-center py-4" role="alert">
+        <p class="mb-2">دریافت سفارش‌ها ناموفق بود.</p>
+        <button type="button" class="btn btn-outline-danger btn-sm" (click)="retryLoadOrders()">تلاش مجدد</button>
+      </div>
+      <div class="col-12 orders-table-wrap" *ngIf="!loadError || loading">
         <p-table #dt [showGridlines]="true" [first]="lastLazyEvent.first" [rows]="10" [paginator]="true"
           [lazy]="true" [loading]="loading" [totalRecords]="totalRecords" (onLazyLoad)="loadOrders($event)"
           [value]="ordersList">
