@@ -609,7 +609,21 @@ namespace SitraLand_Api.Services.Implementations
             }
 
             await _databaseContext.SaveChangesAsync();
-            TryDeleteImageFile(imagePath);
+
+            // A gallery image can also be referenced by another product's main photo
+            // or gallery. Retain the physical file until no product references it.
+            var referencedByMainImage = await _databaseContext.Products.AsNoTracking()
+                .AnyAsync(p => p.ImageFolderPath == imagePath);
+            var galleryPaths = await _databaseContext.ProductGallerys.AsNoTracking()
+                .Select(g => g.ImageFolderPath)
+                .ToListAsync();
+            var referencedByGallery = galleryPaths.Any(paths =>
+                paths?.Contains(imagePath, StringComparer.OrdinalIgnoreCase) == true);
+
+            if (!referencedByMainImage && !referencedByGallery)
+            {
+                TryDeleteImageFile(imagePath);
+            }
 
             result.Message = "Success";
             result.Code = (int)HttpStatusCode.OK;
