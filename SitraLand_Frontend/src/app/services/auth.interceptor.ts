@@ -47,20 +47,23 @@ export class AuthInterceptor implements HttpInterceptor {
       return;
     }
 
-    this.clearSession();
-
-    if (this.handlingAuthError) {
+    // A 403 means the current identity is authenticated but lacks permission.
+    // Keep the valid session so the user does not get logged out for forbidden actions.
+    if (status === 403) {
+      this.notifier.notify('error', 'دسترسی لازم برای این بخش را ندارید');
       return;
     }
 
+    if (status !== 401 || this.handlingAuthError) {
+      return;
+    }
+
+    this.clearSession();
     this.handlingAuthError = true;
-    const message = status === 401
-      ? 'نشست شما منقضی شده است، دوباره وارد شوید'
-      : 'دسترسی لازم برای این بخش را ندارید';
-    this.notifier.notify(status === 401 ? 'warning' : 'error', message);
+    this.notifier.notify('warning', 'نشست شما منقضی شده است، دوباره وارد شوید');
 
     const returnUrl = url && url !== '/login' ? url : '/home';
-    this.router.navigate(['/login'], { queryParams: status === 401 ? { returnUrl } : undefined })
+    this.router.navigate(['/login'], { queryParams: { returnUrl } })
       .finally(() => { this.handlingAuthError = false; });
   }
 
