@@ -49,7 +49,7 @@
           <ng-container *ngFor="let item of items">
             <article class="product-card col-lg-3 col-md-4 col-6 p-0" [class.product-card--empty]="item.count == 0"
               role="link" tabindex="0" [attr.aria-label]="'مشاهده جزئیات ' + item.productName"
-              (click)="goToProductDetail(item.productId)" (keydown.enter)="goToProductDetail(item.productId)">
+              (click)="goToProductDetail(item.productId)" (keydown.enter)="goToProductDetail(item.productId)" (keydown.space)="$event.preventDefault(); goToProductDetail(item.productId)" aria-keyshortcuts="Enter Space">
               <div class="product-card-media" [class.is-empty]="item.count == 0">
                 <img [src]="server + item.imageFolderPath" [alt]="item.productName" loading="lazy" decoding="async" appImageFallback>
                 <span class="badge rounded-pill stock-badge" [class.bg-success]="item.count > 0"
