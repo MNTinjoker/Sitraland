@@ -81,6 +81,21 @@ namespace SitraLand_Api.Migrations
 
             modelBuilder.Entity("SitraLand_Api.Data.Basket", b => b.Navigation("Items"));
 
+            modelBuilder.Entity("SitraLand_Api.Data.CustomProductCollectionItem", b =>
+                {
+                    b.HasOne("SitraLand_Api.Data.CustomProductCollection", "Collection")
+                        .WithMany("Items").HasForeignKey("CollectionId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("SitraLand_Api.Data.Product", "Product")
+                        .WithMany().HasForeignKey("ProductId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.Navigation("Collection");
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("SitraLand_Api.Data.CustomProductCollection", b =>
+                {
+                    b.Navigation("Items");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.Property<int>("Id")
@@ -422,6 +437,31 @@ namespace SitraLand_Api.Migrations
                     b.HasIndex("IsActive");
 
                     b.ToTable("Products");
+                });
+
+            modelBuilder.Entity("SitraLand_Api.Data.CustomProductCollection", b =>
+                {
+                    b.Property<int>("CollectionId").ValueGeneratedOnAdd().HasColumnType("int");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CollectionId"));
+                    b.Property<DateTime>("CreatedAtUtc").HasColumnType("datetime2");
+                    b.Property<string>("DisplayMode").IsRequired().HasMaxLength(20).HasColumnType("nvarchar(20)");
+                    b.Property<bool>("IsActive").HasColumnType("bit");
+                    b.Property<int>("SortOrder").HasColumnType("int");
+                    b.Property<string>("Subtitle").HasMaxLength(300).HasColumnType("nvarchar(300)");
+                    b.Property<string>("Title").IsRequired().HasMaxLength(120).HasColumnType("nvarchar(120)");
+                    b.HasKey("CollectionId");
+                    b.HasIndex("IsActive", "SortOrder");
+                    b.ToTable("CustomProductCollections");
+                });
+
+            modelBuilder.Entity("SitraLand_Api.Data.CustomProductCollectionItem", b =>
+                {
+                    b.Property<int>("CollectionId").HasColumnType("int");
+                    b.Property<int>("ProductId").HasColumnType("int");
+                    b.Property<int>("SortOrder").HasColumnType("int");
+                    b.HasKey("CollectionId", "ProductId");
+                    b.HasIndex("ProductId", "CollectionId");
+                    b.ToTable("CustomProductCollectionItems");
                 });
 
             modelBuilder.Entity("SitraLand_Api.Data.ProductGallery", b =>
