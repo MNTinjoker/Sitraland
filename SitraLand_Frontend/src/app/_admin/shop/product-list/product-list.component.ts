@@ -33,6 +33,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
   lastLazyEvent: any = { first: 0, rows: 10 };
   private search$ = new Subject<string>();
   private loadRequestId = 0;
+  private productActionIds = new Set<any>();
 
   ngOnInit() {
     this.search$
@@ -104,49 +105,62 @@ export class ProductListComponent implements OnInit, OnDestroy {
     this.router.navigate(['/admin/product-config/' + id]);
   }
 
+  isProductBusy(id: any): boolean {
+    return this.productActionIds.has(id);
+  }
+
+  private async runProductAction(
+    id: any,
+    confirmationMessage: string,
+    action: () => Promise<any>,
+    successMessage: string,
+    errorMessage: string
+  ): Promise<void> {
+    if (this.isProductBusy(id)) return;
+    this.productActionIds.add(id);
+    this.changeDetectorRef.markForCheck();
+    try {
+      const confirmation = await this.utilService.sweetAlert({ message: confirmationMessage });
+      if (!confirmation?.value) return;
+      await action();
+      this.utilService.showNotify(successMessage, 'success');
+      await this.loadProducts(this.lastLazyEvent);
+    } catch {
+      this.utilService.showNotify(errorMessage, 'error');
+    } finally {
+      this.productActionIds.delete(id);
+      this.changeDetectorRef.markForCheck();
+    }
+  }
+
   deactivateProduct(id: any) {
-    this.utilService.sweetAlert({
-      message: "محصول فقط از دید مشتریان پنهان می‌شود و اطلاعات، تصاویر و سوابق سفارش آن باقی می‌ماند. ادامه می‌دهید؟"
-    }).then(async check => {
-      if (!check.value) return;
-      try {
-        await this.mainService.deactivateProduct(id).toPromise();
-        this.utilService.showNotify('محصول غیرفعال شد و از فروشگاه پنهان شد', 'success');
-        this.loadProducts(this.lastLazyEvent);
-      } catch (error) {
-        this.utilService.showNotify('غیرفعال‌سازی محصول انجام نشد', 'error');
-      }
-    });
+    return this.runProductAction(
+      id,
+      'محصول فقط از دید مشتریان پنهان می‌شود و اطلاعات، تصاویر و سوابق سفارش آن باقی می‌ماند. ادامه می‌دهید؟',
+      () => this.mainService.deactivateProduct(id).toPromise(),
+      'محصول غیرفعال شد و از فروشگاه پنهان شد',
+      'غیرفعال‌سازی محصول انجام نشد'
+    );
   }
 
   activateProduct(id: any) {
-    this.utilService.sweetAlert({
-      message: "محصول دوباره برای مشتریان در فروشگاه نمایش داده می‌شود. ادامه می‌دهید؟"
-    }).then(async check => {
-      if (!check.value) return;
-      try {
-        await this.mainService.activateProduct(id).toPromise();
-        this.utilService.showNotify('محصول دوباره فعال و در فروشگاه نمایش داده می‌شود', 'success');
-        this.loadProducts(this.lastLazyEvent);
-      } catch (error) {
-        this.utilService.showNotify('فعال‌سازی محصول انجام نشد', 'error');
-      }
-    });
+    return this.runProductAction(
+      id,
+      'محصول دوباره برای مشتریان در فروشگاه نمایش داده می‌شود. ادامه می‌دهید؟',
+      () => this.mainService.activateProduct(id).toPromise(),
+      'محصول دوباره فعال و در فروشگاه نمایش داده می‌شود',
+      'فعال‌سازی محصول انجام نشد'
+    );
   }
 
   deleteProduct(id: any) {
-    this.utilService.sweetAlert({
-      message: "این عملیات محصول و تصاویر آن را برای همیشه حذف می‌کند و قابل بازگشت نیست. اطلاعات ثبت‌شده در سوابق سفارش مشتریان حفظ می‌شود. آیا از حذف دائمی مطمئن هستید؟"
-    }).then(async check => {
-      if (!check.value) return;
-      try {
-        await this.mainService.deleteProduct(id).toPromise();
-        this.utilService.showNotify('محصول به‌صورت دائمی حذف شد', 'success');
-        this.loadProducts(this.lastLazyEvent);
-      } catch (error) {
-        this.utilService.showNotify('حذف دائمی محصول انجام نشد', 'error');
-      }
-    });
+    return this.runProductAction(
+      id,
+      'این عملیات محصول و تصاویر آن را برای همیشه حذف می‌کند و قابل بازگشت نیست. اطلاعات ثبت‌شده در سوابق سفارش مشتریان حفظ می‌شود. آیا از حذف دائمی مطمئن هستید؟',
+      () => this.mainService.deleteProduct(id).toPromise(),
+      'محصول به‌صورت دائمی حذف شد',
+      'حذف دائمی محصول انجام نشد'
+    );
   }
 
   goToConfg() {
