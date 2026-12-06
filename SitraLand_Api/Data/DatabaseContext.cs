@@ -67,6 +67,7 @@ namespace SitraLand_Api.Data
 
             builder.Entity<CustomProductCollection>(entity =>
             {
+                entity.HasKey(x => x.CollectionId);
                 entity.Property(x => x.Title).HasMaxLength(120).IsRequired();
                 entity.Property(x => x.Subtitle).HasMaxLength(300);
                 entity.Property(x => x.DisplayMode).HasMaxLength(20).IsRequired();
