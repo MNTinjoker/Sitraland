@@ -34,16 +34,22 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
   ) { }
 
   async ngOnInit() {
+    await this.loadRoles();
+    // Load a useful default view instead of showing an unexplained empty table.
+    await this.getUsers('admin');
+  }
+
+  async loadRoles(): Promise<void> {
+    this.rolesLoadError = false;
     try {
       const roles: any = await this.mainService.getRoles().toPromise();
-      this.roles = roles?.data || [];
+      this.roles = Array.isArray(roles?.data) ? roles.data : [];
+      if (!this.roles.length) this.rolesLoadError = true;
     } catch {
       this.rolesLoadError = true;
       this.utilService.showNotify('خطا در دریافت نقش‌های کاربران', 'error');
     }
-
-    // Load a useful default view instead of showing an unexplained empty table.
-    await this.getUsers('admin');
+    this.changeDetectorRef.markForCheck();
   }
 
   ngOnDestroy() {
