@@ -1,0 +1,1 @@
+import {NgModule} from '@angular/core';import {CommonModule} from '@angular/common';import {CustomCollectionsComponent} from './custom-collections.component';import {ShareModule} from 'src/app/share/share.module';@NgModule({declarations:[CustomCollectionsComponent],imports:[CommonModule,ShareModule],exports:[CustomCollectionsComponent]})export class CustomCollectionsModule{}

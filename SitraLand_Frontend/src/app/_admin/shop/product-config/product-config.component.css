@@ -113,3 +113,5 @@
 /* Explicit main-image removal state in the product editor. */
 .main-image-removal-note{width:100%;margin:.35rem 0 0;color:#a34c45;font-size:.78rem;text-align:center}
 .restore-image-button{padding:.35rem .65rem;border:1px solid #d8e4e9;border-radius:8px;background:#f4f8fa;color:#356b82}
+
+.custom-membership-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.65rem}.custom-membership-item{display:flex;align-items:center;gap:.65rem;padding:.75rem;border:1px solid #e1e9ed;border-radius:11px;cursor:pointer}.custom-membership-item input{width:18px;height:18px;flex:0 0 18px}.custom-membership-item strong,.custom-membership-item small{display:block}.custom-membership-item small{color:#687984;font-size:.75rem;margin-top:.2rem}

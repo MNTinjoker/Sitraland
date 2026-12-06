@@ -36,6 +36,10 @@ const routes: Routes = [
     canActivate: [AuthGuard]
   },
   {
+    path: 'admin/custom-collections', loadChildren: () => import('./_admin/custom-collections/custom-collections.module').then(m => m.CustomCollectionsModule),
+    canActivate: [AuthGuard]
+  },
+  {
     path: 'admin/site-settings', loadChildren: () => import('./_admin/site-settings/site-settings.module').then(m => m.SiteSettingsModule),
     canActivate: [AuthGuard]
   },

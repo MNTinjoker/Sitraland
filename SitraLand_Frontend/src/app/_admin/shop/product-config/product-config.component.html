@@ -49,6 +49,17 @@
       </div>
     </section>
 
+    <section class="editor-section custom-membership-section">
+      <div class="section-heading"><div class="section-icon"><i class="fa fa-th-large"></i></div><div><h3>مجموعه‌های سفارشی</h3><p>انتخاب کنید این محصول در کدام کارت‌های منتخب صفحه اصلی نمایش داده شود. دسته‌بندی اصلی محصول تغییر نمی‌کند.</p></div></div>
+      <div class="custom-membership-list" *ngIf="customCollections.length; else noCustomCollections">
+        <label class="custom-membership-item" *ngFor="let collection of customCollections">
+          <input type="checkbox" [checked]="isCustomCollectionSelected(collection.id)" (change)="toggleCustomCollection(collection.id, $any($event.target).checked)">
+          <span><strong>{{collection.title}}</strong><small>{{collection.isActive ? 'فعال در صفحه اصلی' : 'غیرفعال'}}</small></span>
+        </label>
+      </div>
+      <ng-template #noCustomCollections><p class="text-muted mb-0">هنوز مجموعه‌ای ساخته نشده است؛ ابتدا از بخش «کارت‌های سفارشی» یک مجموعه بسازید.</p></ng-template>
+    </section>
+
     <section class="editor-section">
       <div class="section-heading">
         <div class="section-icon"><i class="fa fa-align-right"></i></div>

@@ -17,6 +17,10 @@ describe('ProductConfigComponent', () => {
   });
 
   beforeEach(() => {
+    const mainService = TestBed.inject(MainService);
+    vi.spyOn(mainService, 'getAdminCustomCollections').mockReturnValue(of({ data: [] }) as any);
+    vi.spyOn(mainService, 'getProductCustomCollections').mockReturnValue(of({ data: [] }) as any);
+    vi.spyOn(mainService, 'setProductCustomCollections').mockReturnValue(of({ data: 1 }) as any);
     fixture = TestBed.createComponent(ProductConfigComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

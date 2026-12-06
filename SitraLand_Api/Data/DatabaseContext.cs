@@ -15,6 +15,8 @@ namespace SitraLand_Api.Data
         public DbSet<BasketItem> BasketItems { get; set; }
         public DbSet<ProductGallery> ProductGallerys { get; set; }
         public DbSet<SiteSetting> SiteSettings { get; set; }
+        public DbSet<CustomProductCollection> CustomProductCollections { get; set; }
+        public DbSet<CustomProductCollectionItem> CustomProductCollectionItems { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -63,6 +65,21 @@ namespace SitraLand_Api.Data
                 entity.HasIndex(p => p.IsActive);
             });
 
+            builder.Entity<CustomProductCollection>(entity =>
+            {
+                entity.HasKey(x => x.CollectionId);
+                entity.Property(x => x.Title).HasMaxLength(120).IsRequired();
+                entity.Property(x => x.Subtitle).HasMaxLength(300);
+                entity.Property(x => x.DisplayMode).HasMaxLength(20).IsRequired();
+                entity.HasIndex(x => new { x.IsActive, x.SortOrder });
+            });
+            builder.Entity<CustomProductCollectionItem>(entity =>
+            {
+                entity.HasKey(x => new { x.CollectionId, x.ProductId });
+                entity.HasIndex(x => new { x.ProductId, x.CollectionId });
+                entity.HasOne(x => x.Collection).WithMany(x => x.Items).HasForeignKey(x => x.CollectionId).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
+            });
             builder.Entity<SiteSetting>(entity =>
             {
                 entity.HasIndex(s => s.Key).IsUnique();

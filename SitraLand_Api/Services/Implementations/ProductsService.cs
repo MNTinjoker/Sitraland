@@ -179,7 +179,7 @@ namespace SitraLand_Api.Services.Implementations
                     await _databaseContext.Products.AddAsync(product);
                     await _databaseContext.SaveChangesAsync();
                     result.Message = "Success";
-                    result.Data = 1;
+                    result.Data = product.ProductId;
                     result.Code = (int)HttpStatusCode.OK;
                     return result;
                 }

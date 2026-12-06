@@ -1,0 +1,1 @@
+import {NgModule} from '@angular/core';import {RouterModule,Routes} from '@angular/router';import {AdminCustomCollectionsComponent} from './custom-collections.component';const routes:Routes=[{path:'',component:AdminCustomCollectionsComponent}];@NgModule({imports:[RouterModule.forChild(routes)],exports:[RouterModule]})export class CustomCollectionsRoutingModule{}
