@@ -89,3 +89,17 @@
 .simple-carousel-container { border-color:var(--detail-line)!important; background:#f7fafb!important; }
 .thumb.product-gallery__carousel-item--active { border-color:var(--detail-brand)!important; }
 
+
+
+/* Phase 3 storefront journey refinement */
+.product-box { border-radius:22px!important; }
+.product-box>.col-lg-5>img:first-child { cursor:zoom-in; transition:box-shadow .18s ease; }
+.product-box>.col-lg-5>img:first-child:focus-visible,
+.thumb:focus-visible { outline:3px solid rgba(53,107,130,.35); outline-offset:3px; }
+.product-stock-available { background:#e8f5ed!important; color:#287a55!important; }
+.product-stock-unavailable { display:inline-flex; padding:.25rem .7rem; border-radius:999px; background:#fceced; color:#b54747!important; }
+.product-inquiry-price { color:#916019!important; }
+.product-quantity-row { align-items:center; }
+.quantity-control button { min-width:38px; min-height:38px; }
+.product-box .btn-danger:focus-visible,.view-cart-link:focus-visible { outline:3px solid rgba(53,107,130,.32); outline-offset:3px; }
+@media(max-width:767px) { .product-box>.col-lg-5>img:first-child { max-height:300px!important; } }
