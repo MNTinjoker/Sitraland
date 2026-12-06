@@ -2267,25 +2267,49 @@ app-navbar > div > header > #nav {
   z-index: 1000 !important;
 }
 
-/* The desktop admin rail is fixed at the right edge, so reserve its width
-   in the route workspace instead of allowing it to cover page content. */
+/* Admin workspace: explicitly reserve the physical right-hand rail.
+   Do not rely on logical inline padding here: route components may set their
+   own direction, which previously placed the workspace under the rail. */
 @media (min-width: 1025px) {
-  body:has(.admin-toolbar) .route-content {
-    box-sizing: border-box;
-    padding-inline-start: 240px;
+  app-navbar nav.admin-toolbar {
+    position: fixed !important;
+    top: var(--sitra-nav-height, 68px) !important;
+    right: 0 !important;
+    left: auto !important;
+    width: 224px !important;
+    min-width: 224px !important;
+    max-width: 224px !important;
+    height: auto !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(app-navbar nav.admin-toolbar) .route-content {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-right: 244px !important;
+    padding-left: 1rem !important;
   }
 }
 
-/* At tablet/mobile widths the admin toolbar is part of the normal flow
-   immediately below the sticky header; it must not add a second header gap. */
+/* On tablet/mobile the admin menu becomes a horizontal strip above content. */
 @media (max-width: 1024px) {
-  app-navbar .admin-toolbar {
-    margin-block-start: 0 !important;
+  app-navbar nav.admin-toolbar {
+    position: sticky !important;
     top: var(--sitra-nav-height, 68px) !important;
+    right: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
   }
 
-  body:has(.admin-toolbar) .route-content {
-    padding-block-start: 0;
+  body:has(app-navbar nav.admin-toolbar) .route-content {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    padding: 0 .75rem !important;
   }
 }
 
