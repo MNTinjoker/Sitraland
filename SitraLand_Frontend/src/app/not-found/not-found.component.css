@@ -1,0 +1,141 @@
+.not-found-page {
+  display: grid;
+  place-items: center;
+  min-height: min(72vh, 760px);
+  padding: 48px 20px;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(120, 169, 187, .18), transparent 34%),
+    #f4f7f9;
+  color: #20323d;
+}
+
+.not-found-card {
+  width: min(100%, 620px);
+  padding: clamp(28px, 6vw, 56px);
+  text-align: center;
+  background: #fff;
+  border: 1px solid #e1e9ed;
+  border-radius: 28px;
+  box-shadow: 0 24px 70px rgba(32, 50, 61, .09);
+}
+
+.not-found-illustration {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 190px;
+  height: 150px;
+  margin: 0 auto 28px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #e8f1f5, #f4f7f9);
+}
+
+.not-found-number {
+  z-index: 1;
+  color: #356b82;
+  font-size: 58px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.not-found-orbit {
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  border: 1px solid rgba(53, 107, 130, .2);
+  border-radius: 50%;
+}
+
+.not-found-eyebrow {
+  margin: 0 0 10px;
+  color: #688392;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.not-found-card h1 {
+  margin: 0;
+  color: #20323d;
+  font-size: clamp(23px, 4vw, 30px);
+  font-weight: 800;
+}
+
+.not-found-description {
+  max-width: 440px;
+  margin: 16px auto 28px;
+  color: #687984;
+  font-size: 15px;
+  line-height: 2;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.not-found-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.not-found-actions a:hover {
+  transform: translateY(-2px);
+}
+
+.not-found-primary {
+  color: #fff !important;
+  background: #356b82;
+  box-shadow: 0 8px 20px rgba(53, 107, 130, .2);
+}
+
+.not-found-primary:hover {
+  color: #fff !important;
+  background: #23495c;
+}
+
+.not-found-secondary {
+  color: #356b82 !important;
+  border: 1px solid #d5e2e8;
+  background: #fff;
+}
+
+.not-found-secondary:hover {
+  color: #23495c !important;
+  background: #f4f7f9;
+}
+
+@media (max-width: 480px) {
+  .not-found-page {
+    min-height: 65vh;
+    padding: 28px 14px;
+  }
+
+  .not-found-card {
+    border-radius: 20px;
+  }
+
+  .not-found-actions {
+    flex-direction: column;
+  }
+
+  .not-found-actions a {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .not-found-actions a {
+    transition: none;
+  }
+}

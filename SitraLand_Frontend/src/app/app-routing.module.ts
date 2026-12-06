@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AuthGuard } from './auth.guard';
+import { NotFoundComponent } from './not-found/not-found.component';
 
 // constructor(
 //   private http: HttpClient
@@ -58,6 +59,8 @@ const routes: Routes = [
   { path: 'signup', loadChildren: () => import('./user-registration/signup/signup.module').then(m => m.SignupModule) },
   { path: 'login', loadChildren: () => import('./user-registration/login/login.module').then(m => m.LoginModule) },
   { path: 'about-site/:id', loadChildren: () => import('./about-site/about-site.module').then(m => m.AboutSiteModule) },
+  // Keep the wildcard last so every known route above retains its current behavior.
+  { path: '**', component: NotFoundComponent }
 ];
 
 @NgModule({
