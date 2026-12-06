@@ -14,7 +14,8 @@
           <div class="product-box row text-end">
             <div class="col-lg-5 col-12">
               <img *ngIf="mainImage" class="w-100 pointer" [src]="server + mainImage" [alt]="productDetail.productName" appImageFallback
-                (click)="open(mainImage)">
+                role="button" tabindex="0" [attr.aria-label]="'نمایش بزرگ تصویر ' + productDetail.productName"
+                (click)="open(mainImage)" (keydown.enter)="open(mainImage)" (keydown.space)="$event.preventDefault(); open(mainImage)">
               <div *ngIf="!mainImage" class="w-100 text-center border rounded p-5 text-gray">
                 تصویری برای این محصول ثبت نشده است
               </div>
@@ -24,14 +25,15 @@
                     <ng-template carouselSlide [id]="image">
                       <img [src]="server + image" [alt]="'تصویر دیگر ' + productDetail.productName" class="thumb pointer" appImageFallback
                         [ngClass]="{'product-gallery__carousel-item--active': mainImage === image}"
-                        (click)="changeimage(image)" />
+                        role="button" tabindex="0" [attr.aria-label]="'نمایش تصویر ' + productDetail.productName"
+                        (click)="changeimage(image)" (keydown.enter)="changeimage(image)" (keydown.space)="$event.preventDefault(); changeimage(image)" />
                     </ng-template>
                   </ng-container>
                 </owl-carousel-o>
               </div>
             </div>
             <div class="col-lg-7 col-12">
-              <h5 class="title-vod product-title mb-3">{{productDetail.productName}}</h5>
+              <h1 class="title-vod product-title mb-3">{{productDetail.productName}}</h1>
               <h6 class="title-vod mb-1">ویژگی‌ها:</h6>
               <p class="product-info border-bottom pb-2 mb-3" [innerHTML]="productDetail.productDescription"></p>
               <h6 *ngIf="productDetail.extraDetails" class="title-vod mb-1">توضیحات تکمیلی:</h6>

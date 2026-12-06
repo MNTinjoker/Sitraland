@@ -541,3 +541,19 @@
  .checkout-step-number { width:30px!important; height:30px!important; flex-basis:30px!important; }
 }
 
+
+
+/* Phase 3 storefront journey refinement */
+.checkout-page { padding-bottom:3.5rem!important; }
+.checkout-page .checkout-card { border-radius:19px!important; }
+.checkout-page .checkout-primary-button,.checkout-page .checkout-back-button { min-height:46px; font-weight:900; }
+.checkout-page .checkout-field .form-control { min-height:46px; }
+.checkout-page .checkout-field textarea.form-control { min-height:112px; }
+.checkout-page .checkout-field .form-control:focus-visible,
+.checkout-page .checkout-actions button:focus-visible,
+.checkout-page .checkout-confirm-actions button:focus-visible { outline:2px solid var(--checkout-brand); outline-offset:2px; }
+.checkout-page .checkout-hint { border-radius:12px; line-height:1.9; }
+.checkout-page .checkout-product { align-items:center; }
+.checkout-page .checkout-product img { object-fit:contain; }
+.checkout-page .checkout-success { border-color:#cfe3d6!important; }
+@media(max-width:767px) { .checkout-page { padding-bottom:6rem!important; } .checkout-page .checkout-actions { bottom:calc(.5rem + env(safe-area-inset-bottom)); } }

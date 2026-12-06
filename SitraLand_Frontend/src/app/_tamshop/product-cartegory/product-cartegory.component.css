@@ -344,3 +344,27 @@ li {
     width: 100%;
   }
 }
+
+
+/* Phase 3 storefront journey refinement */
+:host ::ng-deep .p-dataview .p-dataview-header { position:relative; }
+.category-sort-select { min-width:190px; }
+.category-filter-list { display:flex; flex-wrap:wrap; align-items:center; }
+.category-filter-list li { list-style:none; }
+.product-card { overflow:hidden; min-width:0; transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
+.product-card:focus-visible { outline:3px solid rgba(53,107,130,.32); outline-offset:3px; }
+.product-card-media { position:relative; }
+.product-card-media img { width:100%; height:clamp(150px,18vw,220px); object-fit:contain; }
+.product-card-name { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:3.5em; }
+.product-card-footer { gap:.55rem; }
+.product-card-price small { font-size:.7em; font-weight:600; }
+.stock-badge { border:1px solid rgba(255,255,255,.7); }
+:host ::ng-deep .p-paginator .p-paginator-page:focus-visible,
+:host ::ng-deep .p-paginator button:focus-visible { outline:2px solid #356b82; outline-offset:2px; }
+@media(max-width:767px) {
+ .category-filter-list { flex-wrap:nowrap; overflow-x:auto; padding-bottom:.35rem!important; scrollbar-width:thin; }
+ .category-filter-list li { flex:0 0 auto; }
+ .category-sort-select { width:100%; }
+ .product-card-media img { height:clamp(125px,36vw,180px); }
+}
+@media(prefers-reduced-motion:reduce) { .product-card,.product-card-media img,.product-card-add { transition:none!important; } }
