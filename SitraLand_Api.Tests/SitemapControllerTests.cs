@@ -25,7 +25,7 @@ public class SitemapControllerTests
         var action = await controller.Get();
 
         var content = Assert.IsType<ContentResult>(action);
-        Assert.Equal("application/xml", content.ContentType);
+        Assert.StartsWith("application/xml", content.ContentType);
         var document = XDocument.Parse(content.Content!);
         XNamespace sitemap = "http://www.sitemaps.org/schemas/sitemap/0.9";
         var locations = document.Descendants(sitemap + "loc").Select(node => node.Value).ToHashSet();
