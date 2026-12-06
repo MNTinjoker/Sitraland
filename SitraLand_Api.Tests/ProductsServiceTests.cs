@@ -173,6 +173,59 @@ public class ProductsServiceTests
     }
 
     [Fact]
+    public async Task DeleteProductGalleryImage_PreservesFileWhenAnotherProductStillReferencesIt()
+    {
+        using var database = new TestDatabase();
+        var sharedImagePath = $"Products/shared-{Guid.NewGuid():N}.png";
+        var imageFilePath = Path.Combine("Files", sharedImagePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(imageFilePath)!);
+        await File.WriteAllBytesAsync(imageFilePath, new byte[] { 1, 2, 3 });
+
+        try
+        {
+            database.Context.Products.AddRange(
+                new Product
+                {
+                    ProductId = 31,
+                    ProductName = "First product",
+                    ProductDescription = "First description",
+                    Price = 1000,
+                    Count = 2,
+                    IsActive = true,
+                    ImageFolderPath = sharedImagePath
+                },
+                new Product
+                {
+                    ProductId = 32,
+                    ProductName = "Second product",
+                    ProductDescription = "Second description",
+                    Price = 1200,
+                    Count = 3,
+                    IsActive = true,
+                    ImageFolderPath = sharedImagePath
+                });
+            database.Context.ProductGallerys.AddRange(
+                new ProductGallery { ProductId = 31, ImageFolderPath = new List<string> { sharedImagePath, "Products/first-extra.png" } },
+                new ProductGallery { ProductId = 32, ImageFolderPath = new List<string> { sharedImagePath } });
+            await database.Context.SaveChangesAsync();
+
+            var result = await CreateService(database).DeleteProductGalleryImage(31, sharedImagePath);
+
+            var remainingProduct = await database.Context.Products.AsNoTracking().SingleAsync(p => p.ProductId == 32);
+            Assert.Equal(200, result.Code);
+            Assert.Equal(sharedImagePath, remainingProduct.ImageFolderPath);
+            Assert.True(File.Exists(imageFilePath));
+        }
+        finally
+        {
+            if (File.Exists(imageFilePath))
+            {
+                File.Delete(imageFilePath);
+            }
+        }
+    }
+
+    [Fact]
     public async Task GetProduct_ReturnsListShapedDataForTheFrontendContract()
     {
         using var database = new TestDatabase();
