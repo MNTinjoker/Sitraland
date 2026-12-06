@@ -27,7 +27,7 @@
 
     <footer *ngIf="!loading && !loadError && totalCount > pageSize" class="pagination">
       <button class="btn btn-outline-secondary" (click)="previous()" [disabled]="page===1">قبلی</button>
-      <span>صفحه {{page}} از {{Math.ceil(totalCount / pageSize)}}</span>
+      <span>صفحه {{page}} از {{totalPages}}</span>
       <button class="btn btn-outline-secondary" (click)="next()" [disabled]="page*pageSize>=totalCount">بعدی</button>
     </footer>
   </div>
