@@ -211,7 +211,8 @@ app.MapControllers();
 // download the whole page for a photo that does not exist.
 app.MapWhen(x =>
     x.Request.Path.Value?.StartsWith("/api", StringComparison.OrdinalIgnoreCase) == false &&
-    x.Request.Path.Value?.StartsWith("/images", StringComparison.OrdinalIgnoreCase) == false,
+    x.Request.Path.Value?.StartsWith("/images", StringComparison.OrdinalIgnoreCase) == false &&
+    !x.Request.Path.Equals("/sitemap.xml", StringComparison.OrdinalIgnoreCase),
     builder =>
 {
     builder.UseSpa(spa =>
