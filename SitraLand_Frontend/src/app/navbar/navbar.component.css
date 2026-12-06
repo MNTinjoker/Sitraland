@@ -1326,9 +1326,12 @@ footer {
 @media (min-width: 1025px) {
   nav.admin-toolbar {
     position: fixed !important;
-    inset-block: var(--sitra-nav-height, 60px) 0 !important;
+    top: var(--sitra-nav-height, 60px) !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
     inset-inline-start: auto !important;
-    inset-inline-end: 0 !important;
+    inset-inline-end: auto !important;
     width: 224px !important;
     min-width: 224px !important;
     max-width: 224px !important;
