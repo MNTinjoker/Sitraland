@@ -119,7 +119,7 @@ export class UserManagmentComponent implements OnInit, OnDestroy {
 
   async resetUserPassword() {
     if (this.resettingPassword || !this.model.name) return;
-    const passwordPolicy = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{6,100}$/;
+    const passwordPolicy = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,100}$/;
     if (!passwordPolicy.test(this.newPassword) || this.newPassword !== this.confirmPassword) {
       this.utilService.showNotify('رمز باید حداقل ۶ کاراکتر و شامل حروف کوچک، حروف بزرگ و عدد باشد؛ تکرار رمز هم باید یکسان باشد.', 'error');
       return;
