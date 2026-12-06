@@ -2321,3 +2321,52 @@ html {
 .route-content :where([id]) {
   scroll-margin-block-start: calc(var(--sitra-nav-height, 68px) + .75rem);
 }
+
+
+
+/* Admin workspace layout: fixed rail + centered content in the remaining canvas.
+   Keep the rail stationary during document scrolling and prevent an inner rail
+   scrollbar; the current admin navigation fits within the viewport. */
+@media (min-width: 1025px) {
+  app-navbar nav.admin-toolbar {
+    position: fixed !important;
+    top: var(--sitra-nav-height, 68px) !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    width: 224px !important;
+    min-width: 224px !important;
+    max-width: 224px !important;
+    height: calc(100dvh - var(--sitra-nav-height, 68px)) !important;
+    max-height: calc(100dvh - var(--sitra-nav-height, 68px)) !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+  }
+
+  body:has(app-navbar nav.admin-toolbar) .route-content {
+    box-sizing: border-box !important;
+    width: calc(100% - 256px) !important;
+    max-width: 1600px !important;
+    margin-right: 240px !important;
+    margin-left: auto !important;
+    padding: 0 1rem !important;
+  }
+
+  body:has(app-navbar nav.admin-toolbar) .route-content > * {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 1024px) {
+  app-navbar nav.admin-toolbar {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+
+  body:has(app-navbar nav.admin-toolbar) .route-content {
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 .75rem !important;
+  }
+}
