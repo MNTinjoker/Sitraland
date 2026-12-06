@@ -71,6 +71,14 @@ namespace SitraLand_Api.Migrations
                         .HasForeignKey("BasketId").OnDelete(DeleteBehavior.Cascade).IsRequired();
                 });
 
+            modelBuilder.Entity("SitraLand_Api.Data.Basket", b =>
+                {
+                    b.HasOne("SitraLand_Api.Data.ApiUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
             modelBuilder.Entity("SitraLand_Api.Data.Basket", b => b.Navigation("Items"));
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -306,6 +314,10 @@ namespace SitraLand_Api.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("Titles")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -317,6 +329,8 @@ namespace SitraLand_Api.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("BasketId");
+
+                    b.HasIndex("UserId");
 
                     b.HasIndex("RequestId")
                         .IsUnique()
