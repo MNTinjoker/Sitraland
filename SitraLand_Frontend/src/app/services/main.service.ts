@@ -43,6 +43,13 @@ export class MainService {
   saveProductGallery(data: any) { return this.http.post(this.url + '/api/products/saveProductGallery', data, this.jsonHeaders); }
   deleteProductGalleryImage(productId: number, imagePath: string) { return this.http.post<any>(this.url + '/api/products/deleteProductGalleryImage', { productId, imagePath }, this.jsonHeaders); }
   setMainGalleryImage(productId: number, imagePath: string) { return this.http.post<any>(this.url + '/api/products/setMainGalleryImage', { productId, imagePath }, this.jsonHeaders); }
+  getCustomCollections() { return this.http.get<any>(this.url + '/api/customCollections/public', this.jsonHeaders); }
+  getAdminCustomCollections() { return this.http.get<any>(this.url + '/api/customCollections/admin', this.jsonHeaders); }
+  saveCustomCollection(data: any) { return this.http.post<any>(this.url + '/api/customCollections/save', data, this.jsonHeaders); }
+  deleteCustomCollection(id: number) { return this.http.post<any>(this.url + '/api/customCollections/delete/' + id, {}, this.jsonHeaders); }
+  setCollectionProducts(collectionId: number, productIds: number[]) { return this.http.post<any>(this.url + '/api/customCollections/' + collectionId + '/products', { productIds }, this.jsonHeaders); }
+  getProductCustomCollections(productId: number) { return this.http.get<any>(this.url + '/api/customCollections/product/' + productId, this.jsonHeaders); }
+  setProductCustomCollections(productId: number, collectionIds: number[]) { return this.http.post<any>(this.url + '/api/customCollections/product/' + productId, { collectionIds }, this.jsonHeaders); }
   getSiteSettings() { return this.http.get<any>(this.url + '/api/siteSettings/getSettings', this.jsonHeaders); }
   saveSiteSetting(data: any) { return this.http.post<any>(this.url + '/api/siteSettings/saveSetting', data, this.jsonHeaders); }
   saveCategory(data: any) { return this.http.post<any>(this.url + '/api/products/saveCategory', data, this.jsonHeaders); }
