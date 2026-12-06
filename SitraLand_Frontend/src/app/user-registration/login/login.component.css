@@ -21,3 +21,10 @@
 .shaking-border{border-color:#c65c5c!important;box-shadow:0 0 0 3px rgba(198,92,92,.1)}
 @media(max-width:576px){.auth-page{min-height:calc(100vh - var(--sitra-nav-height,60px));padding:1.3rem .65rem 5rem}.auth-card{border-radius:17px;padding:1.3rem}.auth-card h1{font-size:1.2rem}}
 @media(prefers-reduced-motion:reduce){.auth-card *{transition:none!important}}
+
+
+/* Phase 3 storefront journey refinement */
+.auth-page { padding-top:calc(var(--sitra-nav-height,68px) + 2rem)!important; }
+.auth-card { box-shadow:0 16px 42px rgba(35,73,92,.09)!important; }
+.auth-submit:focus-visible,.auth-switch a:focus-visible { outline:3px solid rgba(53,107,130,.28); outline-offset:3px; }
+@media(max-width:576px) { .auth-page { padding-top:calc(var(--sitra-nav-height,60px) + 1rem)!important; padding-bottom:6rem!important; } }
