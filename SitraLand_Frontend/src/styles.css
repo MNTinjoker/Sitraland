@@ -12,26 +12,29 @@
  */
 
 
- @font-face {
-   font-family: 'myFont';
-    src: url('assets/fonts/IRANSans.woff2') format('woff2');
-   font-style: normal;
-   font-weight: normal;
- }
+@font-face {
+  font-family: 'myFont';
+  src: url('assets/fonts/IRANSans.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+}
 
- @font-face {
-   font-family: 'yekan-medium';
-    src: url('assets/fonts/IRANSans.woff2') format('woff2');
-   font-style: normal;
-   font-weight: normal;
- }
+@font-face {
+  font-family: 'yekan-medium';
+  src: url('assets/fonts/IRANSans.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+}
 
- @font-face {
-   font-family: 'yekan-bold';
-   src: format('truetype'), url('assets/fonts/iranyekanwebboldfanum.woff') format('woff'), url('assets/fonts/iranyekanwebmediumfanum.woff') format('woff2');
-   font-style: normal;
-   font-weight: normal;
- }
+@font-face {
+  font-family: 'yekan-bold';
+  src: url('assets/fonts/iranyekanwebboldfanum.woff') format('woff');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
 
  body {
    /* background-color: #929292 !important; */
@@ -1630,4 +1633,36 @@ body:has(.admin-toolbar) :is(a,button,input,select,textarea,[tabindex]):focus-vi
  body:has(.admin-toolbar) .admin-page-header{align-items:stretch;gap:.75rem}
  body:has(.admin-toolbar) .admin-page-header>:is(button,.btn){width:100%}
  body:has(.admin-toolbar) :is(.products-table-wrap,.orders-table-wrap){overflow-x:auto;overscroll-behavior-inline:contain}
+}
+
+
+/* Phase 2 - canonical token foundation */
+:root, body.sl-v2 {
+  --sitra-primary: #356b82;
+  --sitra-primary-dark: #23495c;
+  --sitra-primary-light: #78a9bb;
+  --sitra-primary-soft: #e8f1f5;
+  --sitra-accent: #78a9bb;
+  --sitra-accent-dark: #4f8297;
+  --sitra-accent-soft: #edf4f7;
+  --sitra-neutral-900: #20323d;
+  --sitra-neutral-700: #40545f;
+  --sitra-neutral-500: #687984;
+  --sitra-neutral-300: #cbd9df;
+  --sitra-neutral-200: #e1e9ed;
+  --sitra-neutral-100: #f4f7f9;
+  --sitra-surface: #fff;
+  --sitra-page: #f4f7f9;
+  --sitra-radius: 18px;
+  --sitra-radius-sm: 10px;
+  --sitra-shadow: 0 8px 24px rgba(35,73,92,.08);
+  --sitra-shadow-lg: 0 18px 42px rgba(35,73,92,.14);
+  --sitra-touch: 44px;
+}
+body.sl-v2 {
+  font-family: 'yekan-medium','myFont',Tahoma,sans-serif !important;
+  font-size: 14px !important;
+  line-height: 1.85 !important;
+  color: var(--sitra-neutral-900) !important;
+  background: var(--sitra-page) !important;
 }
