@@ -120,7 +120,7 @@ jobs:
               pageErrors: results.filter(x => x.pageErrors.length).map(x => ({ url: x.url, errors: x.pageErrors }))
             }, null, 2));
             const failures = results.filter(x =>
-              x.status === null || x.status >= 500 || x.navigationError || x.pageErrors.length
+              x.status === null || (x.status >= 400 && ![401, 403].includes(x.status)) || x.navigationError || x.pageErrors.length
             );
             if (failures.length) process.exitCode = 1;
           })().catch(error => {
@@ -151,10 +151,9 @@ jobs:
 
       - name: Install Lighthouse and Chromium
         run: |
-          npm install --no-save lighthouse
-          sudo apt-get update
-          sudo apt-get install -y chromium-browser || sudo apt-get install -y chromium
-          echo "CHROME_BIN=$(command -v chromium-browser || command -v chromium)" >> "$GITHUB_ENV"
+          npm install --no-save lighthouse playwright
+          npx playwright install --with-deps chromium
+          echo "CHROME_BIN=$(node -e \"process.stdout.write(require('playwright').chromium.executablePath())\")" >> "$GITHUB_ENV"
 
       - name: Discover representative live routes
         env:
