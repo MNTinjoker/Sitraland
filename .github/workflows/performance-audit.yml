@@ -31,8 +31,8 @@ jobs:
 
       - name: Install browser
         run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npm install --prefix /tmp/perf-audit --no-save playwright
+          /tmp/perf-audit/node_modules/.bin/playwright install --with-deps chromium
 
       - name: Run public and protected-route checks
         env:
@@ -128,7 +128,7 @@ jobs:
             process.exitCode = 1;
           });
           NODE
-          node route-audit.cjs
+          NODE_PATH=/tmp/perf-audit/node_modules node route-audit.cjs
 
       - name: Upload route audit report
         if: always()
@@ -151,9 +151,10 @@ jobs:
 
       - name: Install Lighthouse and Chromium
         run: |
-          npm install --no-save lighthouse playwright
-          npx playwright install --with-deps chromium
-          echo "CHROME_BIN=$(node -e \"process.stdout.write(require('playwright').chromium.executablePath())\")" >> "$GITHUB_ENV"
+          npm install --prefix /tmp/perf-audit --no-save lighthouse playwright
+          /tmp/perf-audit/node_modules/.bin/playwright install --with-deps chromium
+          echo "CHROME_BIN=$(node -e \"process.stdout.write(require('/tmp/perf-audit/node_modules/playwright').chromium.executablePath())\")" >> "$GITHUB_ENV"
+          echo "LIGHTHOUSE_BIN=/tmp/perf-audit/node_modules/.bin/lighthouse" >> "$GITHUB_ENV"
 
       - name: Discover representative live routes
         env:
@@ -189,7 +190,7 @@ jobs:
             index=$((index + 1))
             safe=$(printf '%s' "$url" | sed 's#https\?://##; s#[^A-Za-z0-9._-]#_#g')
             echo "Lighthouse mobile: $url"
-            npx lighthouse "$url" --chrome-path="$CHROME_BIN" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output=html --output-path="lighthouse-reports/${index}-${safe}-mobile" --quiet
+            "$LIGHTHOUSE_BIN" "$url" --chrome-path="$CHROME_BIN" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output=html --output-path="lighthouse-reports/${index}-${safe}-mobile" --quiet
             echo "Lighthouse desktop: $url"
             npx lighthouse "$url" --preset=desktop --chrome-path="$CHROME_BIN" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output=html --output-path="lighthouse-reports/${index}-${safe}-desktop" --quiet
           done < lighthouse-urls.txt
