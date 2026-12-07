@@ -153,7 +153,8 @@ jobs:
         run: |
           npm install --prefix /tmp/perf-audit --no-save lighthouse playwright
           /tmp/perf-audit/node_modules/.bin/playwright install --with-deps chromium
-          CHROME_BIN=$(node -p "require('/tmp/perf-audit/node_modules/playwright').chromium.executablePath()")
+          CHROME_BIN=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux64/chrome' -print -quit)
+          test -x "$CHROME_BIN"
           echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
           echo "LIGHTHOUSE_BIN=/tmp/perf-audit/node_modules/.bin/lighthouse" >> "$GITHUB_ENV"
 
