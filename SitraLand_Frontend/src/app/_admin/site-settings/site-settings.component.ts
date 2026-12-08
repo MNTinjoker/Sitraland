@@ -18,6 +18,12 @@ export class SiteSettingsComponent implements OnInit {
   loading = true;
   loadError = false;
   savingKey: string | null = null;
+  migrationInventory: any = null;
+  migrationLoading = false;
+  migrationRunning = false;
+  migrationPauseRequested = false;
+  migrationProgress = { total: 0, processed: 0, converted: 0, noSavings: 0, failed: 0, missing: 0, skipped: 0 };
+  migrationErrors: any[] = [];
   server = environment.url + '/images/';
 
   // Selected files/base64 previews per key/category
