@@ -18,6 +18,12 @@ export class SiteSettingsComponent implements OnInit {
   loading = true;
   loadError = false;
   savingKey: string | null = null;
+  migrationInventory: any = null;
+  migrationLoading = false;
+  migrationRunning = false;
+  migrationPauseRequested = false;
+  migrationProgress = { total: 0, processed: 0, converted: 0, noSavings: 0, failed: 0, missing: 0, skipped: 0 };
+  migrationErrors: any[] = [];
   server = environment.url + '/images/';
 
   // Selected files/base64 previews per key/category
@@ -157,6 +163,104 @@ export class SiteSettingsComponent implements OnInit {
       this.savingKey = null;
       this.cdr.markForCheck();
     }
+  }
+
+
+  async loadImageMigrationInventory(): Promise<void> {
+    this.migrationLoading = true;
+    this.cdr.markForCheck();
+    try {
+      this.migrationInventory = await this.mainService.getImageMigrationInventory().toPromise();
+    } catch (e: any) {
+      this.utilService.showNotify(e?.error?.message || 'دریافت فهرست تصاویر ناموفق بود', 'error');
+    } finally {
+      this.migrationLoading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  async startImageMigration(): Promise<void> {
+    if (this.migrationRunning) return;
+    if (!this.migrationInventory) await this.loadImageMigrationInventory();
+    const files: any[] = this.migrationInventory?.files || [];
+    if (!files.length) {
+      this.utilService.showNotify('تصویر قابل مهاجرتی پیدا نشد.', 'success');
+      return;
+    }
+
+    const confirmation = await this.utilService.sweetAlert({
+      message: 'نسخه WebP در کنار فایل اصلی ساخته می‌شود. فایل اصلی حذف نمی‌شود و فقط پس از اعتبارسنجی، ارجاع تصاویر فعلی سایت تغییر می‌کند. تصاویر سفارش‌های قبلی دست‌نخورده می‌مانند. ادامه می‌دهید؟'
+    });
+    if (!confirmation || !confirmation.value) return;
+
+    this.migrationRunning = true;
+    this.migrationPauseRequested = false;
+    this.migrationErrors = [];
+    this.migrationProgress = {
+      total: files.length, processed: 0, converted: 0, noSavings: 0, failed: 0, missing: 0, skipped: 0
+    };
+    this.cdr.markForCheck();
+
+    try {
+      for (const item of files) {
+        if (this.migrationPauseRequested) break;
+        try {
+          const imageBlob: Blob = await this.mainService.getImageForMigration(item.path).toPromise();
+          const fileName = item.path.split('/').pop() || 'legacy-image.jpg';
+          const extension = fileName.split('.').pop()?.toLowerCase();
+          const mimeType = imageBlob.type || (extension === 'png' ? 'image/png' : 'image/jpeg');
+          const sourceFile = new File([imageBlob], fileName, { type: mimeType });
+          const optimized = await this.imageOptimization.optimize(sourceFile, {
+            maxDimension: 1600,
+            quality: 0.86
+          });
+
+          if (!optimized.optimized || optimized.file.type !== 'image/webp') {
+            this.migrationProgress.noSavings++;
+          } else {
+            const parts = optimized.dataUrl.split(',');
+            const base64 = parts.length > 1 ? parts[1] : '';
+            const result: any = await this.mainService.migrateImageToWebp(item.path, base64).toPromise();
+            if (result?.status === 'converted') this.migrationProgress.converted++;
+            else if (result?.status === 'no-savings') this.migrationProgress.noSavings++;
+            else if (result?.status === 'missing') this.migrationProgress.missing++;
+            else if (result?.status === 'failed') {
+              this.migrationProgress.failed++;
+              this.migrationErrors.push(result);
+            } else this.migrationProgress.skipped++;
+          }
+        } catch (e: any) {
+          this.migrationProgress.failed++;
+          this.migrationErrors.push({ path: item.path, message: e?.error?.message || e?.message || 'خطای پردازش تصویر' });
+        } finally {
+          this.migrationProgress.processed++;
+          this.cdr.markForCheck();
+        }
+      }
+    } finally {
+      this.migrationRunning = false;
+      await this.loadImageMigrationInventory();
+      this.cdr.markForCheck();
+    }
+
+    if (this.migrationPauseRequested) {
+      this.utilService.showNotify('عملیات متوقف شد؛ با شروع مجدد، تصاویر باقی‌مانده بررسی می‌شوند.', 'info');
+    } else {
+      this.utilService.showNotify('پردازش فهرست تصاویر به پایان رسید.', 'success');
+    }
+  }
+
+  pauseImageMigration(): void {
+    this.migrationPauseRequested = true;
+  }
+
+  formatMigrationBytes(value: number): string {
+    if (!value) return '۰ بایت';
+    const units = ['بایت', 'کیلوبایت', 'مگابایت', 'گیگابایت'];
+    let size = value;
+    let unit = 0;
+    while (size >= 1024 && unit < units.length - 1) { size /= 1024; unit++; }
+    return size.toFixed(unit === 0 ? 0 : 1) + ' ' + units[unit];
   }
 
   async saveCategoryImage(cat: any) {
