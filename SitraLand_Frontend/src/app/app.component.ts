@@ -18,10 +18,10 @@ export class AppComponent implements OnInit {
     private http: HttpClient,
     private router: Router
   ) {
-    this.showFooter = this.shouldShowFooter(this.router.url || location.pathname);
+    this.syncFooterVisibility(location.pathname);
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
-        this.showFooter = this.shouldShowFooter(event.urlAfterRedirects);
+        this.syncFooterVisibility(event.urlAfterRedirects);
       }
     });
   }
@@ -44,6 +44,14 @@ export class AppComponent implements OnInit {
       },
       () => { }
     );
+  }
+
+  private syncFooterVisibility(url: string): void {
+    const visible = this.shouldShowFooter(url);
+    if (this.showFooter !== visible) {
+      this.showFooter = visible;
+    }
+    document.documentElement.classList.toggle('sitra-auth-route', !visible);
   }
 
   shouldShowFooter(url: string): boolean {
