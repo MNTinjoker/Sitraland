@@ -39,6 +39,14 @@ describe('AuthInterceptor', () => {
     expect(notifier.notify).toHaveBeenCalledWith('error', 'دسترسی لازم برای این بخش را ندارید');
   });
 
+  it('does not redirect anonymous visitors after a 401 response', async () => {
+    const { router, notifier } = await triggerAuthError(401);
+
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(notifier.notify).not.toHaveBeenCalled();
+  });
+
   it('clears the session and redirects after a 401 unauthorized response', async () => {
     localStorage.setItem('token', 'expired-session-token');
     localStorage.setItem('isAdmin', '1');
