@@ -52,6 +52,8 @@ export class MainService {
   setProductCustomCollections(productId: number, collectionIds: number[]) { return this.http.post<any>(this.url + '/api/customCollections/product/' + productId, { collectionIds }, this.jsonHeaders); }
   getSiteSettings() { return this.http.get<any>(this.url + '/api/siteSettings/getSettings', this.jsonHeaders); }
   saveSiteSetting(data: any) { return this.http.post<any>(this.url + '/api/siteSettings/saveSetting', data, this.jsonHeaders); }
+  getImageMigrationInventory() { return this.http.get<any>(this.url + '/api/imageMigrationAdmin/inventory', this.jsonHeaders); }
+  processImageMigrationBatch(paths: string[]) { return this.http.post<any>(this.url + '/api/imageMigrationAdmin/processBatch', { paths }, this.jsonHeaders); }
   saveCategory(data: any) { return this.http.post<any>(this.url + '/api/products/saveCategory', data, this.jsonHeaders); }
   getBasket(basketCode: any) { return this.http.get<any>(this.url + '/api/basket/getBasket/' + basketCode, this.jsonHeaders); }
   getCustomerOrders(page: number = 1, pageSize: number = 10, status?: number) {
