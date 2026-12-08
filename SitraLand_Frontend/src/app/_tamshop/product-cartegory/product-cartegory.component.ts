@@ -8,6 +8,7 @@ import { SelectItem } from 'primeng/api';
 import { CartService } from 'src/app/services/cart.service';
 import { UtilService } from 'src/app/services/util.service';
 import { MainService } from 'src/app/services/main.service';
+import { ResponsiveImageService } from 'src/app/services/responsive-image.service';
 
 @Component({
   standalone: false,
@@ -26,7 +27,8 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
     private cartService: CartService,
     private activeRoute: ActivatedRoute,
     private pageTitle: Title,
-    private meta: Meta
+    private meta: Meta,
+    public responsiveImages: ResponsiveImageService
   ) { }
   cartegoryId: number = 2;
   title = signal("");
@@ -211,7 +213,7 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
         const nextProducts = res['data'] ?? [];
         const firstImagePath = nextProducts[0]?.imageFolderPath;
         if (firstImagePath) {
-          this.preloadLcpImage(this.server + firstImagePath, 'catalog-lcp');
+          this.preloadLcpImage(this.responsiveImages.url(firstImagePath, 640), 'catalog-lcp');
         }
         this.productList = nextProducts;
         this.productList.forEach((product: any, index: number) => {
