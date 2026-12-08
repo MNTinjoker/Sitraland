@@ -21,7 +21,6 @@ builder.Services.AddScoped<IProductsService, ProductsService>();
 builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<IBasketService, BasketService>();
 builder.Services.AddScoped<ISiteSettingsService, SiteSettingsService>();
-builder.Services.AddScoped<ImageMigrationService>();
 builder.Services.AddScoped<ImageMigrationCoordinator>();
 
 // Apply endpoint-specific rate limits to public authentication and order-creation endpoints.
