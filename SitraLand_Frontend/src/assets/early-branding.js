@@ -36,7 +36,7 @@
           /^[a-zA-Z0-9._-]+[.](jpg|jpeg|png|webp)$/i.test(parts[1])) {
         var fileName = encodeURIComponent(parts[1]);
         preloadUrl = '/api/imageVariants/Site/' + fileName + '?width=960';
-        imageSrcSet = [480, 800, 1200, 1600].map(function (width) {
+        imageSrcSet = [480, 800, 1280, 1600].map(function (width) {
           return '/api/imageVariants/Site/' + fileName + '?width=' + width + ' ' + width + 'w';
         }).join(', ');
       } else if (!isExternal) {
