@@ -98,6 +98,38 @@ jobs:
                     return parts.join(' > ');
                   };
                   window.__sitraLayoutShifts = [];
+                  window.__sitraFooterMutations = [];
+                  try {
+                    new MutationObserver(records => {
+                      for (const record of records) {
+                        const target = record.target;
+                        const isFooter = target instanceof Element && target.matches('app-footer');
+                        const hasFooterNode = [...record.addedNodes, ...record.removedNodes]
+                          .some(node => node instanceof Element && (node.matches('app-footer') || node.querySelector('app-footer')));
+                        if (isFooter || target === document.documentElement || hasFooterNode) {
+                          window.__sitraFooterMutations.push({
+                            type: record.type,
+                            target: target instanceof Element ? target.tagName.toLowerCase() + (target.id ? '#' + target.id : '') : 'document',
+                            className: target instanceof Element ? String(target.className || '') : '',
+                            footerClass: document.querySelector('app-footer')?.className || null,
+                            footerVisible: document.documentElement.dataset.sitraFooterVisible || null,
+                            routerUrl: document.documentElement.dataset.sitraRouterUrl || null,
+                            added: [...record.addedNodes].map(node => node.nodeName),
+                            removed: [...record.removedNodes].map(node => node.nodeName),
+                            at: Math.round(performance.now())
+                          });
+                        }
+                      }
+                      if (window.__sitraFooterMutations.length > 80) {
+                        window.__sitraFooterMutations.splice(0, window.__sitraFooterMutations.length - 80);
+                      }
+                    }).observe(document.documentElement, {
+                      subtree: true,
+                      childList: true,
+                      attributes: true,
+                      attributeFilter: ['class', 'style', 'data-sitra-footer-visible', 'data-sitra-router-url']
+                    });
+                  } catch (_) {}
                   try {
                     new PerformanceObserver(list => {
                       for (const entry of list.getEntries()) {
@@ -164,6 +196,12 @@ jobs:
                       clsObserved: Number(significant.reduce((sum, item) => sum + item.value, 0).toFixed(4)),
                       shiftCount: significant.length,
                       shifts: significant.sort((a, b) => b.value - a.value).slice(0, 12),
+                      routeTrace: (window.__sitraRouteTrace || []).slice(-40),
+                      footerTrace: (window.__sitraFooterTrace || []).slice(-40),
+                      footerMutations: (window.__sitraFooterMutations || []).slice(-80),
+                      footerClass: footer?.className || null,
+                      footerVisible: document.documentElement.dataset.sitraFooterVisible || null,
+                      routerUrl: document.documentElement.dataset.sitraRouterUrl || null,
                       geometry: {
                         documentHeight: document.documentElement.scrollHeight,
                         shell: rect(shell),

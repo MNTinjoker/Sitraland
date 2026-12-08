@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router } from '@angular/router';
 
 @Component({
   standalone: false,
@@ -20,9 +20,18 @@ export class AppComponent implements OnInit {
   ) {
     this.syncFooterVisibility(location.pathname);
     this.router.events.subscribe(event => {
-      if (event instanceof NavigationEnd) {
+      const trace = ((window as any).__sitraRouteTrace ||= []);
+      if (event instanceof NavigationStart) {
+        trace.push({ type: 'NavigationStart', url: event.url, at: Math.round(performance.now()) });
+      } else if (event instanceof NavigationEnd) {
+        trace.push({ type: 'NavigationEnd', url: event.urlAfterRedirects, at: Math.round(performance.now()) });
         this.syncFooterVisibility(event.urlAfterRedirects);
+      } else if (event instanceof NavigationCancel) {
+        trace.push({ type: 'NavigationCancel', url: event.url, reason: event.reason, at: Math.round(performance.now()) });
+      } else if (event instanceof NavigationError) {
+        trace.push({ type: 'NavigationError', url: event.url, error: String(event.error), at: Math.round(performance.now()) });
       }
+      if (trace.length > 40) trace.splice(0, trace.length - 40);
     });
   }
 
@@ -52,6 +61,11 @@ export class AppComponent implements OnInit {
       this.showFooter = visible;
     }
     document.documentElement.classList.toggle('sitra-auth-route', !visible);
+    document.documentElement.dataset.sitraFooterVisible = String(visible);
+    document.documentElement.dataset.sitraRouterUrl = url || location.pathname;
+    const trace = ((window as any).__sitraFooterTrace ||= []);
+    trace.push({ visible, url: url || location.pathname, at: Math.round(performance.now()) });
+    if (trace.length > 40) trace.splice(0, trace.length - 40);
   }
 
   shouldShowFooter(url: string): boolean {
