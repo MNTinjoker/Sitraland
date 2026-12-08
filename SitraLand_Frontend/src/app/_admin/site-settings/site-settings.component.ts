@@ -31,7 +31,7 @@ export class SiteSettingsComponent implements OnInit {
   server = environment.url + '/images/';
 
   // Selected files/base64 previews per key/category
-  selected: { [key: string]: { fileName: string; base64: string; preview?: string } } = {};
+  selected: { [key: string]: { fileName: string; base64: string; preview?: string; responsiveVariants?: Array<{ width: number; imageBase64: string }> } } = {};
 
   brandingItems = [
     { key: 'navbarLogo', label: 'لوگوی نوار بالا (Navbar)', hint: 'لوگوی نمایش‌داده‌شده در هدر سایت' },
@@ -107,10 +107,12 @@ export class SiteSettingsComponent implements OnInit {
         quality: 0.9
       });
       const parts = optimized.dataUrl.split(',');
+      const responsiveVariants = await this.imageOptimization.createResponsiveVariants(optimized.file, key === 'heroBanner' ? [320, 480, 640, 960, 1280, 1600] : [160, 240, 320, 480, 640, 960]);
       this.selected[key] = {
         fileName: optimized.file.name,
         base64: parts.length > 1 ? parts[1] : optimized.dataUrl,
-        preview: optimized.dataUrl
+        preview: optimized.dataUrl,
+        responsiveVariants
       };
       this.cdr.markForCheck();
     } catch {
@@ -136,6 +138,16 @@ export class SiteSettingsComponent implements OnInit {
         this.utilService.showNotify('با موفقیت ذخیره شد', 'success');
         delete this.selected[key];
         await this.loadAll();
+        const savedCategory = this.categories.find((item: any) => Number(item.categoryId) === Number(cat.categoryId));
+        if (savedCategory?.imagePath && sel.responsiveVariants?.length) {
+          try { await this.mainService.saveResponsiveVariants(savedCategory.imagePath, sel.responsiveVariants).toPromise(); }
+          catch { this.utilService.showNotify('دسته‌بندی ذخیره شد؛ تولید نسخه‌های کوچک تصویر به بعد موکول شد.', 'warning'); }
+        }
+        const savedPath = this.settings[key];
+        if (savedPath && sel.responsiveVariants?.length) {
+          try { await this.mainService.saveResponsiveVariants(savedPath, sel.responsiveVariants).toPromise(); }
+          catch { this.utilService.showNotify('تصویر ذخیره شد؛ تولید نسخه‌های کوچک آن به بعد موکول شد.', 'warning'); }
+        }
       } else {
         this.utilService.showNotify(res?.['message'] || 'خطا در ذخیره', 'error');
       }
