@@ -83,6 +83,10 @@
               {{ migrationRunning ? 'در حال پردازش...' : 'شروع / ادامه مهاجرت' }}
             </button>
             <button type="button" class="btn btn-outline-danger" (click)="pauseImageMigration()" *ngIf="migrationRunning">توقف پس از دسته فعلی</button>
+            <button type="button" class="btn btn-outline-success" (click)="generateResponsiveVariants()" [disabled]="migrationLoading || migrationRunning || responsiveMigrationRunning || !migrationInventory?.totalFiles">
+              {{ responsiveMigrationRunning ? "در حال تولید نسخه‌های چنداندازه..." : "تولید نسخه‌های واکنش‌گرا برای موبایل و دسکتاپ" }}
+            </button>
+            <button type="button" class="btn btn-outline-danger" (click)="pauseResponsiveMigration()" *ngIf="responsiveMigrationRunning">توقف تولید نسخه‌ها</button>
           </div>
           <div *ngIf="migrationInventory" class="row g-3 mb-3">
             <div class="col-6 col-lg-3"><div class="border rounded p-3 h-100"><small class="text-muted d-block">تصاویر قابل بررسی</small><strong>{{migrationInventory.totalFiles}}</strong></div></div>
@@ -98,6 +102,20 @@
             <div class="d-flex gap-3 flex-wrap small text-muted mt-2">
               <span>تبدیل موفق: {{migrationProgress.converted}}</span><span>بدون صرفه‌جویی: {{migrationProgress.noSavings}}</span><span>ناموفق: {{migrationProgress.failed}}</span><span>مفقود: {{migrationProgress.missing}}</span><span>ردشده: {{migrationProgress.skipped}}</span>
             </div>
+          </div>
+          <div *ngIf="responsiveProgress.total > 0" class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between small mb-1">
+              <strong>تولید نسخه‌های واکنش‌گرا</strong>
+              <span>{{responsiveProgress.processed}} از {{responsiveProgress.total}}</span>
+            </div>
+            <div class="progress" role="progressbar" [attr.aria-valuenow]="responsiveProgress.processed" [attr.aria-valuemin]="0" [attr.aria-valuemax]="responsiveProgress.total">
+              <div class="progress-bar bg-success" [style.width.%]="responsiveProgress.total ? (responsiveProgress.processed / responsiveProgress.total) * 100 : 0"></div>
+            </div>
+            <div class="small text-muted mt-2">نسخه‌های ذخیره‌شده: {{responsiveProgress.variants}} · ردشده: {{responsiveProgress.skipped}} · ناموفق: {{responsiveProgress.failed}}</div>
+          </div>
+          <div *ngIf="responsiveErrors.length" class="alert alert-warning small mb-3" role="alert">
+            <strong>تصاویر نیازمند تلاش مجدد</strong>
+            <ul class="mb-0 mt-2"><li *ngFor="let item of responsiveErrors">{{item.path}} — {{item.message}}</li></ul>
           </div>
           <div *ngIf="migrationErrors.length" class="alert alert-warning small mb-3" role="alert">
             <strong>موارد نیازمند بررسی</strong>
