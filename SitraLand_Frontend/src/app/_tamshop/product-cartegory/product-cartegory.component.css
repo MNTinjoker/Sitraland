@@ -595,6 +595,8 @@ li {
 
 /* Phase 2 — keep the catalogue geometry stable while the first API page loads. */
 .category-filter-list { min-height: 42px; }
+:host ::ng-deep .p-dataview.is-loading .p-dataview-content,
+:host ::ng-deep .p-dataview.is-loading .p-paginator { display: none !important; }
 :host ::ng-deep .p-dataview.is-loading .p-dataview-content {
   display: block !important;
   padding: .85rem 0 !important;
