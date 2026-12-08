@@ -171,7 +171,20 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     }
 
     if (requestId === this.productLoadRequestId) {
-      this.mainImage = this.galleryImages.length > 0 ? this.galleryImages[0] : '';
+      const firstImage = this.galleryImages.length > 0 ? this.galleryImages[0] : '';
+      if (firstImage) {
+        let preload = document.querySelector('link[data-product-lcp-preload]') as HTMLLinkElement | null;
+        if (!preload) {
+          preload = document.createElement('link');
+          preload.rel = 'preload';
+          preload.as = 'image';
+          preload.setAttribute('fetchpriority', 'high');
+          preload.setAttribute('data-product-lcp-preload', 'true');
+          document.head.appendChild(preload);
+        }
+        preload.href = this.server + firstImage;
+      }
+      this.mainImage = firstImage;
     }
   }
 
