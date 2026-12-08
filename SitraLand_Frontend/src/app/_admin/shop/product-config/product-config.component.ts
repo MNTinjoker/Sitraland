@@ -69,6 +69,7 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
   processingMainImage = false;
   clearMainImageRequested = false;
   pendingGalleryConversions = 0;
+  pendingMainResponsiveVariants: Array<{ width: number; imageBase64: string }> = [];
   OptionNgSelected: any;
   OptionNgSelected2: any;
   title: string = "";
@@ -136,6 +137,7 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
     this.editMode = false;
     this.mainImagePath = '';
     this.fileToUpload = null;
+    this.pendingMainResponsiveVariants = [];
     this.fileType = '';
     this.clearMainImageRequested = false;
     this.notShow = true;
@@ -234,6 +236,7 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
     try {
       const optimized = await this.imageOptimization.optimize(file, { maxDimension: 1600, quality: 0.88 });
       this.fileToUpload = optimized.file;
+      this.pendingMainResponsiveVariants = await this.imageOptimization.createResponsiveVariants(optimized.file, [320, 480, 640, 960, 1280, 1600]);
       const data = optimized.dataUrl;
       const encoded = data.split(',')[1];
       if (!encoded) throw new Error('Invalid image data');
@@ -332,6 +335,15 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
       if (data && (data['data'] > 0 || data['code'] == 200)) {
         const savedProductId = this.product.productId > 0 ? Number(this.product.productId) : Number(data['data']);
         if (savedProductId > 0) await this.mainService.setProductCustomCollections(savedProductId, this.selectedCustomCollectionIds).toPromise();
+        if (hasNewMainImage && this.pendingMainResponsiveVariants.length && savedProductId > 0) {
+          try {
+            const savedInfo: any = await this.mainService.getProductForAdmin(savedProductId).toPromise();
+            const imagePath = savedInfo?.data?.[0]?.imageFolderPath;
+            if (imagePath) await this.mainService.saveResponsiveVariants(imagePath, this.pendingMainResponsiveVariants).toPromise();
+          } catch {
+            this.utilService.showNotify('محصول ذخیره شد؛ تولید نسخه‌های کوچک تصویر به بعد موکول شد.', 'warning');
+          }
+        }
         this.utilService.showNotify("با موفقیت ذخیره شد", "success");
         this.router.navigate(['/admin/product-list']);
       }
@@ -432,8 +444,9 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
       return
     }
     this.savingGallery = true;
+    const uploadedGalleryItems = [...this.customGalleryModel];
     let imageList: any = []
-    this.customGalleryModel.forEach((element: { name: any; base64: any; }) => {
+    uploadedGalleryItems.forEach((element: any) => {
       imageList.push({ imageName: element.name, image: element.base64 });
     });
 
@@ -447,6 +460,14 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
         this.customGalleryModel = [];
         await this.getProduct();
         await this.getProductImage();
+        const savedGalleryItems = (this.productGallery || []).filter((item: any) => item.isServer).slice(-uploadedGalleryItems.length);
+        for (let index = 0; index < Math.min(savedGalleryItems.length, uploadedGalleryItems.length); index++) {
+          const variants = uploadedGalleryItems[index]?.responsiveVariants || [];
+          if (savedGalleryItems[index]?.path && variants.length) {
+            try { await this.mainService.saveResponsiveVariants(savedGalleryItems[index].path, variants).toPromise(); }
+            catch { this.utilService.showNotify('تصویر گالری ذخیره شد؛ تولید نسخه کوچک آن به بعد موکول شد.', 'warning'); }
+          }
+        }
         this.utilService.showNotify('گالری با موفقیت ذخیره شد', 'success')
       } else {
         this.utilService.showNotify(res?.['message'] || 'خطا در ذخیره گالری', 'error')
@@ -491,6 +512,7 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
 
       try {
         const optimized = await this.imageOptimization.optimize(file, { maxDimension: 1200, quality: 0.88 });
+        photoModel.responsiveVariants = await this.imageOptimization.createResponsiveVariants(optimized.file, [160, 240, 320, 480, 640, 960]);
         const encoded = optimized.dataUrl.split(',')[1];
         if (!encoded) throw new Error('Invalid image data');
         if (requestId !== this.productLoadRequestId) return;
