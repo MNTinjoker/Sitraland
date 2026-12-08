@@ -66,6 +66,46 @@
           <div *ngIf="categories.length === 0" class="text-muted text-center py-3">دسته‌بندی‌ای یافت نشد.</div>
         </div>
       </div>
+
+      <div class="card mb-4 settings-panel image-migration-panel">
+        <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <strong><i class="fa fa-compress ms-2" aria-hidden="true"></i>بهینه‌سازی تصاویر قدیمی سایت</strong>
+          <span class="badge bg-info text-dark">بدون حذف فایل اصلی</span>
+        </div>
+        <div class="card-body text-end">
+          <p class="text-muted mb-3">تصاویر JPG و PNG محصولات، گالری، دسته‌بندی‌ها و برندینگ بررسی می‌شوند. نسخه WebP فقط در صورت کوچک‌تر بودن و معتبر بودن ساخته می‌شود. تصاویر سفارش‌های قبلی تغییر نمی‌کنند.</p>
+          <div class="d-flex gap-2 flex-wrap mb-3">
+            <button type="button" class="btn btn-outline-primary" (click)="loadImageMigrationInventory()" [disabled]="migrationLoading || migrationRunning">
+              <i class="fa fa-refresh ms-1" [class.fa-spin]="migrationLoading" aria-hidden="true"></i>
+              {{ migrationLoading ? 'در حال بررسی...' : 'بررسی و به‌روزرسانی فهرست' }}
+            </button>
+            <button type="button" class="btn btn-primary" (click)="startImageMigration()" [disabled]="migrationLoading || migrationRunning || (migrationInventory && !migrationInventory.totalFiles)">
+              {{ migrationRunning ? 'در حال پردازش...' : 'شروع / ادامه مهاجرت' }}
+            </button>
+            <button type="button" class="btn btn-outline-danger" (click)="pauseImageMigration()" *ngIf="migrationRunning">توقف پس از دسته فعلی</button>
+          </div>
+          <div *ngIf="migrationInventory" class="row g-3 mb-3">
+            <div class="col-6 col-lg-3"><div class="border rounded p-3 h-100"><small class="text-muted d-block">تصاویر قابل بررسی</small><strong>{{migrationInventory.totalFiles}}</strong></div></div>
+            <div class="col-6 col-lg-3"><div class="border rounded p-3 h-100"><small class="text-muted d-block">حجم کل فایل‌ها</small><strong>{{formatMigrationBytes(migrationInventory.totalBytes)}}</strong></div></div>
+            <div class="col-6 col-lg-3"><div class="border rounded p-3 h-100"><small class="text-muted d-block">ارجاع‌های بدون فایل</small><strong>{{migrationInventory.missingFiles}}</strong></div></div>
+            <div class="col-6 col-lg-3"><div class="border rounded p-3 h-100"><small class="text-muted d-block">تعداد مسیرهای یکتا</small><strong>{{migrationInventory.files?.length || 0}}</strong></div></div>
+          </div>
+          <div *ngIf="migrationProgress.total > 0" class="mb-3">
+            <div class="d-flex justify-content-between small mb-1"><span>پیشرفت پردازش</span><strong>{{migrationProgress.processed}} از {{migrationProgress.total}}</strong></div>
+            <div class="progress" role="progressbar" [attr.aria-valuenow]="migrationProgress.processed" [attr.aria-valuemin]="0" [attr.aria-valuemax]="migrationProgress.total">
+              <div class="progress-bar" [style.width.%]="migrationProgress.total ? (migrationProgress.processed / migrationProgress.total) * 100 : 0"></div>
+            </div>
+            <div class="d-flex gap-3 flex-wrap small text-muted mt-2">
+              <span>تبدیل موفق: {{migrationProgress.converted}}</span><span>بدون صرفه‌جویی: {{migrationProgress.noSavings}}</span><span>ناموفق: {{migrationProgress.failed}}</span><span>مفقود: {{migrationProgress.missing}}</span><span>ردشده: {{migrationProgress.skipped}}</span>
+            </div>
+          </div>
+          <div *ngIf="migrationErrors.length" class="alert alert-warning small mb-3" role="alert">
+            <strong>موارد نیازمند بررسی</strong>
+            <ul class="mb-0 mt-2"><li *ngFor="let item of migrationErrors">{{item.path}} — {{item.message}}</li></ul>
+          </div>
+          <div *ngIf="migrationInventory?.totalFiles === 0" class="alert alert-success mb-0">تصویر قدیمی قابل مهاجرتی در پوشه‌های بررسی‌شده باقی نمانده است.</div>
+        </div>
+      </div>
     </ng-container>
   </div>
 </div>
