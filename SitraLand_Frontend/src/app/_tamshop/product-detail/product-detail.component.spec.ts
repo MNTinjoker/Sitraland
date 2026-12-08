@@ -62,6 +62,40 @@ describe('ProductDetailComponent', () => {
     expect(galleryCalls).toEqual([2]);
   });
 
+  it('renders the primary product image while the optional gallery request is pending', async () => {
+    let galleryObserver: any;
+    mainService.getProduct = () => of({
+      data: [{
+        productId: 42,
+        productName: 'محصول آزمایشی',
+        categoryId: 3,
+        imageFolderPath: 'Products/primary.webp'
+      }]
+    });
+    mainService.getProductGallery = (id: number) => {
+      galleryCalls.push(id);
+      return new Observable<any>(observer => {
+        galleryObserver = observer;
+      });
+    };
+
+    await component.loadProduct(42);
+
+    expect(component.loader).toBe(false);
+    expect(component.mainImage).toBe('Products/primary.webp');
+    expect(component.galleryImages).toEqual(['Products/primary.webp']);
+    expect(galleryCalls).toEqual([42]);
+
+    galleryObserver.next({ data: ['Products/gallery.webp'] });
+    galleryObserver.complete();
+    await Promise.resolve();
+
+    expect(component.galleryImages).toEqual([
+      'Products/primary.webp',
+      'Products/gallery.webp'
+    ]);
+  });
+
   it('adds the selected quantity without exceeding available stock', () => {
     const cart = TestBed.inject(CartService);
     vi.spyOn(cart, 'addProduct').mockReturnValue(true);
