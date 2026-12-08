@@ -28,3 +28,7 @@ app-footer {
   flex: 0 0 auto;
   min-width: 0;
 }
+
+
+/* Keep the footer component mounted; hide it without destroying its Angular view on auth pages. */
+app-footer.footer-hidden { display: none !important; }
