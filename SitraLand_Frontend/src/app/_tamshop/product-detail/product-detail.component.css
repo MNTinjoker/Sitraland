@@ -113,3 +113,8 @@
   height: auto;
   max-height: 500px;
 }
+
+/* Reserve the product-detail canvas while product data and its gallery load. */
+.product-detail-loading { min-height:980px; display:flex; align-items:flex-start; justify-content:center; padding-top:2rem; }
+.product-box>.col-lg-5>img:first-child { display:block; width:100%; aspect-ratio:1/1; }
+@media(max-width:767px) { .product-detail-loading { min-height:1420px; } }
