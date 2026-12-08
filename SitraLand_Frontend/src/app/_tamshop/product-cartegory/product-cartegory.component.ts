@@ -31,6 +31,7 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
   cartegoryId: number = 2;
   title = signal("");
   productList: any = [];
+  readonly catalogSkeletons = Array.from({ length: 16 }, (_, index) => index);
   layoutGird = "grid";
   categoryHomeList: any = [];
   sortOrder: number = -1;
