@@ -1,7 +1,7 @@
 <div class="appUserContainer">
   <div class="container">
     <div>
-      <div class="text-center" *ngIf="loader">
+      <div class="text-center product-detail-loading" *ngIf="loader">
         <div class="preloader mx-auto"></div>
       </div>
       <div class="text-center py-5" *ngIf="!loader && notFound">
@@ -13,7 +13,7 @@
         <div class="col-12 mb-3">
           <div class="product-box row text-end">
             <div class="col-lg-5 col-12">
-              <img *ngIf="mainImage" class="w-100 pointer" width="900" height="900" decoding="async" [src]="server + mainImage" [alt]="productDetail.productName" appImageFallback
+              <img *ngIf="mainImage" class="w-100 pointer" width="900" height="900" loading="eager" fetchpriority="high" decoding="async" [src]="server + mainImage" [alt]="productDetail.productName" appImageFallback
                 role="button" tabindex="0" [attr.aria-label]="'نمایش بزرگ تصویر ' + productDetail.productName"
                 (click)="open(mainImage)" (keydown.enter)="open(mainImage)" (keydown.space)="$event.preventDefault(); open(mainImage)">
               <div *ngIf="!mainImage" class="w-100 text-center border rounded p-5 text-gray">
