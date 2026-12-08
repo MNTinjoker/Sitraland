@@ -48,8 +48,9 @@ export class ResponsiveImageService {
   }
 
   private buildSrcSet(folder: string, fileName: string, widths: number[]): string {
+    const supportedWidths = new Set([160, 240, 320, 480, 640, 800, 960, 1280, 1600, 1920]);
     return [...new Set(widths)]
-      .filter(width => Number.isInteger(width) && width >= 160 && width <= 1920)
+      .filter(width => Number.isInteger(width) && supportedWidths.has(width))
       .sort((a, b) => a - b)
       .map(width => `${this.variantUrl(folder, fileName, width)} ${width}w`)
       .join(', ');
