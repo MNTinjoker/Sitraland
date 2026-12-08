@@ -83,7 +83,7 @@
               {{ migrationRunning ? 'در حال پردازش...' : 'شروع / ادامه مهاجرت' }}
             </button>
             <button type="button" class="btn btn-outline-danger" (click)="pauseImageMigration()" *ngIf="migrationRunning">توقف پس از دسته فعلی</button>
-            <button type="button" class="btn btn-outline-success" (click)="generateResponsiveVariants()" [disabled]="migrationLoading || migrationRunning || responsiveMigrationRunning || !migrationInventory?.totalFiles">
+            <button type="button" class="btn btn-outline-success" (click)="generateResponsiveVariants()" [disabled]="migrationLoading || migrationRunning || responsiveMigrationRunning || !responsiveInventorySummary.pending">
               {{ responsiveMigrationRunning ? "در حال تولید نسخه‌های چنداندازه..." : "تولید نسخه‌های واکنش‌گرا برای موبایل و دسکتاپ" }}
             </button>
             <button type="button" class="btn btn-outline-danger" (click)="pauseResponsiveMigration()" *ngIf="responsiveMigrationRunning">توقف تولید نسخه‌ها</button>
@@ -102,6 +102,11 @@
             <div class="d-flex gap-3 flex-wrap small text-muted mt-2">
               <span>تبدیل موفق: {{migrationProgress.converted}}</span><span>بدون صرفه‌جویی: {{migrationProgress.noSavings}}</span><span>ناموفق: {{migrationProgress.failed}}</span><span>مفقود: {{migrationProgress.missing}}</span><span>ردشده: {{migrationProgress.skipped}}</span>
             </div>
+          </div>
+          <div *ngIf="migrationInventory" class="row g-3 mb-3">
+            <div class="col-6 col-lg-4"><div class="border rounded p-3 h-100"><small class="text-muted d-block">تصاویر دارای نسخه واکنش‌گرا</small><strong>{{responsiveInventorySummary.completed}}</strong></div></div>
+            <div class="col-6 col-lg-4"><div class="border rounded p-3 h-100"><small class="text-muted d-block">تصاویر باقی‌مانده برای پردازش</small><strong>{{responsiveInventorySummary.pending}}</strong></div></div>
+            <div class="col-12 col-lg-4"><div class="border rounded p-3 h-100"><small class="text-muted d-block">مجموع نسخه‌های ساخته‌شده</small><strong>{{responsiveInventorySummary.totalVariants}}</strong></div></div>
           </div>
           <div *ngIf="responsiveProgress.total > 0" class="border rounded p-3 mb-3">
             <div class="d-flex justify-content-between small mb-1">
