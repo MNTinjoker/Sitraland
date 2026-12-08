@@ -169,3 +169,7 @@
   background: linear-gradient(180deg, #fff, #f7fafb);
 }
 @media (max-width: 767px) { .product-carousel-loading { min-height: 330px; } }
+
+/* Reserve the carousel footprint before the product API response arrives. */
+.product-carousel-loading { min-height:390px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:1px solid #e1e9ed; border-radius:18px; background:linear-gradient(180deg,#fff,#f7fafb); }
+@media(max-width:767px) { .product-carousel-loading { min-height:330px; } }
