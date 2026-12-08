@@ -107,7 +107,17 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
       const description = this.stripHtml(this.productDetail.productDescription || this.productDetail.extraDetails || '')
         || `مشاهده مشخصات و خرید ${productName} از فروشگاه لوازم‌یدکی سیترالند.`;
       this.updateSeo(`${productName} | خرید قطعات سیترا از سیترالند`, description, `/product-detail/${productId}`, false);
-      await this.getProductGallery(productId, requestId);
+
+      // The product response already contains the primary image path. Render and
+      // preload it immediately; the optional gallery request must not block LCP.
+      const primaryImage = String(this.productDetail.imageFolderPath || '').trim();
+      this.galleryImages = primaryImage ? [primaryImage] : [];
+      this.mainImage = primaryImage;
+      if (primaryImage) {
+        this.preloadProductImage(primaryImage);
+      }
+      this.changeDetectorRef.markForCheck();
+      void this.getProductGallery(productId, requestId);
     } catch (error) {
       if (requestId !== this.productLoadRequestId) {
         return;
@@ -151,10 +161,8 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   }
 
   async getProductGallery(productId: number = this.productId, requestId: number = this.productLoadRequestId) {
-    this.galleryImages = [];
-    if (this.productDetail && this.productDetail.imageFolderPath) {
-      this.galleryImages.push(this.productDetail.imageFolderPath);
-    }
+    const primaryImage = String(this.productDetail?.imageFolderPath || '').trim();
+    this.galleryImages = primaryImage ? [primaryImage] : [];
 
     try {
       const res = await this.mainService.getProductGallery(productId).toPromise();
@@ -171,21 +179,26 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     }
 
     if (requestId === this.productLoadRequestId) {
-      const firstImage = this.galleryImages.length > 0 ? this.galleryImages[0] : '';
+      const firstImage = this.galleryImages.length > 0 ? this.galleryImages[0] : primaryImage;
       if (firstImage) {
-        let preload = document.querySelector('link[data-product-lcp-preload]') as HTMLLinkElement | null;
-        if (!preload) {
-          preload = document.createElement('link');
-          preload.rel = 'preload';
-          preload.as = 'image';
-          preload.setAttribute('fetchpriority', 'high');
-          preload.setAttribute('data-product-lcp-preload', 'true');
-          document.head.appendChild(preload);
-        }
-        preload.href = this.server + firstImage;
+        this.preloadProductImage(firstImage);
+        this.mainImage = firstImage;
       }
-      this.mainImage = firstImage;
+      this.changeDetectorRef.markForCheck();
     }
+  }
+
+  private preloadProductImage(imagePath: string): void {
+    let preload = document.querySelector('link[data-product-lcp-preload]') as HTMLLinkElement | null;
+    if (!preload) {
+      preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.setAttribute('fetchpriority', 'high');
+      preload.setAttribute('data-product-lcp-preload', 'true');
+      document.head.appendChild(preload);
+    }
+    preload.href = this.server + imagePath;
   }
 
   changeQuantity(delta: number): void {

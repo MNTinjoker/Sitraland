@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 
 @Component({
   standalone: false,
@@ -11,21 +11,22 @@ import { Router } from '@angular/router';
 })
 export class AppComponent implements OnInit {
   title = 'SitraLand';
-  withOutMenu = ['/signup', '/login'];
+  readonly withOutMenu = ['/signup', '/login'];
+  showFooter = true;
 
-  constructor(private _router: Router,
+  constructor(
     private http: HttpClient,
     private router: Router
   ) {
-    this.router.events.subscribe((e) => {
-      // if (window.location.pathname.indexOf('admin') !== -1) {
-      this.notSeeMenu();
+    this.showFooter = this.shouldShowFooter(this.router.url || location.pathname);
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) {
+        this.showFooter = this.shouldShowFooter(event.urlAfterRedirects);
+      }
     });
   }
-  footerLoaded: boolean = true;
 
   ngOnInit() {
-    this.loadFoooter();
     // The UI redesign (v2) is the only design now. Its CSS lives in
     // assets/sl-redesign.js and the "sl-v2" class is set in index.html.
     // Only the keys of the old preview builds are cleaned up here.
@@ -41,25 +42,12 @@ export class AppComponent implements OnInit {
       (res: any) => {
         localStorage.setItem('ip', res.ip);
       },
-      (error) => {
-
-      });
-  }
-  notSeeMenu() {
-    let url = location.pathname.split("?")[0];
-    if (this.withOutMenu.includes(url)) {
-      return true;
-    }
-    return false;
-  }
-  loadFoooter() {
-    if (window.location.pathname.startsWith('/about-site')) {
-      this.footerLoaded = true;
-    }
-    else {
-      this.footerLoaded = true;
-    }
+      () => { }
+    );
   }
 
+  shouldShowFooter(url: string): boolean {
+    const path = String(url || '/').split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+    return !this.withOutMenu.includes(path);
+  }
 }
-

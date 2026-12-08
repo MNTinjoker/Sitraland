@@ -21,4 +21,11 @@ describe('AppComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('keeps the footer visible on storefront routes and hides it on auth routes', () => {
+    expect(component.shouldShowFooter('/')).toBe(true);
+    expect(component.shouldShowFooter('/product-cartegory/18')).toBe(true);
+    expect(component.shouldShowFooter('/login')).toBe(false);
+    expect(component.shouldShowFooter('/signup?returnUrl=%2Fbasket')).toBe(false);
+  });
 });
