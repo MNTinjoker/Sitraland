@@ -85,6 +85,7 @@ export class ImageOptimizationService {
     try {
       bitmap = await createImageBitmap(file);
       const results: Array<{ width: number; imageBase64: string }> = [];
+      let totalEncodedBytes = 0;
       for (const width of [...new Set(widths)].sort((a, b) => a - b)) {
         if (!Number.isInteger(width) || width < 160 || width > 1920 || width >= bitmap.width) continue;
         const height = Math.max(1, Math.round(bitmap.height * (width / bitmap.width)));
@@ -98,6 +99,8 @@ export class ImageOptimizationService {
           canvas.toBlob(resolve, 'image/webp', 0.82)
         );
         if (!blob || blob.type !== 'image/webp' || blob.size >= file.size || blob.size > 5 * 1024 * 1024) continue;
+        if (totalEncodedBytes + blob.size > 18 * 1024 * 1024) break;
+        totalEncodedBytes += blob.size;
         const dataUrl = await this.readBlobAsDataUrl(blob);
         const comma = dataUrl.indexOf(',');
         if (comma >= 0) results.push({ width, imageBase64: dataUrl.slice(comma + 1) });
