@@ -55,6 +55,7 @@ export class MainService {
   getImageMigrationInventory() { return this.http.get<any>(this.url + '/api/imageMigrationAdmin/inventory', this.jsonHeaders); }
   getImageForMigration(path: string) { const safePath = path.split('/').map(part => encodeURIComponent(part)).join('/'); return this.http.get(this.url + '/images/' + safePath, { responseType: 'blob' }); }
   migrateImageToWebp(sourcePath: string, imageBase64: string) { return this.http.post<any>(this.url + '/api/imageMigrationAdmin/processImage', { sourcePath, imageBase64 }, this.jsonHeaders); }
+  saveResponsiveVariants(sourcePath: string, variants: Array<{ width: number; imageBase64: string }>) { return this.http.post<any>(this.url + '/api/imageMigrationAdmin/processResponsiveVariants', { sourcePath, variants }, this.jsonHeaders); }
   saveCategory(data: any) { return this.http.post<any>(this.url + '/api/products/saveCategory', data, this.jsonHeaders); }
   getBasket(basketCode: any) { return this.http.get<any>(this.url + '/api/basket/getBasket/' + basketCode, this.jsonHeaders); }
   getCustomerOrders(page: number = 1, pageSize: number = 10, status?: number) {
