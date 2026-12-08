@@ -99,14 +99,59 @@ jobs:
                   };
                   window.__sitraLayoutShifts = [];
                   window.__sitraFooterMutations = [];
+                  const captureFooterState = () => {
+                    const selectors = ['app-footer', '.sitra-app-shell', '.route-content', 'app-root', 'body'];
+                    return selectors.map(selector => {
+                      const element = document.querySelector(selector);
+                      if (!element) return { selector, present: false };
+                      const style = getComputedStyle(element);
+                      const box = element.getBoundingClientRect();
+                      return {
+                        selector,
+                        present: true,
+                        rect: {
+                          x: Math.round(box.x),
+                          y: Math.round(box.y),
+                          width: Math.round(box.width),
+                          height: Math.round(box.height)
+                        },
+                        style: {
+                          display: style.display,
+                          visibility: style.visibility,
+                          opacity: style.opacity,
+                          position: style.position,
+                          transform: style.transform,
+                          overflow: style.overflow,
+                          width: style.width,
+                          height: style.height,
+                          minHeight: style.minHeight,
+                          flex: style.flex,
+                          flexBasis: style.flexBasis,
+                          flexGrow: style.flexGrow,
+                          flexShrink: style.flexShrink,
+                          alignSelf: style.alignSelf,
+                          contentVisibility: style.contentVisibility,
+                          contain: style.contain
+                        },
+                        animations: typeof element.getAnimations === 'function'
+                          ? element.getAnimations().map(animation => ({
+                              playState: animation.playState,
+                              currentTime: animation.currentTime,
+                              effect: animation.effect?.constructor?.name || null
+                            })).slice(0, 8)
+                          : []
+                      };
+                    });
+                  };
                   try {
                     new MutationObserver(records => {
                       for (const record of records) {
                         const target = record.target;
                         const isFooter = target instanceof Element && target.matches('app-footer');
+                        const isBodyState = target === document.body;
                         const hasFooterNode = [...record.addedNodes, ...record.removedNodes]
                           .some(node => node instanceof Element && (node.matches('app-footer') || node.querySelector('app-footer')));
-                        if (isFooter || target === document.documentElement || hasFooterNode) {
+                        if (isFooter || isBodyState || target === document.documentElement || hasFooterNode) {
                           window.__sitraFooterMutations.push({
                             type: record.type,
                             target: target instanceof Element ? target.tagName.toLowerCase() + (target.id ? '#' + target.id : '') : 'document',
@@ -138,6 +183,9 @@ jobs:
                           value: entry.value,
                           hadRecentInput: entry.hadRecentInput,
                           startTime: Math.round(entry.startTime),
+                          footerStateAtObservation: captureFooterState(),
+                          bodyClass: document.body?.className || '',
+                          bodyStyle: document.body?.getAttribute('style') || null,
                           sources: (entry.sources || []).map(source => ({
                             selector: selectorFor(source.node),
                             previousRect: source.previousRect ? {
@@ -198,7 +246,39 @@ jobs:
                       shifts: significant.sort((a, b) => b.value - a.value).slice(0, 12),
                       routeTrace: (window.__sitraRouteTrace || []).slice(-40),
                       footerTrace: (window.__sitraFooterTrace || []).slice(-40),
-                      footerMutations: (window.__sitraFooterMutations || []).slice(-80),
+                      footerMutations: (window.__sitraFooterMutations || []).slice(-120),
+                      footerStateAtEnd: (() => {
+                        const selectors = ['app-footer', '.sitra-app-shell', '.route-content', 'app-root', 'body'];
+                        return selectors.map(selector => {
+                          const element = document.querySelector(selector);
+                          if (!element) return { selector, present: false };
+                          const style = getComputedStyle(element);
+                          const box = element.getBoundingClientRect();
+                          return {
+                            selector,
+                            present: true,
+                            rect: {
+                              x: Math.round(box.x),
+                              y: Math.round(box.y),
+                              width: Math.round(box.width),
+                              height: Math.round(box.height)
+                            },
+                            display: style.display,
+                            visibility: style.visibility,
+                            opacity: style.opacity,
+                            transform: style.transform,
+                            position: style.position,
+                            flex: style.flex,
+                            minHeight: style.minHeight,
+                            animations: typeof element.getAnimations === 'function'
+                              ? element.getAnimations().map(animation => ({
+                                  playState: animation.playState,
+                                  currentTime: animation.currentTime
+                                })).slice(0, 8)
+                              : []
+                          };
+                        });
+                      })(),
                       footerClass: footer?.className || null,
                       footerVisible: document.documentElement.dataset.sitraFooterVisible || null,
                       routerUrl: document.documentElement.dataset.sitraRouterUrl || null,
