@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { CartService } from 'src/app/services/cart.service';
 import { MainService } from 'src/app/services/main.service';
 import { UtilService } from 'src/app/services/util.service';
+import { ResponsiveImageService } from 'src/app/services/responsive-image.service';
 import { environment } from 'src/environments/environment';
 
 @Component({
@@ -18,7 +19,8 @@ export class ProductCarouselComponent implements OnChanges {
     private mainService: MainService,
     private router: Router,
     private utilService: UtilService,
-    private cartService: CartService
+    private cartService: CartService,
+    public responsiveImages: ResponsiveImageService
   ) { }
   responsiveCarouselOptions: any[] = [
     { breakpoint: '1024px', numVisible: 3, numScroll: 3 },
