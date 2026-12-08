@@ -138,11 +138,6 @@ export class SiteSettingsComponent implements OnInit {
         this.utilService.showNotify('با موفقیت ذخیره شد', 'success');
         delete this.selected[key];
         await this.loadAll();
-        const savedCategory = this.categories.find((item: any) => Number(item.categoryId) === Number(cat.categoryId));
-        if (savedCategory?.imagePath && sel.responsiveVariants?.length) {
-          try { await this.mainService.saveResponsiveVariants(savedCategory.imagePath, sel.responsiveVariants).toPromise(); }
-          catch { this.utilService.showNotify('دسته‌بندی ذخیره شد؛ تولید نسخه‌های کوچک تصویر به بعد موکول شد.', 'warning'); }
-        }
         const savedPath = this.settings[key];
         if (savedPath && sel.responsiveVariants?.length) {
           try { await this.mainService.saveResponsiveVariants(savedPath, sel.responsiveVariants).toPromise(); }
@@ -368,6 +363,11 @@ export class SiteSettingsComponent implements OnInit {
         this.utilService.showNotify('تصویر دسته‌بندی ذخیره شد', 'success');
         delete this.selected[key];
         await this.loadAll();
+        const savedCategory = this.categories.find((item: any) => Number(item.categoryId) === Number(cat.categoryId));
+        if (savedCategory?.imagePath && sel.responsiveVariants?.length) {
+          try { await this.mainService.saveResponsiveVariants(savedCategory.imagePath, sel.responsiveVariants).toPromise(); }
+          catch { this.utilService.showNotify('دسته‌بندی ذخیره شد؛ تولید نسخه‌های کوچک تصویر به بعد موکول شد.', 'warning'); }
+        }
       } else {
         this.utilService.showNotify(res?.['message'] || 'خطا در ذخیره', 'error');
       }
