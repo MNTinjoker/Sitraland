@@ -208,7 +208,12 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
           return;
         }
 
-        this.productList = res['data'] ?? [];
+        const nextProducts = res['data'] ?? [];
+        const firstImagePath = nextProducts[0]?.imageFolderPath;
+        if (firstImagePath) {
+          this.preloadLcpImage(this.server + firstImagePath, 'catalog-lcp');
+        }
+        this.productList = nextProducts;
         this.productList.forEach((product: any, index: number) => {
           product.index = index + 1;
         });
@@ -229,6 +234,19 @@ export class ProductCartegoryComponent implements OnInit, OnDestroy {
         this.changeDetectorRef.markForCheck();
       }
     });
+  }
+
+  private preloadLcpImage(url: string, marker: string): void {
+    let preload = document.querySelector(`link[data-${marker}-preload]`) as HTMLLinkElement | null;
+    if (!preload) {
+      preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.setAttribute('fetchpriority', 'high');
+      preload.setAttribute(`data-${marker}-preload`, 'true');
+      document.head.appendChild(preload);
+    }
+    preload.href = url;
   }
 
   retryLoadProducts(): void {
