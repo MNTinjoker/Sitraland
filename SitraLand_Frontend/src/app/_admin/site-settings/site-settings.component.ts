@@ -202,24 +202,41 @@ export class SiteSettingsComponent implements OnInit {
     this.cdr.markForCheck();
 
     try {
-      for (let index = 0; index < files.length && !this.migrationPauseRequested; index += 10) {
-        const batch = files.slice(index, index + 10).map(item => item.path);
-        const response: any = await this.mainService.processImageMigrationBatch(batch).toPromise();
-        const results: any[] = response?.results || [];
-        for (const result of results) {
+      for (const item of files) {
+        if (this.migrationPauseRequested) break;
+        try {
+          const imageBlob: Blob = await this.mainService.getImageForMigration(item.path).toPromise();
+          const fileName = item.path.split('/').pop() || 'legacy-image.jpg';
+          const extension = fileName.split('.').pop()?.toLowerCase();
+          const mimeType = imageBlob.type || (extension === 'png' ? 'image/png' : 'image/jpeg');
+          const sourceFile = new File([imageBlob], fileName, { type: mimeType });
+          const optimized = await this.imageOptimization.optimize(sourceFile, {
+            maxDimension: 1600,
+            quality: 0.86
+          });
+
+          if (!optimized.optimized || optimized.file.type !== 'image/webp') {
+            this.migrationProgress.noSavings++;
+          } else {
+            const parts = optimized.dataUrl.split(',');
+            const base64 = parts.length > 1 ? parts[1] : '';
+            const result: any = await this.mainService.migrateImageToWebp(item.path, base64).toPromise();
+            if (result?.status === 'converted') this.migrationProgress.converted++;
+            else if (result?.status === 'no-savings') this.migrationProgress.noSavings++;
+            else if (result?.status === 'missing') this.migrationProgress.missing++;
+            else if (result?.status === 'failed') {
+              this.migrationProgress.failed++;
+              this.migrationErrors.push(result);
+            } else this.migrationProgress.skipped++;
+          }
+        } catch (e: any) {
+          this.migrationProgress.failed++;
+          this.migrationErrors.push({ path: item.path, message: e?.error?.message || e?.message || 'خطای پردازش تصویر' });
+        } finally {
           this.migrationProgress.processed++;
-          if (result.status === 'converted') this.migrationProgress.converted++;
-          else if (result.status === 'no-savings') this.migrationProgress.noSavings++;
-          else if (result.status === 'missing') this.migrationProgress.missing++;
-          else if (result.status === 'failed') {
-            this.migrationProgress.failed++;
-            this.migrationErrors.push(result);
-          } else this.migrationProgress.skipped++;
+          this.cdr.markForCheck();
         }
-        this.cdr.markForCheck();
       }
-    } catch (e: any) {
-      this.utilService.showNotify(e?.error?.message || 'ارتباط هنگام مهاجرت قطع شد؛ می‌توانید بعداً ادامه دهید.', 'error');
     } finally {
       this.migrationRunning = false;
       await this.loadImageMigrationInventory();
