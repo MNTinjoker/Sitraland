@@ -4,22 +4,15 @@
       <h5 class="title-vod mt-4 pt-2 mb-0"><i class="fa fa-th-large ms-2 text-muted preview-only-inline"></i>{{title()}}</h5>
     </div>
     <div>
-      <div class="text-center py-4" *ngIf="categoriesLoading" role="status">
-        <i class="fa fa-spin fa-spinner fa-2x"></i><p class="mt-2 mb-0 text-muted">در حال دریافت دسته‌بندی‌ها...</p>
-      </div>
       <div class="text-center py-4" *ngIf="!categoriesLoading && categoriesError" role="alert">
         <p class="mb-2">دریافت دسته‌بندی‌ها ناموفق بود.</p>
         <button type="button" class="btn btn-outline-danger btn-sm" (click)="retryLoadCategories()">تلاش مجدد</button>
-      </div>
-      <div class="text-center py-4" *ngIf="loadingProducts">
-        <i class="fa fa-spin fa-spinner fa-2x"></i>
-        <p class="mt-2 mb-0 text-muted">در حال بارگذاری محصولات...</p>
       </div>
       <div class="text-center py-4" *ngIf="!loadingProducts && productsError">
         <p class="mb-2">خطا در دریافت محصولات</p>
         <button class="btn btn-outline-danger btn-sm" (click)="retryLoadProducts()">تلاش مجدد</button>
       </div>
-      <p-dataview #dv *ngIf="!productsError" [value]="productList" [paginator]="true" [lazy]="true" [totalRecords]="totalRecords" [rows]="16" [first]="firstRecord" [sortField]="sortField"
+      <p-dataview #dv *ngIf="!productsError" [class.is-loading]="loadingProducts" [value]="productList" [paginator]="true" [lazy]="true" [totalRecords]="totalRecords" [rows]="16" [first]="firstRecord" [sortField]="sortField"
         [sortOrder]="sortOrder" [layout]="layoutGird" (onLazyLoad)="loadProducts($event)" emptyMessage="محصولی برای نمایش در این دسته‌بندی پیدا نشد.">
         <ng-template #header>
           <div class="d-flex flex-column gap-3">
@@ -46,12 +39,12 @@
           </div>
         </ng-template>
         <ng-template #grid let-items>
-          <ng-container *ngFor="let item of items">
+          <ng-container *ngFor="let item of items; let i = index">
             <article class="product-card col-lg-3 col-md-4 col-6 p-0" [class.product-card--empty]="item.count == 0">
               <a class="product-card-link" [routerLink]="['/product-detail', item.productId]"
                 [attr.aria-label]="'مشاهده جزئیات ' + item.productName">
                 <div class="product-card-media" [class.is-empty]="item.count == 0">
-                  <img [src]="server + item.imageFolderPath" [alt]="item.productName" width="800" height="600" loading="lazy" decoding="async" appImageFallback>
+                  <img [src]="server + item.imageFolderPath" [alt]="item.productName" width="800" height="600" [attr.loading]="i < 4 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : 'auto'" decoding="async" appImageFallback>
                   <span class="badge rounded-pill stock-badge" [class.bg-success]="item.count > 0"
                     [class.bg-danger]="item.count == 0">
                     <ng-container *ngIf="item.count > 0">{{item.count}} موجود</ng-container>
@@ -82,6 +75,14 @@
           </ng-container>
         </ng-template>
       </p-dataview>
+      <div *ngIf="loadingProducts && !productsError" class="catalog-loading-skeleton" aria-hidden="true">
+        <div class="catalog-skeleton-card" *ngFor="let placeholder of catalogSkeletons">
+          <div class="catalog-skeleton-media"></div>
+          <div class="catalog-skeleton-line"></div>
+          <div class="catalog-skeleton-line catalog-skeleton-line--short"></div>
+          <div class="catalog-skeleton-footer"></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

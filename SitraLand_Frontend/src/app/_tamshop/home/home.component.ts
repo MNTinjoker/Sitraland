@@ -118,7 +118,22 @@ export class homeComponent implements OnInit {
     try {
       await this.brandingService.ensureLoaded();
       const settings = this.brandingService.settings || {};
-      this.heroBanner = this.brandingService.imageUrl(settings['heroBanner'], '../../../assets/images/hero-bus.webp');
+      const heroUrl = this.brandingService.imageUrl(settings['heroBanner'], '../../../assets/images/hero-bus.webp');
+      // The configured banner is known only after the branding API responds.
+      // Preload it before binding the URL to the hero image.
+      if (settings['heroBanner']) {
+        let preload = document.querySelector('link[data-sitra-hero-preload]') as HTMLLinkElement | null;
+        if (!preload) {
+          preload = document.createElement('link');
+          preload.rel = 'preload';
+          preload.as = 'image';
+          preload.setAttribute('fetchpriority', 'high');
+          preload.setAttribute('data-sitra-hero-preload', 'true');
+          document.head.appendChild(preload);
+        }
+        preload.href = heroUrl;
+      }
+      this.heroBanner = heroUrl;
     } catch {
       this.heroBanner = '../../../assets/images/hero-bus.webp';
     }

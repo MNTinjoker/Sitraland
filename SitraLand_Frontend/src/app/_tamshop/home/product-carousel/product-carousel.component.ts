@@ -28,7 +28,7 @@ export class ProductCarouselComponent implements OnChanges {
   server: string = environment.url + '/images/';
   allItemList: any = [];
   hasProduct = signal(false);
-  loading = false;
+  loading = true;
   loadError = false;
   allItemListEngine: any = [];
   hasProductEngine: boolean = false;
