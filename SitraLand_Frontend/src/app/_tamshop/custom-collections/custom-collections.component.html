@@ -1,10 +1,10 @@
-<section class="custom-collections" *ngIf="loading || error || collections.length">
+<section class="custom-collections" [class.is-loading]="loading" *ngIf="loading || error || collections.length">
  <div *ngIf="loading" class="collection-state" role="status">در حال بارگذاری پیشنهادهای فروشگاه...</div>
  <div *ngIf="error" class="collection-state" role="alert">دریافت مجموعه‌های منتخب ممکن نشد. <button type="button" class="btn btn-sm btn-outline-primary ms-2" (click)="load()">تلاش مجدد</button></div>
  <ng-container *ngIf="!loading && !error"><section class="custom-collection-section" *ngFor="let collection of collections">
   <header class="collection-heading"><div><h2>{{collection.title}}</h2><p *ngIf="collection.subtitle">{{collection.subtitle}}</p></div><span>{{collection.products.length}} محصول</span></header>
   <div class="collection-products" [class.collection-grid]="collection.displayMode==='grid'"><article class="collection-product" *ngFor="let product of collection.products">
-   <button type="button" class="collection-product-link" (click)="openProduct(product.productId)"><img [src]="server+product.imageFolderPath" [alt]="product.productName" loading="lazy" decoding="async" appImageFallback><strong>{{product.productName}}</strong></button>
+   <button type="button" class="collection-product-link" (click)="openProduct(product.productId)"><img [src]="server+product.imageFolderPath" [alt]="product.productName" width="600" height="450" loading="lazy" decoding="async" appImageFallback><strong>{{product.productName}}</strong></button>
    <div class="collection-product-footer"><span>{{product.price!=null?((product.price|inputNumberSplit)+' ریال'):'استعلام قیمت'}}</span><button type="button" class="collection-add" [disabled]="product.count<1" [attr.aria-label]="'افزودن '+product.productName+' به سبد خرید'" (click)="addToCart(product,$event)"><i class="fa fa-cart-plus" aria-hidden="true"></i></button></div>
   </article></div>
  </section></ng-container>
