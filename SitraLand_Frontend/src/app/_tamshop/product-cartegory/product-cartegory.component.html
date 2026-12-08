@@ -45,17 +45,6 @@
             </ul>
           </div>
         </ng-template>
-        <ng-template #emptymessage>
-          <div *ngIf="loadingProducts" class="catalog-loading-skeleton" aria-hidden="true">
-            <div class="catalog-skeleton-card" *ngFor="let placeholder of catalogSkeletons">
-              <div class="catalog-skeleton-media"></div>
-              <div class="catalog-skeleton-line"></div>
-              <div class="catalog-skeleton-line catalog-skeleton-line--short"></div>
-              <div class="catalog-skeleton-footer"></div>
-            </div>
-          </div>
-          <div *ngIf="!loadingProducts" class="text-center w-100 py-4 text-muted">محصولی برای نمایش در این دسته‌بندی پیدا نشد.</div>
-        </ng-template>
         <ng-template #grid let-items>
           <ng-container *ngFor="let item of items; let i = index">
             <article class="product-card col-lg-3 col-md-4 col-6 p-0" [class.product-card--empty]="item.count == 0">
@@ -93,6 +82,14 @@
           </ng-container>
         </ng-template>
       </p-dataview>
+      <div *ngIf="loadingProducts && !productsError" class="catalog-loading-skeleton" aria-hidden="true">
+        <div class="catalog-skeleton-card" *ngFor="let placeholder of catalogSkeletons">
+          <div class="catalog-skeleton-media"></div>
+          <div class="catalog-skeleton-line"></div>
+          <div class="catalog-skeleton-line catalog-skeleton-line--short"></div>
+          <div class="catalog-skeleton-footer"></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
