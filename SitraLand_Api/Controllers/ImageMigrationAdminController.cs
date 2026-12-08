@@ -25,7 +25,7 @@ public sealed class ImageMigrationAdminController : ControllerBase
 
     [HttpPost("processBatch")]
     [RequestSizeLimit(64 * 1024)]
-    public async Task<IActionResult> ProcessBatch([FromBody] ImageMigrationBatchRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> ProcessBatch([FromBody] ImageMigrationAdminBatchRequest request, CancellationToken cancellationToken)
     {
         if (request?.Paths == null || request.Paths.Count is < 1 or > 10)
             return BadRequest(new { message = "هر درخواست باید شامل ۱ تا ۱۰ مسیر تصویر باشد." });
@@ -35,7 +35,7 @@ public sealed class ImageMigrationAdminController : ControllerBase
     }
 }
 
-public sealed class ImageMigrationBatchRequest
+public sealed class ImageMigrationAdminBatchRequest
 {
     public List<string> Paths { get; set; } = new();
 }
