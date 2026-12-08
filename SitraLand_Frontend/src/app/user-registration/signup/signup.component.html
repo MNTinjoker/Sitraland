@@ -1,6 +1,6 @@
 <div class="auth-page" dir="rtl">
   <form class="login auth-card" #myForm='ngForm' (ngSubmit)='singUp(myForm)'>
-    <img class="logo" [src]="logo" alt="SitraLand" appImageFallback>
+    <img class="logo" [src]="responsiveImages.urlFromUrl(logo, 320)" [srcset]="responsiveImages.srcSetFromUrl(logo, [160, 240, 320, 480])" sizes="120px" alt="SitraLand" appImageFallback>
     <span class="auth-eyebrow">عضویت در فروشگاه سیترالند</span>
     <h1>ایجاد حساب کاربری</h1>
     <p class="auth-description">اطلاعات زیر را برای ساخت حساب وارد کنید.</p>
