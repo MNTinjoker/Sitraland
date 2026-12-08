@@ -18,7 +18,7 @@ export class AppComponent implements OnInit {
     private http: HttpClient,
     private router: Router
   ) {
-    this.syncFooterVisibility(this.router.url || location.pathname);
+    this.syncFooterVisibility(location.pathname);
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
         this.syncFooterVisibility(event.urlAfterRedirects);
