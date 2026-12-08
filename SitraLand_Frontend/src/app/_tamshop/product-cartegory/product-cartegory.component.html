@@ -51,7 +51,7 @@
               <a class="product-card-link" [routerLink]="['/product-detail', item.productId]"
                 [attr.aria-label]="'مشاهده جزئیات ' + item.productName">
                 <div class="product-card-media" [class.is-empty]="item.count == 0">
-                  <img [src]="server + item.imageFolderPath" [alt]="item.productName" loading="lazy" decoding="async" appImageFallback>
+                  <img [src]="server + item.imageFolderPath" [alt]="item.productName" width="800" height="600" loading="lazy" decoding="async" appImageFallback>
                   <span class="badge rounded-pill stock-badge" [class.bg-success]="item.count > 0"
                     [class.bg-danger]="item.count == 0">
                     <ng-container *ngIf="item.count > 0">{{item.count}} موجود</ng-container>
