@@ -24,6 +24,10 @@ export class SiteSettingsComponent implements OnInit {
   migrationPauseRequested = false;
   migrationProgress = { total: 0, processed: 0, converted: 0, noSavings: 0, failed: 0, missing: 0, skipped: 0 };
   migrationErrors: any[] = [];
+  responsiveMigrationRunning = false;
+  responsiveMigrationPauseRequested = false;
+  responsiveProgress = { total: 0, processed: 0, variants: 0, skipped: 0, failed: 0 };
+  responsiveErrors: any[] = [];
   server = environment.url + '/images/';
 
   // Selected files/base64 previews per key/category
@@ -248,6 +252,75 @@ export class SiteSettingsComponent implements OnInit {
     } else {
       this.utilService.showNotify('پردازش فهرست تصاویر به پایان رسید.', 'success');
     }
+  }
+
+  async generateResponsiveVariants(): Promise<void> {
+    if (this.responsiveMigrationRunning) return;
+    if (!this.migrationInventory) await this.loadImageMigrationInventory();
+    const files: any[] = this.migrationInventory?.files || [];
+    if (!files.length) {
+      this.utilService.showNotify('تصویر قابل پردازشی برای نسخه‌های واکنش‌گرا پیدا نشد.', 'warning');
+      return;
+    }
+
+    const confirmation = await this.utilService.sweetAlert({
+      message: 'نسخه‌های WebP کوچک‌تر برای نمایش موبایل و دسکتاپ در پوشه جداگانه ساخته می‌شوند. تصاویر اصلی و تصاویر سفارش‌های تاریخی حذف یا بازنویسی نمی‌شوند. ادامه می‌دهید؟'
+    });
+    if (!confirmation || !confirmation.value) return;
+
+    this.responsiveMigrationRunning = true;
+    this.responsiveMigrationPauseRequested = false;
+    this.responsiveErrors = [];
+    this.responsiveProgress = { total: files.length, processed: 0, variants: 0, skipped: 0, failed: 0 };
+    this.cdr.markForCheck();
+
+    try {
+      for (const item of files) {
+        if (this.responsiveMigrationPauseRequested) break;
+        try {
+          const imageBlob: Blob = await this.mainService.getImageForMigration(item.path).toPromise();
+          const fileName = item.path.split('/').pop() || 'image.webp';
+          const sourceFile = new File([imageBlob], fileName, {
+            type: imageBlob.type || 'image/webp'
+          });
+          const variants = await this.imageOptimization.createResponsiveVariants(
+            sourceFile, [160, 240, 320, 480, 640, 800, 960, 1280, 1600]
+          );
+
+          if (!variants.length) {
+            this.responsiveProgress.skipped++;
+          } else {
+            const result: any = await this.mainService.saveResponsiveVariants(item.path, variants).toPromise();
+            const saved = Number(result?.saved) || 0;
+            this.responsiveProgress.variants += saved;
+            if (!saved) this.responsiveProgress.skipped++;
+          }
+        } catch (e: any) {
+          this.responsiveProgress.failed++;
+          this.responsiveErrors.push({
+            path: item.path,
+            message: e?.error?.message || e?.message || 'خطای تولید نسخه‌های واکنش‌گرا'
+          });
+        } finally {
+          this.responsiveProgress.processed++;
+          this.cdr.markForCheck();
+        }
+      }
+    } finally {
+      this.responsiveMigrationRunning = false;
+      this.cdr.markForCheck();
+    }
+
+    this.utilService.showNotify(
+      this.responsiveMigrationPauseRequested
+        ? 'تولید نسخه‌ها متوقف شد؛ می‌توانید دوباره اجرا کنید.'
+        : 'بررسی و تولید نسخه‌های واکنش‌گرا به پایان رسید.',
+      this.responsiveProgress.failed ? 'warning' : 'success'
+    );
+  }
+
+  pauseResponsiveMigration(): void {
+    this.responsiveMigrationPauseRequested = true;
   }
 
   pauseImageMigration(): void {
