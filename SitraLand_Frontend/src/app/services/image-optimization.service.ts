@@ -72,6 +72,55 @@ export class ImageOptimizationService {
     }
   }
 
+  /**
+   * Builds smaller WebP derivatives in the browser so the production server
+   * does not need native image codecs or OS-specific dependencies.
+   */
+  async createResponsiveVariants(
+    file: File,
+    widths: number[] = [160, 240, 320, 480, 640, 960, 1280, 1600]
+  ): Promise<Array<{ width: number; imageBase64: string }>> {
+    if (!file.type.startsWith('image/') || typeof createImageBitmap !== 'function') return [];
+    let bitmap: ImageBitmap | null = null;
+    try {
+      bitmap = await createImageBitmap(file);
+      const results: Array<{ width: number; imageBase64: string }> = [];
+      for (const width of [...new Set(widths)].sort((a, b) => a - b)) {
+        if (!Number.isInteger(width) || width < 160 || width > 1920 || width >= bitmap.width) continue;
+        const height = Math.max(1, Math.round(bitmap.height * (width / bitmap.width)));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (!context) continue;
+        context.drawImage(bitmap, 0, 0, width, height);
+        const blob = await new Promise<Blob | null>(resolve =>
+          canvas.toBlob(resolve, 'image/webp', 0.82)
+        );
+        if (!blob || blob.type !== 'image/webp' || blob.size >= file.size || blob.size > 5 * 1024 * 1024) continue;
+        const dataUrl = await this.readBlobAsDataUrl(blob);
+        const comma = dataUrl.indexOf(',');
+        if (comma >= 0) results.push({ width, imageBase64: dataUrl.slice(comma + 1) });
+      }
+      return results;
+    } catch {
+      return [];
+    } finally {
+      bitmap?.close();
+    }
+  }
+
+  private readBlobAsDataUrl(blob: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => typeof reader.result === 'string'
+        ? resolve(reader.result)
+        : reject(new Error('Unable to read image data'));
+      reader.onerror = () => reject(reader.error || new Error('Unable to read image data'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
   private readAsDataUrl(file: File): Promise<string> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
