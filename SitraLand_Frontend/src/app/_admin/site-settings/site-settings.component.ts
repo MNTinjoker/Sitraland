@@ -3,6 +3,7 @@ import { environment } from 'src/environments/environment';
 import { MainService } from 'src/app/services/main.service';
 import { SiteBrandingService } from 'src/app/services/site-branding.service';
 import { UtilService } from 'src/app/services/util.service';
+import { ImageOptimizationService } from 'src/app/services/image-optimization.service';
 
 @Component({
   standalone: false,
@@ -32,7 +33,8 @@ export class SiteSettingsComponent implements OnInit {
     private mainService: MainService,
     private brandingService: SiteBrandingService,
     private utilService: UtilService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private imageOptimization: ImageOptimizationService
   ) { }
 
   async ngOnInit() {
@@ -90,12 +92,15 @@ export class SiteSettingsComponent implements OnInit {
     }
 
     try {
-      const base64: any = await this.utilService.getBase64(file);
-      const parts = String(base64).split(',');
+      const optimized = await this.imageOptimization.optimize(file, {
+        maxDimension: key === 'heroBanner' ? 1920 : 1200,
+        quality: 0.9
+      });
+      const parts = optimized.dataUrl.split(',');
       this.selected[key] = {
-        fileName: file.name,
-        base64: parts.length > 1 ? parts[1] : base64,
-        preview: base64
+        fileName: optimized.file.name,
+        base64: parts.length > 1 ? parts[1] : optimized.dataUrl,
+        preview: optimized.dataUrl
       };
       this.cdr.markForCheck();
     } catch {

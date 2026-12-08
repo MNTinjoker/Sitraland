@@ -5,6 +5,7 @@ import { ProductConfigModule } from './product-config.module';
 import { configureTestBed } from 'src/testing/test-helpers';
 import { UtilService } from 'src/app/services/util.service';
 import { MainService } from 'src/app/services/main.service';
+import { ImageOptimizationService } from 'src/app/services/image-optimization.service';
 import { of, Subject } from 'rxjs';
 
 describe('ProductConfigComponent', () => {
@@ -31,18 +32,22 @@ describe('ProductConfigComponent', () => {
   });
 
   it('waits for the main image to finish encoding', async () => {
-    const utilService = TestBed.inject(UtilService);
-    let resolveEncoding: (value: string) => void = () => { };
-    vi.spyOn(utilService, 'getBase64').mockReturnValue(new Promise(resolve => {
-      resolveEncoding = resolve;
-    }));
     const file = new File(['image'], 'product.png', { type: 'image/png' });
+    const imageOptimization = TestBed.inject(ImageOptimizationService);
+    let resolveOptimization: (value: any) => void = () => { };
+    vi.spyOn(imageOptimization, 'optimize').mockReturnValue(new Promise(resolve => {
+      resolveOptimization = resolve;
+    }));
     vi.spyOn(document, 'getElementById').mockReturnValue({ files: [file], value: '' } as any);
 
     const encoding = component.handleFileInput();
     expect(component.processingMainImage).toBe(true);
 
-    resolveEncoding('data:image/png;base64,aW1hZ2U=');
+    resolveOptimization({
+      file,
+      dataUrl: 'data:image/png;base64,aW1hZ2U=',
+      optimized: false
+    });
     await encoding;
 
     expect(component.processingMainImage).toBe(false);

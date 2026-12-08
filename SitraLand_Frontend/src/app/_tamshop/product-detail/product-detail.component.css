@@ -103,3 +103,13 @@
 .quantity-control button { min-width:38px; min-height:38px; }
 .product-box .btn-danger:focus-visible,.view-cart-link:focus-visible { outline:3px solid rgba(53,107,130,.32); outline-offset:3px; }
 @media(max-width:767px) { .product-box>.col-lg-5>img:first-child { max-height:300px!important; } }
+
+
+/* Keep the main product image footprint stable while the source image loads. */
+.product-box>.col-lg-5>img:first-child {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  max-height: 500px;
+}

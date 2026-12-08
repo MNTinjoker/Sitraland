@@ -6,6 +6,7 @@ import { LightboxService } from 'src/app/share/lightbox.service';
 import { MainService } from 'src/app/services/main.service';
 import { environment } from 'src/environments/environment';
 import { UtilService } from 'src/app/services/util.service';
+import { ImageOptimizationService } from 'src/app/services/image-optimization.service';
 import {
   Bold,
   ClassicEditor,
@@ -39,7 +40,8 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
       private mainService: MainService,
       private router: Router,
       private activeRoute: ActivatedRoute,
-      private utilService: UtilService
+      private utilService: UtilService,
+      private imageOptimization: ImageOptimizationService
     ) {
     this.product.Filename = '';
     this.files = [];
@@ -229,18 +231,19 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
     }
 
     this.processingMainImage = true;
-    this.fileToUpload = file;
     try {
-      const data: any = await this.utilService.getBase64(file);
-      const encoded = String(data).split(',')[1];
+      const optimized = await this.imageOptimization.optimize(file, { maxDimension: 1600, quality: 0.88 });
+      this.fileToUpload = optimized.file;
+      const data = optimized.dataUrl;
+      const encoded = data.split(',')[1];
       if (!encoded) throw new Error('Invalid image data');
 
       this.fileToUpload.base64 = encoded;
       this.fileToUpload.Name = encoded;
-      this.product.Filename = file.name;
+      this.product.Filename = optimized.file.name;
       this.product.Base64 = encoded;
       this.clearMainImageRequested = false;
-      this.fileType = file.type;
+      this.fileType = optimized.file.type;
       this.notShow = true;
     } catch {
       this.fileToUpload = null;
@@ -487,12 +490,13 @@ export class ProductConfigComponent implements OnInit, OnDestroy {
       this.changeDetectorRef.markForCheck();
 
       try {
-        const data: any = await this.utilService.getBase64(file);
-        const encoded = String(data).split(',')[1];
+        const optimized = await this.imageOptimization.optimize(file, { maxDimension: 1200, quality: 0.88 });
+        const encoded = optimized.dataUrl.split(',')[1];
         if (!encoded) throw new Error('Invalid image data');
         if (requestId !== this.productLoadRequestId) return;
+        photoModel.name = optimized.file.name;
         photoModel.base64 = encoded;
-        photoModel.src = data;
+        photoModel.src = optimized.dataUrl;
         photoModel.isVideo = false;
       } catch {
         this.productGallery = this.productGallery.filter((item: any) => item !== photoModel);
