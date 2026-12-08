@@ -26,7 +26,7 @@ export class SiteBrandingService {
     this.loading = (async () => {
       try {
         let res: any;
-        const earlyBrandingRequest = typeof window !== 'undefined'
+        const earlyBrandingRequest = !force && typeof window !== 'undefined'
           ? (window as any).__sitraEarlyBrandingPromise
           : null;
         if (earlyBrandingRequest) {
