@@ -638,6 +638,3 @@ li {
   .catalog-skeleton-footer { height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { .catalog-skeleton-media { animation: none; } }
-
-/* Phase 2 — keep the catalogue geometry stable while the first API page loads. */
-.category-filter-list { min-height: 42px;
