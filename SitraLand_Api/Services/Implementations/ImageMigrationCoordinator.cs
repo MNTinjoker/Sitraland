@@ -56,7 +56,13 @@ public sealed class ImageMigrationCoordinator
                 missing++;
                 continue;
             }
-            files.Add(new ImageMigrationFile(pair.Key, new FileInfo(fullPath).Length, pair.Value));
+            var responsiveDirectory = Path.Combine(_filesRoot, "Variants", pair.Key.Replace('\\', '/').Split('/')[0]);
+            var baseName = Path.GetFileNameWithoutExtension(fullPath);
+            var responsiveWidths = new[] { 160, 240, 320, 480, 640, 800, 960, 1280, 1600 };
+            var responsiveVariantCount = responsiveWidths.Count(width =>
+                File.Exists(Path.Combine(responsiveDirectory, $"{baseName}-{width}.webp")));
+            files.Add(new ImageMigrationFile(
+                pair.Key, new FileInfo(fullPath).Length, pair.Value, responsiveVariantCount));
         }
 
         return new ImageMigrationInventory(files.Count, files.Sum(x => x.SizeBytes), missing,
@@ -244,6 +250,6 @@ public sealed class ImageMigrationCoordinator
 }
 
 public sealed record ImageMigrationInventory(int TotalFiles, long TotalBytes, int MissingFiles, IReadOnlyList<ImageMigrationFile> Files);
-public sealed record ImageMigrationFile(string Path, long SizeBytes, int ReferenceCount);
+public sealed record ImageMigrationFile(string Path, long SizeBytes, int ReferenceCount, int ResponsiveVariantCount);
 public sealed record ImageMigrationItemResult(string Path, string Status, long OriginalBytes, long WebpBytes, string? Message);
 public sealed record ResponsiveImageVariantPayload(int Width, string ImageBase64);
