@@ -213,7 +213,7 @@ html body.sl-v2.sl-v2 .hero::after{content:"";position:absolute;inset:0;pointer-
 html body.sl-v2.sl-v2 .hero{position:relative}
 /* ظاهر نرم‌تر صفحه و ورود */
 @keyframes slUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-html body.sl-v2.sl-v2 .product-card,html body.sl-v2.sl-v2 .sl-extra>*,html body.sl-v2.sl-v2 .container-category{animation:slUp .5s both}
+html body.sl-v2.sl-v2 .product-card,html body.sl-v2.sl-v2 .sl-extra>*,html body.sl-v2.sl-v2 .container-category{animation:none}
 /* سبد خالی */
 html body.sl-v2.sl-v2 .fa-shopping-basket,html body.sl-v2.sl-v2 [class*="empty"] img,html body.sl-v2.sl-v2 [class*="empty"] svg{max-width:150px;max-height:150px;opacity:.55}
 html body.sl-v2.sl-v2 .product-card-price,html body.sl-v2.sl-v2 [class*="price"]{color:var(--sl-primary-d);font-weight:800}
@@ -633,33 +633,7 @@ html body.sl-v2 :where(button,a,input,select,textarea) { scroll-margin-block: 6r
   apply();
 })();
 
-/* SitraLand v2 – extra home sections */
-(function(){
-  function build(){
-    var home=document.querySelector('app-home .appUserContainer>div, app-home .appUserContainer');
-    var hero=document.querySelector('app-home .hero');
-    var car=document.querySelector('app-home app-product-carousel');
-    if(!home||!hero||!car||document.getElementById('sl-trust'))return;
-    var trust=document.createElement('section');trust.id='sl-trust';trust.className='sl-extra sl-trust';
-    trust.innerHTML=[['fa-truck','ارسال سفارش','تهران با پست؛ شهرستان با باربری'],['fa-info-circle','شرایط گارانتی','محصولات فاقد گارانتی هستند'],['fa-headphones','پشتیبانی','شنبه تا پنجشنبه، ساعت ۹ تا ۱۸'],['fa-credit-card','روش پرداخت','فقط کارت‌به‌کارت']]
-      .map(function(x){return '<div class="sl-trust-item"><i class="fa '+x[0]+'"></i><div><b>'+x[1]+'</b><small>'+x[2]+'</small></div></div>'}).join('');
-    hero.insertAdjacentElement('afterend',trust);
-    var after=document.createElement('div');after.id='sl-after';after.className='sl-extra';
-    after.innerHTML=
-     '<section class="sl-steps"><h3 class="sl-h">چطور سفارش بدهم؟</h3><div class="sl-steps-grid">'+
-      [['۱','قطعه را پیدا کنید','با جستجو یا دسته‌بندی'],['۲','به سبد اضافه کنید','تعداد موردنیاز را انتخاب کنید'],['۳','اطلاعات سفارش را وارد کنید','مشخصات و نشانی تحویل را ثبت کنید'],['۴','ثبت سفارش','کد پیگیری را دریافت کنید']]
-       .map(function(s){return '<div class="sl-step"><span>'+s[0]+'</span><b>'+s[1]+'</b><small>'+s[2]+'</small></div>'}).join('')+'</div></section>'+
-     '<section class="sl-cta"><div><h3>دنبال قطعه خاصی هستید؟</h3><p>شماره فنی یا مدل خودرو را بفرستید؛ همکاران ما سریع پیدایش می‌کنند.</p></div>'+
-      '<div class="sl-cta-btns"><a href="tel:+989126340914"><i class="fa fa-phone"></i> تماس</a></div></section>'+
-     '<section class="sl-faq"><h3 class="sl-h">سوالات پرتکرار</h3>'+
-      [['آیا محصولات گارانتی دارند؟','شرایط گارانتی هر کالا مطابق توضیحات همان محصول است.'],['چطور قیمت کالای بدون قیمت را بدانم؟','برای استعلام قیمت کالاهایی که با عنوان استعلام قیمت نمایش داده می‌شوند، با شماره ۰۹۱۲۶۳۴۰۹۱۴ تماس بگیرید.'],['ارسال سفارش چگونه انجام می‌شود؟','زمان و هزینه ارسال پس از بررسی سفارش با شما هماهنگ خواهد شد.'],['روش پرداخت چیست؟','پرداخت سفارش‌ها فقط به‌صورت کارت‌به‌کارت انجام می‌شود.']]
-       .map(function(q){return '<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('')+'</section>';
-    car.insertAdjacentElement('afterend',after);
-  }
-  new MutationObserver(function(){ if(document.body.classList.contains('sl-v2')) build(); })
-    .observe(document.documentElement,{childList:true,subtree:true});
-  build();
-})();
+
 
   }
   if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot);

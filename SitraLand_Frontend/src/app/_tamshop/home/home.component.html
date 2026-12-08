@@ -155,6 +155,13 @@
         </div>
       </section>
 
+      <section class="sl-extra sl-trust" aria-label="مزایای خرید از سیترالند">
+        <article class="sl-trust-item"><i class="fa fa-truck" aria-hidden="true"></i><div><b>ارسال سفارش</b><small>تهران با پست؛ شهرستان با باربری</small></div></article>
+        <article class="sl-trust-item"><i class="fa fa-info-circle" aria-hidden="true"></i><div><b>شرایط گارانتی</b><small>محصولات فاقد گارانتی هستند</small></div></article>
+        <article class="sl-trust-item"><i class="fa fa-headphones" aria-hidden="true"></i><div><b>پشتیبانی</b><small>شنبه تا پنجشنبه، ساعت ۹ تا ۱۸</small></div></article>
+        <article class="sl-trust-item"><i class="fa fa-credit-card" aria-hidden="true"></i><div><b>روش پرداخت</b><small>فقط کارت‌به‌کارت</small></div></article>
+      </section>
+
       <p class="title-text mt-3">دسته‌بندی‌ها</p>
 
       <div class="container-category shadow col-lg-12 mt-3" *ngIf="categoriesLoading">
@@ -184,5 +191,28 @@
 
       <app-custom-collections></app-custom-collections>
       <app-product-carousel [categoryId]="categoryId"></app-product-carousel>
+
+      <div class="sl-extra" aria-label="راهنمای خرید">
+        <section class="sl-steps">
+          <h3 class="sl-h">چطور سفارش بدهم؟</h3>
+          <div class="sl-steps-grid">
+            <article class="sl-step"><span>۱</span><b>قطعه را پیدا کنید</b><small>با جستجو یا دسته‌بندی</small></article>
+            <article class="sl-step"><span>۲</span><b>به سبد اضافه کنید</b><small>تعداد موردنیاز را انتخاب کنید</small></article>
+            <article class="sl-step"><span>۳</span><b>اطلاعات سفارش را وارد کنید</b><small>مشخصات و نشانی تحویل را ثبت کنید</small></article>
+            <article class="sl-step"><span>۴</span><b>ثبت سفارش</b><small>کد پیگیری را دریافت کنید</small></article>
+          </div>
+        </section>
+        <section class="sl-cta">
+          <div><h3>دنبال قطعه خاصی هستید؟</h3><p>شماره فنی یا مدل خودرو را بفرستید؛ همکاران ما سریع پیدایش می‌کنند.</p></div>
+          <div class="sl-cta-btns"><a href="tel:+989126340914"><i class="fa fa-phone" aria-hidden="true"></i> تماس</a></div>
+        </section>
+        <section class="sl-faq">
+          <h3 class="sl-h">سوالات پرتکرار</h3>
+          <details><summary>آیا محصولات گارانتی دارند؟</summary><p>شرایط گارانتی هر کالا مطابق توضیحات همان محصول است.</p></details>
+          <details><summary>چطور قیمت کالای بدون قیمت را بدانم؟</summary><p>برای استعلام قیمت کالاهایی که با عنوان استعلام قیمت نمایش داده می‌شوند، با شماره ۰۹۱۲۶۳۴۰۹۱۴ تماس بگیرید.</p></details>
+          <details><summary>ارسال سفارش چگونه انجام می‌شود؟</summary><p>زمان و هزینه ارسال پس از بررسی سفارش با شما هماهنگ خواهد شد.</p></details>
+          <details><summary>روش پرداخت چیست؟</summary><p>پرداخت سفارش‌ها فقط به‌صورت کارت‌به‌کارت انجام می‌شود.</p></details>
+        </section>
+      </div>
     </div>
   </div>
