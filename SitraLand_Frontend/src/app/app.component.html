@@ -4,7 +4,7 @@
   <div id="main-content" class="route-content" tabindex="-1">
     <router-outlet></router-outlet>
   </div>
-  <app-footer *ngIf="showFooter"></app-footer>
+  <app-footer [class.footer-hidden]="!showFooter"></app-footer>
   <app-lightbox></app-lightbox>
 </div>
 
