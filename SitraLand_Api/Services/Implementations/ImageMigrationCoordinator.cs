@@ -9,7 +9,7 @@ public sealed class ImageMigrationCoordinator
     private static readonly HashSet<string> AllowedFolders = new(StringComparer.OrdinalIgnoreCase)
         { "Products", "Site" };
     private static readonly HashSet<string> SupportedExtensions = new(StringComparer.OrdinalIgnoreCase)
-        { ".jpg", ".jpeg", ".png" };
+        { ".jpg", ".jpeg", ".png", ".webp" };
     private const int MaxWebpBytes = 10 * 1024 * 1024;
 
     private readonly DatabaseContext _db;
@@ -146,6 +146,76 @@ public sealed class ImageMigrationCoordinator
         }
     }
 
+    public async Task<int> SaveResponsiveVariantsAsync(
+        string sourceRelativePath,
+        IReadOnlyCollection<ResponsiveImageVariantPayload> variants,
+        CancellationToken cancellationToken)
+    {
+        if (!TryResolve(sourceRelativePath, out var sourcePath) || !File.Exists(sourcePath))
+            throw new InvalidOperationException("مسیر تصویر اصلی معتبر نیست یا فایل وجود ندارد.");
+        if (variants == null || variants.Count == 0 || variants.Count > 10)
+            throw new InvalidOperationException("فهرست نسخه‌های واکنش‌گرا معتبر نیست.");
+
+        var sourceSize = new FileInfo(sourcePath).Length;
+        if (sourceSize <= 0 || sourceSize > 25 * 1024 * 1024)
+            throw new InvalidOperationException("اندازه فایل اصلی برای تولید نسخه مناسب نیست.");
+
+        var allowedWidths = new HashSet<int> { 160, 240, 320, 480, 640, 800, 960, 1280, 1600, 1920 };
+        var folder = sourceRelativePath.Replace('\\', '/').Split('/')[0];
+        var baseName = Path.GetFileNameWithoutExtension(sourceRelativePath);
+        var targetDirectory = Path.Combine(_filesRoot, "Variants", folder);
+        Directory.CreateDirectory(targetDirectory);
+        var saved = 0;
+
+        foreach (var variant in variants)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!allowedWidths.Contains(variant.Width))
+                throw new InvalidOperationException("عرض نسخه تصویر مجاز نیست.");
+            if (string.IsNullOrWhiteSpace(variant.ImageBase64) ||
+                variant.ImageBase64.Length > 7 * 1024 * 1024)
+                continue;
+
+            var encoded = variant.ImageBase64;
+            var comma = encoded.IndexOf(',');
+            if (comma >= 0) encoded = encoded[(comma + 1)..];
+
+            byte[] bytes;
+            try { bytes = Convert.FromBase64String(encoded); }
+            catch (FormatException) { throw new InvalidOperationException("داده نسخه WebP معتبر نیست."); }
+
+            if (bytes.Length < 12 || bytes.Length > 5 * 1024 * 1024 ||
+                !bytes.AsSpan(0, 4).SequenceEqual("RIFF"u8) ||
+                !bytes.AsSpan(8, 4).SequenceEqual("WEBP"u8))
+                throw new InvalidOperationException("نسخه ارسالی یک تصویر WebP معتبر نیست.");
+
+            // Keep only genuinely smaller derivatives; the source is never touched.
+            if (bytes.LongLength >= sourceSize)
+                continue;
+
+            var destination = Path.Combine(targetDirectory, $"{baseName}-{variant.Width}.webp");
+            var temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                await using (var stream = new FileStream(
+                    temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None,
+                    64 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
+                {
+                    await stream.WriteAsync(bytes, cancellationToken);
+                    await stream.FlushAsync(cancellationToken);
+                }
+                File.Move(temporary, destination, overwrite: true);
+                saved++;
+            }
+            finally
+            {
+                if (File.Exists(temporary)) File.Delete(temporary);
+            }
+        }
+
+        return saved;
+    }
+
     private async Task<int> CountReferencesAsync(string path, CancellationToken cancellationToken)
     {
         var count = await _db.Products.AsNoTracking().CountAsync(x => x.ImageFolderPath == path, cancellationToken);
@@ -176,3 +246,4 @@ public sealed class ImageMigrationCoordinator
 public sealed record ImageMigrationInventory(int TotalFiles, long TotalBytes, int MissingFiles, IReadOnlyList<ImageMigrationFile> Files);
 public sealed record ImageMigrationFile(string Path, long SizeBytes, int ReferenceCount);
 public sealed record ImageMigrationItemResult(string Path, string Status, long OriginalBytes, long WebpBytes, string? Message);
+public sealed record ResponsiveImageVariantPayload(int Width, string ImageBase64);

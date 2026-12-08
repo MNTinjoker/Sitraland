@@ -4,6 +4,7 @@ import { Subscription } from 'rxjs';
 import { CartService } from '../services/cart.service';
 import { SiteBrandingService } from '../services/site-branding.service';
 import { UtilService } from '../services/util.service';
+import { ResponsiveImageService } from '../services/responsive-image.service';
 // import { UtilService } from '../../_services/util.service';
 // import { CookieService } from 'ngx-cookie-service';
 // import { MainService } from '../../_services/main.service';
@@ -122,7 +123,8 @@ export class NavbarComponent implements OnInit, OnDestroy, AfterViewInit {
     private router: Router,
     private utilService: UtilService,
     private cartService: CartService,
-    private brandingService: SiteBrandingService
+    private brandingService: SiteBrandingService,
+    public responsiveImages: ResponsiveImageService
   ) {
     this.routerSub = this.router.events.subscribe((e) => {
       // Keep the user/admin menu state in sync with the current page.

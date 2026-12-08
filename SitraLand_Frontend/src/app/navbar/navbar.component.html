@@ -3,7 +3,7 @@
     <div class="navContainer" id="nav">
       <div class="nav-inner">
         <a class="nav-brand" routerLink="/home" aria-label="سیترالند">
-          <img class="nav-logo" [src]="logo" alt="سیترالند" width="160" height="48" decoding="async" appImageFallback>
+          <img class="nav-logo" [src]="responsiveImages.urlFromUrl(logo, 320)" [srcset]="responsiveImages.srcSetFromUrl(logo, [160, 240, 320, 480])" sizes="160px" alt="سیترالند" width="160" height="48" decoding="async" appImageFallback>
         </a>
 
         <div class="navbar-search">

@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MainService } from 'src/app/services/main.service';
 import { SiteBrandingService } from 'src/app/services/site-branding.service';
 import { UtilService } from 'src/app/services/util.service';
+import { ResponsiveImageService } from 'src/app/services/responsive-image.service';
 
 @Component({
   standalone: false,
@@ -18,7 +19,8 @@ export class LoginComponent implements OnInit {
     private router: Router,
     private activeRoute: ActivatedRoute,
     private utilService: UtilService,
-    private brandingService: SiteBrandingService
+    private brandingService: SiteBrandingService,
+    public responsiveImages: ResponsiveImageService
   ) { }
 
   userDetail: any = {};

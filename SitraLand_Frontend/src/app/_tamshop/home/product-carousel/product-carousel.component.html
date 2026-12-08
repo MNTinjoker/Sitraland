@@ -20,7 +20,7 @@
                 role="link" tabindex="0" [attr.aria-label]="'مشاهده جزئیات ' + product.productName"
                 (click)="goToProductDetail(product.productId)" (keydown.enter)="goToProductDetail(product.productId)">
                 <div class="product-card-media" [class.is-empty]="product.count == 0">
-                    <img [src]="server + product.imageFolderPath" [alt]="product.productName" width="800" height="600" loading="lazy" decoding="async" appImageFallback>
+                    <img [src]="responsiveImages.url(product.imageFolderPath, 480)" [srcset]="responsiveImages.srcSet(product.imageFolderPath, [320, 480, 640, 960])" sizes="(max-width: 576px) 72vw, (max-width: 1024px) 42vw, 280px" [alt]="product.productName" width="800" height="600" loading="lazy" decoding="async" appImageFallback>
                     <span class="badge rounded-pill stock-badge" [class.bg-success]="product.count > 0"
                         [class.bg-danger]="product.count == 0">
                         <ng-container *ngIf="product.count > 0">{{product.count}} موجود</ng-container>

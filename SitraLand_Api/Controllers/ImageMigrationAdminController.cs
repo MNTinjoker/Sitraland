@@ -23,6 +23,26 @@ public sealed class ImageMigrationAdminController : ControllerBase
         return Ok(result);
     }
 
+    [HttpPost("processResponsiveVariants")]
+    [RequestSizeLimit(25 * 1024 * 1024)]
+    public async Task<IActionResult> ProcessResponsiveVariants(
+        [FromBody] ResponsiveVariantsAdminRequest request, CancellationToken cancellationToken)
+    {
+        if (request == null || string.IsNullOrWhiteSpace(request.SourcePath) || request.Variants == null)
+            return BadRequest(new { message = "مسیر تصویر و نسخه‌های واکنش‌گرا الزامی است." });
+
+        try
+        {
+            var saved = await _coordinator.SaveResponsiveVariantsAsync(
+                request.SourcePath, request.Variants, cancellationToken);
+            return Ok(new { saved, sourcePath = request.SourcePath });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
     [HttpPost("processImage")]
     [RequestSizeLimit(15 * 1024 * 1024)]
     public async Task<IActionResult> ProcessImage(
@@ -48,4 +68,10 @@ public sealed class ImageMigrationAdminRequest
 {
     public string SourcePath { get; set; } = string.Empty;
     public string ImageBase64 { get; set; } = string.Empty;
+}
+
+public sealed class ResponsiveVariantsAdminRequest
+{
+    public string SourcePath { get; set; } = string.Empty;
+    public List<ResponsiveImageVariantPayload> Variants { get; set; } = new();
 }

@@ -13,7 +13,7 @@
         <div class="col-12 mb-3">
           <div class="product-box row text-end">
             <div class="col-lg-5 col-12">
-              <img *ngIf="mainImage" class="w-100 pointer" width="900" height="900" loading="eager" fetchpriority="high" decoding="async" [src]="server + mainImage" [alt]="productDetail.productName" appImageFallback
+              <img *ngIf="mainImage" class="w-100 pointer" width="900" height="900" loading="eager" fetchpriority="high" decoding="async" [src]="responsiveImages.url(mainImage, 960)" [srcset]="responsiveImages.srcSet(mainImage, [480, 800, 1200, 1600])" sizes="(max-width: 992px) 100vw, 50vw" [alt]="productDetail.productName" appImageFallback
                 role="button" tabindex="0" [attr.aria-label]="'نمایش بزرگ تصویر ' + productDetail.productName"
                 (click)="open(mainImage)" (keydown.enter)="open(mainImage)" (keydown.space)="$event.preventDefault(); open(mainImage)">
               <div *ngIf="!mainImage" class="w-100 text-center border rounded p-5 text-gray">
@@ -23,7 +23,7 @@
                 <owl-carousel-o [options]="productThumbCarouselOption">
                   <ng-container *ngFor="let image of galleryImages">
                     <ng-template carouselSlide [id]="image">
-                      <img [src]="server + image" [alt]="'تصویر دیگر ' + productDetail.productName" class="thumb pointer" width="64" height="64" loading="lazy" decoding="async" appImageFallback
+                      <img [src]="responsiveImages.url(image, 160)" [srcset]="responsiveImages.srcSet(image, [160, 240])" sizes="64px" [alt]="'تصویر دیگر ' + productDetail.productName" class="thumb pointer" width="64" height="64" loading="lazy" decoding="async" appImageFallback
                         [ngClass]="{'product-gallery__carousel-item--active': mainImage === image}"
                         role="button" tabindex="0" [attr.aria-label]="'نمایش تصویر ' + productDetail.productName"
                         (click)="changeimage(image)" (keydown.enter)="changeimage(image)" (keydown.space)="$event.preventDefault(); changeimage(image)" />
