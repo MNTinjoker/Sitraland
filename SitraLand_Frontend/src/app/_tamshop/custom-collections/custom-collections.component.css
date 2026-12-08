@@ -13,3 +13,8 @@
   .custom-collections.is-loading { min-height: 360px; }
   .custom-collections.is-loading .collection-state { min-height: 340px; }
 }
+
+/* Keep the home collection region stable while its asynchronous data loads. */
+.custom-collections.is-loading { min-height:410px; display:flow-root; }
+.custom-collections.is-loading .collection-state { min-height:390px; display:grid; place-items:center; border:1px solid #e1e9ed; border-radius:16px; background:linear-gradient(180deg,#fff,#f7fafb); }
+@media(max-width:767px) { .custom-collections.is-loading { min-height:360px; } .custom-collections.is-loading .collection-state { min-height:340px; } }
