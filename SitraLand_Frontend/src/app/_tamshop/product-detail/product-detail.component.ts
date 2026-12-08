@@ -8,6 +8,7 @@ import { LightboxService } from 'src/app/share/lightbox.service';
 import { CartService } from 'src/app/services/cart.service';
 import { UtilService } from 'src/app/services/util.service';
 import { MainService } from 'src/app/services/main.service';
+import { ResponsiveImageService } from 'src/app/services/responsive-image.service';
 
 
 @Component({
@@ -27,7 +28,8 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     private _lightbox: LightboxService,
     private mainService: MainService,
     private pageTitle: Title,
-    private meta: Meta
+    private meta: Meta,
+    public responsiveImages: ResponsiveImageService
   ) { }
 
   server: string = environment.url + '/images/';
@@ -198,7 +200,9 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
       preload.setAttribute('data-product-lcp-preload', 'true');
       document.head.appendChild(preload);
     }
-    preload.href = this.server + imagePath;
+    preload.href = this.responsiveImages.url(imagePath, 960);
+    preload.setAttribute('imagesrcset', this.responsiveImages.srcSet(imagePath, [480, 800, 1200, 1600]));
+    preload.setAttribute('imagesizes', '(max-width: 992px) 100vw, 50vw');
   }
 
   changeQuantity(delta: number): void {
