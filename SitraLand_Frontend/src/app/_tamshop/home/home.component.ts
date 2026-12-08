@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { Subscription, timer } from 'rxjs';
 import { MainService } from 'src/app/services/main.service';
 import { SiteBrandingService } from 'src/app/services/site-branding.service';
+import { ResponsiveImageService } from 'src/app/services/responsive-image.service';
 import { environment } from 'src/environments/environment';
 import { trigger, state, transition, style, animate } from '@angular/animations';
 
@@ -26,6 +27,7 @@ export class homeComponent implements OnInit {
     private changeDetectorRef: ChangeDetectorRef,
     private mainService: MainService,
     private brandingService: SiteBrandingService,
+    public responsiveImages: ResponsiveImageService,
     private router: Router,
   ) { }
 
@@ -131,7 +133,9 @@ export class homeComponent implements OnInit {
           preload.setAttribute('data-sitra-hero-preload', 'true');
           document.head.appendChild(preload);
         }
-        preload.href = heroUrl;
+        preload.href = this.responsiveImages.urlFromUrl(heroUrl, 960);
+        preload.setAttribute('imagesrcset', this.responsiveImages.srcSetFromUrl(heroUrl, [480, 800, 1200, 1600]));
+        preload.setAttribute('imagesizes', '100vw');
       }
       this.heroBanner = heroUrl;
     } catch {
