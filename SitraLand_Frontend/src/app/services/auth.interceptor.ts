@@ -43,6 +43,12 @@ export class AuthInterceptor implements HttpInterceptor {
 
   private handleAuthError(status: number) {
     const url = this.router.url || '';
+
+    // An anonymous visitor can legitimately receive 401 from a protected API.
+    // Do not redirect public storefront pages to login unless a session existed.
+    if (status === 401 && !localStorage.getItem('token')) {
+      return;
+    }
     if (url.startsWith('/login') || url.startsWith('/signup')) {
       return;
     }
