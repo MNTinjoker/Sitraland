@@ -165,6 +165,87 @@ export class SiteSettingsComponent implements OnInit {
     }
   }
 
+
+  async loadImageMigrationInventory(): Promise<void> {
+    this.migrationLoading = true;
+    this.cdr.markForCheck();
+    try {
+      this.migrationInventory = await this.mainService.getImageMigrationInventory().toPromise();
+    } catch (e: any) {
+      this.utilService.showNotify(e?.error?.message || 'دریافت فهرست تصاویر ناموفق بود', 'error');
+    } finally {
+      this.migrationLoading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  async startImageMigration(): Promise<void> {
+    if (this.migrationRunning) return;
+    if (!this.migrationInventory) await this.loadImageMigrationInventory();
+    const files: any[] = this.migrationInventory?.files || [];
+    if (!files.length) {
+      this.utilService.showNotify('تصویر قابل مهاجرتی پیدا نشد.', 'success');
+      return;
+    }
+
+    const confirmation = await this.utilService.sweetAlert({
+      message: 'نسخه WebP در کنار فایل اصلی ساخته می‌شود. فایل اصلی حذف نمی‌شود و فقط پس از اعتبارسنجی، ارجاع تصاویر فعلی سایت تغییر می‌کند. تصاویر سفارش‌های قبلی دست‌نخورده می‌مانند. ادامه می‌دهید؟'
+    });
+    if (!confirmation || !confirmation.value) return;
+
+    this.migrationRunning = true;
+    this.migrationPauseRequested = false;
+    this.migrationErrors = [];
+    this.migrationProgress = {
+      total: files.length, processed: 0, converted: 0, noSavings: 0, failed: 0, missing: 0, skipped: 0
+    };
+    this.cdr.markForCheck();
+
+    try {
+      for (let index = 0; index < files.length && !this.migrationPauseRequested; index += 10) {
+        const batch = files.slice(index, index + 10).map(item => item.path);
+        const response: any = await this.mainService.processImageMigrationBatch(batch).toPromise();
+        const results: any[] = response?.results || [];
+        for (const result of results) {
+          this.migrationProgress.processed++;
+          if (result.status === 'converted') this.migrationProgress.converted++;
+          else if (result.status === 'no-savings') this.migrationProgress.noSavings++;
+          else if (result.status === 'missing') this.migrationProgress.missing++;
+          else if (result.status === 'failed') {
+            this.migrationProgress.failed++;
+            this.migrationErrors.push(result);
+          } else this.migrationProgress.skipped++;
+        }
+        this.cdr.markForCheck();
+      }
+    } catch (e: any) {
+      this.utilService.showNotify(e?.error?.message || 'ارتباط هنگام مهاجرت قطع شد؛ می‌توانید بعداً ادامه دهید.', 'error');
+    } finally {
+      this.migrationRunning = false;
+      await this.loadImageMigrationInventory();
+      this.cdr.markForCheck();
+    }
+
+    if (this.migrationPauseRequested) {
+      this.utilService.showNotify('عملیات متوقف شد؛ با شروع مجدد، تصاویر باقی‌مانده بررسی می‌شوند.', 'info');
+    } else {
+      this.utilService.showNotify('پردازش فهرست تصاویر به پایان رسید.', 'success');
+    }
+  }
+
+  pauseImageMigration(): void {
+    this.migrationPauseRequested = true;
+  }
+
+  formatMigrationBytes(value: number): string {
+    if (!value) return '۰ بایت';
+    const units = ['بایت', 'کیلوبایت', 'مگابایت', 'گیگابایت'];
+    let size = value;
+    let unit = 0;
+    while (size >= 1024 && unit < units.length - 1) { size /= 1024; unit++; }
+    return size.toFixed(unit === 0 ? 0 : 1) + ' ' + units[unit];
+  }
+
   async saveCategoryImage(cat: any) {
     const key = 'cat_' + cat.categoryId;
     const sel = this.selected[key];
