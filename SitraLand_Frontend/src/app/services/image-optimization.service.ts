@@ -17,16 +17,20 @@ export class ImageOptimizationService {
     file: File,
     options: { maxDimension?: number; quality?: number } = {}
   ): Promise<ImageOptimizationResult> {
-    const originalDataUrl = await this.readAsDataUrl(file);
+    const original = async (): Promise<ImageOptimizationResult> => ({
+      file,
+      dataUrl: await this.readAsDataUrl(file),
+      optimized: false
+    });
     const extension = file.name.split('.').pop()?.toLowerCase() || '';
     if (!['jpg', 'jpeg', 'png', 'webp'].includes(extension) || !file.type.startsWith('image/')) {
-      return { file, dataUrl: originalDataUrl, optimized: false };
+      return await original();
     }
 
     let bitmap: ImageBitmap | null = null;
     try {
       if (typeof createImageBitmap !== 'function') {
-        return { file, dataUrl: originalDataUrl, optimized: false };
+        return await original();
       }
 
       bitmap = await createImageBitmap(file);
@@ -38,7 +42,7 @@ export class ImageOptimizationService {
       canvas.width = width;
       canvas.height = height;
       const context = canvas.getContext('2d');
-      if (!context) return { file, dataUrl: originalDataUrl, optimized: false };
+      if (!context) return await original();
 
       // Canvas retains alpha transparency for PNG/WebP source images.
       context.drawImage(bitmap, 0, 0, width, height);
@@ -47,7 +51,7 @@ export class ImageOptimizationService {
       );
 
       if (!blob || blob.type !== 'image/webp' || blob.size >= file.size) {
-        return { file, dataUrl: originalDataUrl, optimized: false };
+        return await original();
       }
 
       const optimizedFile = new File(
@@ -62,7 +66,7 @@ export class ImageOptimizationService {
       };
     } catch {
       // A conversion failure must never prevent a valid original upload.
-      return { file, dataUrl: originalDataUrl, optimized: false };
+      return await original();
     } finally {
       bitmap?.close();
     }
