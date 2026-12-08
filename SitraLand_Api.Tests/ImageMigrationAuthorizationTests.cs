@@ -18,7 +18,7 @@ public class ImageMigrationAuthorizationTests
     [Fact]
     public void MigrationBatchEndpoint_HasRequestSizeLimit()
     {
-        var method = typeof(ImageMigrationAdminController).GetMethod(nameof(ImageMigrationAdminController.ProcessBatch));
+        var method = typeof(ImageMigrationAdminController).GetMethod(nameof(ImageMigrationAdminController.ProcessImage));
         Assert.NotNull(method);
         Assert.NotNull(method!.GetCustomAttributes(typeof(Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute), inherit: true)
             .Cast<Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute>().SingleOrDefault());
