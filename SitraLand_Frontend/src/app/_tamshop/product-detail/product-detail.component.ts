@@ -201,7 +201,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
       document.head.appendChild(preload);
     }
     preload.href = this.responsiveImages.url(imagePath, 960);
-    preload.setAttribute('imagesrcset', this.responsiveImages.srcSet(imagePath, [480, 800, 1200, 1600]));
+    preload.setAttribute('imagesrcset', this.responsiveImages.srcSet(imagePath, [480, 800, 1280, 1600]));
     preload.setAttribute('imagesizes', '(max-width: 992px) 100vw, 50vw');
   }
 
