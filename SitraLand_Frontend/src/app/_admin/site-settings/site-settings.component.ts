@@ -28,6 +28,7 @@ export class SiteSettingsComponent implements OnInit {
   responsiveMigrationPauseRequested = false;
   responsiveProgress = { total: 0, processed: 0, variants: 0, skipped: 0, failed: 0 };
   responsiveErrors: any[] = [];
+  responsiveInventorySummary = { completed: 0, pending: 0, totalVariants: 0 };
   server = environment.url + '/images/';
 
   // Selected files/base64 previews per key/category
@@ -182,6 +183,7 @@ export class SiteSettingsComponent implements OnInit {
     this.cdr.markForCheck();
     try {
       this.migrationInventory = await this.mainService.getImageMigrationInventory().toPromise();
+      this.updateResponsiveInventorySummary();
     } catch (e: any) {
       this.utilService.showNotify(e?.error?.message || 'دریافت فهرست تصاویر ناموفق بود', 'error');
     } finally {
@@ -261,12 +263,23 @@ export class SiteSettingsComponent implements OnInit {
     }
   }
 
+  private updateResponsiveInventorySummary(): void {
+    const files: any[] = this.migrationInventory?.files || [];
+    this.responsiveInventorySummary = {
+      completed: files.filter(item => Number(item.responsiveVariantCount) > 0).length,
+      pending: files.filter(item => Number(item.responsiveVariantCount) === 0).length,
+      totalVariants: files.reduce((sum, item) => sum + (Number(item.responsiveVariantCount) || 0), 0)
+    };
+  }
+
   async generateResponsiveVariants(): Promise<void> {
     if (this.responsiveMigrationRunning) return;
     if (!this.migrationInventory) await this.loadImageMigrationInventory();
-    const files: any[] = this.migrationInventory?.files || [];
+    this.updateResponsiveInventorySummary();
+    const files: any[] = (this.migrationInventory?.files || [])
+      .filter((item: any) => Number(item.responsiveVariantCount) === 0);
     if (!files.length) {
-      this.utilService.showNotify('تصویر قابل پردازشی برای نسخه‌های واکنش‌گرا پیدا نشد.', 'warning');
+      this.utilService.showNotify('برای همه تصاویر نسخه واکنش‌گرا موجود است؛ مورد باقی‌مانده‌ای وجود ندارد.', 'success');
       return;
     }
 
