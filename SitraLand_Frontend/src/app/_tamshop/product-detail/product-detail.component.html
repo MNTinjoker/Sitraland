@@ -23,7 +23,7 @@
                 <owl-carousel-o [options]="productThumbCarouselOption">
                   <ng-container *ngFor="let image of galleryImages">
                     <ng-template carouselSlide [id]="image">
-                      <img [src]="server + image" [alt]="'تصویر دیگر ' + productDetail.productName" class="thumb pointer" appImageFallback
+                      <img [src]="server + image" [alt]="'تصویر دیگر ' + productDetail.productName" class="thumb pointer" width="64" height="64" loading="lazy" decoding="async" appImageFallback
                         [ngClass]="{'product-gallery__carousel-item--active': mainImage === image}"
                         role="button" tabindex="0" [attr.aria-label]="'نمایش تصویر ' + productDetail.productName"
                         (click)="changeimage(image)" (keydown.enter)="changeimage(image)" (keydown.space)="$event.preventDefault(); changeimage(image)" />
