@@ -134,7 +134,7 @@ export class homeComponent implements OnInit {
           document.head.appendChild(preload);
         }
         preload.href = this.responsiveImages.urlFromUrl(heroUrl, 960);
-        preload.setAttribute('imagesrcset', this.responsiveImages.srcSetFromUrl(heroUrl, [480, 800, 1200, 1600]));
+        preload.setAttribute('imagesrcset', this.responsiveImages.srcSetFromUrl(heroUrl, [480, 800, 1280, 1600]));
         preload.setAttribute('imagesizes', '100vw');
       }
       this.heroBanner = heroUrl;
