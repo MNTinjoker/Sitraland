@@ -23,19 +23,29 @@ public sealed class ImageMigrationAdminController : ControllerBase
         return Ok(result);
     }
 
-    [HttpPost("processBatch")]
-    [RequestSizeLimit(64 * 1024)]
-    public async Task<IActionResult> ProcessBatch([FromBody] ImageMigrationAdminBatchRequest request, CancellationToken cancellationToken)
+    [HttpPost("processImage")]
+    [RequestSizeLimit(15 * 1024 * 1024)]
+    public async Task<IActionResult> ProcessImage(
+        [FromBody] ImageMigrationAdminRequest request, CancellationToken cancellationToken)
     {
-        if (request?.Paths == null || request.Paths.Count is < 1 or > 10)
-            return BadRequest(new { message = "هر درخواست باید شامل ۱ تا ۱۰ مسیر تصویر باشد." });
+        if (request == null || string.IsNullOrWhiteSpace(request.SourcePath) ||
+            string.IsNullOrWhiteSpace(request.ImageBase64))
+            return BadRequest(new { message = "مسیر تصویر و داده WebP الزامی است." });
 
-        var result = await _coordinator.ProcessBatchAsync(request.Paths, cancellationToken);
-        return Ok(new { results = result });
+        try
+        {
+            var result = await _coordinator.SaveWebpAsync(request.SourcePath, request.ImageBase64, cancellationToken);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 }
 
-public sealed class ImageMigrationAdminBatchRequest
+public sealed class ImageMigrationAdminRequest
 {
-    public List<string> Paths { get; set; } = new();
+    public string SourcePath { get; set; } = string.Empty;
+    public string ImageBase64 { get; set; } = string.Empty;
 }
