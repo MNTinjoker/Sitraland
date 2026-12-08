@@ -1438,7 +1438,7 @@ footer {
   justify-content:space-between;
   gap:1.25rem;
 }
-.nav-logo { max-height:48px; width:auto; object-fit:contain; }
+.nav-logo { width:160px; height:48px; max-height:48px; object-fit:contain; }
 .navbar-search {
   flex:1 1 520px;
   max-width:620px;
@@ -1472,7 +1472,7 @@ footer {
   .navContainer { height:auto!important; min-height:66px; padding:.45rem .6rem!important; }
   .nav-inner { width:100%; min-height:58px; flex-wrap:wrap; gap:.45rem .6rem; }
   .nav-brand { order:1; flex:0 0 auto; }
-  .nav-logo { max-height:38px; max-width:112px; }
+  .nav-logo { width:112px; height:38px; max-height:38px; max-width:112px; }
   .nav-actions { order:2; margin-inline-start:auto; gap:.15rem; }
   .nav-action { min-width:42px; min-height:42px; padding:.2rem .35rem; font-size:.65rem; }
   .nav-icon { width:19px; height:19px; }
