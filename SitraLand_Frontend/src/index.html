@@ -15,37 +15,6 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#23495c">
-  <link rel="stylesheet" href="assets/sl-redesign.css">
-  <style id="sitra-critical-layout">
-    :root { --sitra-nav-height: 68px; }
-    html, body { min-height: 100%; margin: 0; }
-    app-root { display: block; min-height: 100vh; min-height: 100svh; }
-    .sitra-app-shell { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; min-width: 0; }
-    app-navbar { display: block !important; flex: 0 0 auto; min-width: 0; }
-    app-navbar > div { display: block; }
-    app-navbar > div > header:has(> #nav) { position: sticky !important; inset-block-start: 0 !important; z-index: 1000 !important; width: 100%; }
-    app-navbar > div > header > #nav { position: relative !important; inset: auto !important; display: block; box-sizing: border-box; width: 100%; height: 68px !important; min-height: 68px !important; padding: 4px 16px !important; }
-    app-navbar #nav .nav-inner { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 1200px; min-height: 60px; margin: 0 auto; }
-    app-navbar #nav .nav-brand { display: flex; flex: 0 0 auto; align-items: center; }
-    app-navbar #nav .nav-logo { display: block; width: 6.2rem; height: 48px; object-fit: contain; }
-    app-navbar #nav .navbar-search { display: flex; flex: 1 1 auto; align-items: center; gap: 6px; min-width: 0; max-width: 420px; margin: 0 auto; }
-    app-navbar #nav .navbar-search .form-control { min-height: 40px; }
-    app-navbar #nav .nav-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; }
-    .skip-link { position: fixed !important; z-index: 10000; inset-block-start: 8px; inset-inline-start: 8px; display: inline-flex; min-height: 44px; padding: 10px 16px; transform: translateY(-160%); }
-    .route-content { display: block; flex: 1 0 auto; min-width: 0; width: 100%; }
-    app-footer { display: block; flex: 0 0 auto; min-width: 0; }
-    app-footer.footer-pending { visibility: hidden !important; pointer-events: none !important; }
-    app-footer.footer-hidden { display: none !important; }
-    @media (max-width: 767px) {
-      :root { --sitra-nav-height: 108px; }
-      app-navbar > div > header > #nav { height: auto !important; min-height: 108px !important; padding: 8px 12px !important; }
-      app-navbar #nav .nav-inner { flex-wrap: wrap; gap: 8px; }
-      app-navbar #nav .nav-logo { width: 5rem; height: 38px; }
-      app-navbar #nav .navbar-search { order: 3; flex: 0 0 100%; max-width: none; margin: 0; }
-      app-navbar #nav .nav-action-text { display: none; }
-    }
-  </style>
-  <link rel="preload" as="image" href="assets/images/hero-bus.webp" fetchpriority="high">
   <script>
     // Start the public branding request during HTML parsing so the hero image
     // can be preloaded before Angular bundles and application initialization.
@@ -118,6 +87,37 @@
       } catch (_) {}
     })();
   </script>
+  <link rel="stylesheet" href="assets/sl-redesign.css">
+  <style id="sitra-critical-layout">
+    :root { --sitra-nav-height: 68px; }
+    html, body { min-height: 100%; margin: 0; }
+    app-root { display: block; min-height: 100vh; min-height: 100svh; }
+    .sitra-app-shell { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; min-width: 0; }
+    app-navbar { display: block !important; flex: 0 0 auto; min-width: 0; }
+    app-navbar > div { display: block; }
+    app-navbar > div > header:has(> #nav) { position: sticky !important; inset-block-start: 0 !important; z-index: 1000 !important; width: 100%; }
+    app-navbar > div > header > #nav { position: relative !important; inset: auto !important; display: block; box-sizing: border-box; width: 100%; height: 68px !important; min-height: 68px !important; padding: 4px 16px !important; }
+    app-navbar #nav .nav-inner { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 1200px; min-height: 60px; margin: 0 auto; }
+    app-navbar #nav .nav-brand { display: flex; flex: 0 0 auto; align-items: center; }
+    app-navbar #nav .nav-logo { display: block; width: 6.2rem; height: 48px; object-fit: contain; }
+    app-navbar #nav .navbar-search { display: flex; flex: 1 1 auto; align-items: center; gap: 6px; min-width: 0; max-width: 420px; margin: 0 auto; }
+    app-navbar #nav .navbar-search .form-control { min-height: 40px; }
+    app-navbar #nav .nav-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; }
+    .skip-link { position: fixed !important; z-index: 10000; inset-block-start: 8px; inset-inline-start: 8px; display: inline-flex; min-height: 44px; padding: 10px 16px; transform: translateY(-160%); }
+    .route-content { display: block; flex: 1 0 auto; min-width: 0; width: 100%; }
+    app-footer { display: block; flex: 0 0 auto; min-width: 0; }
+    app-footer.footer-pending { visibility: hidden !important; pointer-events: none !important; }
+    app-footer.footer-hidden { display: none !important; }
+    @media (max-width: 767px) {
+      :root { --sitra-nav-height: 108px; }
+      app-navbar > div > header > #nav { height: auto !important; min-height: 108px !important; padding: 8px 12px !important; }
+      app-navbar #nav .nav-inner { flex-wrap: wrap; gap: 8px; }
+      app-navbar #nav .nav-logo { width: 5rem; height: 38px; }
+      app-navbar #nav .navbar-search { order: 3; flex: 0 0 100%; max-width: none; margin: 0; }
+      app-navbar #nav .nav-action-text { display: none; }
+    }
+  </style>
+
   <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body class="sl-v2">
