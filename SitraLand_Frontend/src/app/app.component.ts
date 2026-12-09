@@ -110,6 +110,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   private scheduleFooterReveal(startFallback = false): void {
     if (!this.viewInitialized || !this.showFooter) return;
 
+    this.zone.run(() => {
+      this.footerLayoutReady = false;
+    });
+
     if (this.footerRevealTimer !== null) {
       clearTimeout(this.footerRevealTimer);
     }
