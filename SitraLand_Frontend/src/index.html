@@ -34,6 +34,7 @@
     .skip-link { position: fixed !important; z-index: 10000; inset-block-start: 8px; inset-inline-start: 8px; display: inline-flex; min-height: 44px; padding: 10px 16px; transform: translateY(-160%); }
     .route-content { display: block; flex: 1 0 auto; min-width: 0; width: 100%; }
     app-footer { display: block; flex: 0 0 auto; min-width: 0; }
+    app-footer.footer-pending { visibility: hidden !important; pointer-events: none !important; }
     app-footer.footer-hidden { display: none !important; }
     @media (max-width: 767px) {
       :root { --sitra-nav-height: 108px; }
@@ -45,7 +46,78 @@
     }
   </style>
   <link rel="preload" as="image" href="assets/images/hero-bus.webp" fetchpriority="high">
-  <script src="assets/early-branding.js" defer></script>
+  <script>
+    // Start the public branding request during HTML parsing so the hero image
+    // can be preloaded before Angular bundles and application initialization.
+    (function () {
+      try {
+        var request = fetch('/api/siteSettings/getSettings', { credentials: 'same-origin' })
+          .then(function (response) {
+            if (!response.ok) throw new Error('Branding request failed');
+            return response.json();
+          });
+        window.__sitraEarlyBrandingPromise = request;
+
+        request.then(function (result) {
+          var raw = result && result.data && result.data.heroBanner;
+          if (!raw) return;
+
+          var imageUrl = String(raw).trim();
+          var isExternal = imageUrl.indexOf('http://') === 0 || imageUrl.indexOf('https://') === 0;
+          if (!isExternal) {
+            imageUrl = imageUrl.split(String.fromCharCode(92)).join('/');
+            while (imageUrl.charAt(0) === '/') imageUrl = imageUrl.slice(1);
+            if (imageUrl.toLowerCase().indexOf('images/') === 0) imageUrl = imageUrl.slice(7);
+          } else {
+            try {
+              var parsed = new URL(imageUrl, location.origin);
+              if (parsed.origin === location.origin && parsed.pathname.indexOf('/images/') === 0) {
+                imageUrl = parsed.pathname.slice('/images/'.length);
+                isExternal = false;
+              }
+            } catch (_) {}
+          }
+
+          var preloadUrl = imageUrl;
+          var imageSrcSet = '';
+          var parts = imageUrl.split('/');
+          if (!isExternal && parts.length === 2 && parts[0] === 'Site' &&
+              /^[a-zA-Z0-9._-]+[.](jpg|jpeg|png|webp)$/i.test(parts[1])) {
+            var fileName = encodeURIComponent(parts[1]);
+            var widths = [480, 800, 1280, 1600];
+            var targetWidth = Math.ceil((window.innerWidth || 960) * (window.devicePixelRatio || 1));
+            var selectedWidth = widths.find(function (width) { return width >= targetWidth; }) || 1600;
+            preloadUrl = '/api/imageVariants/Site/' + fileName + '?width=' + selectedWidth;
+            imageSrcSet = widths.map(function (width) {
+              return '/api/imageVariants/Site/' + fileName + '?width=' + width + ' ' + width + 'w';
+            }).join(', ');
+          } else if (!isExternal) {
+            preloadUrl = '/images/' + imageUrl.split('/').map(encodeURIComponent).join('/');
+          }
+
+          var link = document.querySelector('link[data-sitra-hero-preload]');
+          if (!link) {
+            link = document.createElement('link');
+            link.rel = 'preload';
+            link.as = 'image';
+            link.setAttribute('fetchpriority', 'high');
+            link.setAttribute('data-sitra-hero-preload', 'true');
+            document.head.appendChild(link);
+          }
+          if (imageSrcSet) {
+            link.setAttribute('imagesrcset', imageSrcSet);
+            link.setAttribute('imagesizes', '100vw');
+          } else {
+            link.removeAttribute('imagesrcset');
+            link.removeAttribute('imagesizes');
+          }
+          // Set href last so browsers see the complete responsive preload
+          // metadata before starting the image request.
+          link.href = preloadUrl;
+        }).catch(function () {});
+      } catch (_) {}
+    })();
+  </script>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body class="sl-v2">

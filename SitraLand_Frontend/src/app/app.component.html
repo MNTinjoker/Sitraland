@@ -4,7 +4,10 @@
   <div id="main-content" class="route-content" tabindex="-1">
     <router-outlet></router-outlet>
   </div>
-  <app-footer [class.footer-hidden]="!showFooter"></app-footer>
+  <app-footer
+    [class.footer-hidden]="!showFooter"
+    [class.footer-pending]="showFooter && !footerLayoutReady">
+  </app-footer>
   <app-lightbox></app-lightbox>
 </div>
 
