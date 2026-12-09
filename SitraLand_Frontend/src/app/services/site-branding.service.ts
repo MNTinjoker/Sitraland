@@ -25,7 +25,20 @@ export class SiteBrandingService {
 
     this.loading = (async () => {
       try {
-        const res: any = await this.mainService.getSiteSettings().toPromise();
+        let res: any;
+        const earlyBrandingRequest = !force && typeof window !== 'undefined'
+          ? (window as any).__sitraEarlyBrandingPromise
+          : null;
+        if (earlyBrandingRequest) {
+          try {
+            res = await earlyBrandingRequest;
+          } catch {
+            // Fall back to HttpClient if the parser-started request failed.
+            res = await this.mainService.getSiteSettings().toPromise();
+          }
+        } else {
+          res = await this.mainService.getSiteSettings().toPromise();
+        }
         const data = (res && res['data']) ? res['data'] : {};
         this.settingsSubject.next(data || {});
         this.loaded = true;
