@@ -189,8 +189,17 @@
         </button>
       </div>
 
-      <app-custom-collections></app-custom-collections>
-      <app-product-carousel [categoryId]="categoryId"></app-product-carousel>
+      @defer (on viewport) {
+        <app-custom-collections></app-custom-collections>
+      } @placeholder {
+        <div aria-hidden="true" style="min-height: 1px"></div>
+      }
+
+      @defer (on viewport) {
+        <app-product-carousel [categoryId]="categoryId"></app-product-carousel>
+      } @placeholder {
+        <div aria-hidden="true" style="min-height: 1px"></div>
+      }
 
       <div class="sl-extra" aria-label="راهنمای خرید">
         <section class="sl-steps">
