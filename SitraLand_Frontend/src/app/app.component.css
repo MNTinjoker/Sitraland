@@ -29,6 +29,13 @@ app-footer {
   min-width: 0;
 }
 
+/* Keep the footer in document flow but out of the paint/accessibility tree
+   while route content is still changing height. This prevents the initially
+   visible footer from being pushed thousands of pixels down by async content. */
+app-footer.footer-pending {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
 
 /* Keep the footer component mounted; hide it without destroying its Angular view on auth pages. */
 app-footer.footer-hidden { display: none !important; }
